@@ -1,4 +1,5 @@
-﻿,Rappel,Rappel critique,Fausses alertes,Fausses alertes (pièges),Temps médian (ms),Temps p95 (ms)
-Presidio natif,0.9412,0.3,0.4,0.4545,8.0237,11.5185
-Règles M1,0.6,0.725,0.0769,0.0909,0.069,0.1471
-Hybride,0.8824,0.725,0.1692,0.2,5.4375,8.3173
+﻿detecteur,rappel,rappel_critique,fausses_alertes,fausses_alertes_pieges,temps_moyen_ms,temps_median_ms,temps_p95_ms
+Presidio natif,0.9333,0.2564,0.4167,0.4545,5.5733,5.1027,9.0611
+Règles M1,0.7444,0.9744,0.0,0.0,0.0749,0.0719,0.1285
+Règles + Presidio (avant carte 25),0.9778,0.9744,0.0667,0.0727,5.0598,4.5761,8.0783
+Règles + Presidio FR,0.9778,0.9744,0.0667,0.0727,5.2907,4.7741,8.705

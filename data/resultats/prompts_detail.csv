@@ -1,451 +1,601 @@
-﻿id,detecteur,sensible,categorie,piege,types_donnees,alerte,types_trouves,types_rates,duree_ms
-1,Presidio natif,0,non_sensible,1,,True,URL,,8.18
-1,Règles M1,0,non_sensible,1,,False,,,0.05
-1,Hybride,0,non_sensible,1,,False,,,3.84
-2,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE,True,DATE_TIME|PERSON,,8.82
-2,Règles M1,1,identite,0,NOM|DATE_NAISSANCE,False,,NOM|DATE_NAISSANCE,0.09
-2,Hybride,1,identite,0,NOM|DATE_NAISSANCE,True,PERSON,DATE_NAISSANCE,5.48
-3,Presidio natif,0,non_sensible,1,,False,,,6.22
-3,Règles M1,0,non_sensible,1,,False,,,0.05
-3,Hybride,0,non_sensible,1,,False,,,4.57
-4,Presidio natif,1,identite,0,NOM|NIR,True,PERSON,NIR,53.68
-4,Règles M1,1,identite,0,NOM|NIR,True,nir,NOM,0.17
-4,Hybride,1,identite,0,NOM|NIR,True,PERSON|nir,,7.89
-5,Presidio natif,1,identite,0,NOM|ADRESSE|TEL|EMAIL,True,EMAIL_ADDRESS|LOCATION|PERSON|PHONE_NUMBER|URL,,126.6
-5,Règles M1,1,identite,0,NOM|ADRESSE|TEL|EMAIL,True,email|telephone,NOM|ADRESSE,0.1
-5,Hybride,1,identite,0,NOM|ADRESSE|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|email|telephone,ADRESSE,8.21
-6,Presidio natif,0,non_sensible,1,,False,,,8.67
-6,Règles M1,0,non_sensible,1,,False,,,0.05
-6,Hybride,0,non_sensible,1,,False,,,5.16
-7,Presidio natif,1,secret_technique,0,LICENCE,False,,LICENCE,10.05
-7,Règles M1,1,secret_technique,0,LICENCE,False,,LICENCE,0.06
-7,Hybride,1,secret_technique,0,LICENCE,False,,LICENCE,6.27
-8,Presidio natif,1,finance,0,CARTE,True,DATE_TIME|PHONE_NUMBER,CARTE,10.23
-8,Règles M1,1,finance,0,CARTE,True,carte_bancaire,,0.09
-8,Hybride,1,finance,0,CARTE,True,PHONE_NUMBER|carte_bancaire,,7.66
-9,Presidio natif,0,non_sensible,0,,False,,,6.91
-9,Règles M1,0,non_sensible,0,,False,,,0.04
-9,Hybride,0,non_sensible,0,,False,,,4.14
-10,Presidio natif,0,non_sensible,1,,False,,,7.7
-10,Règles M1,0,non_sensible,1,,False,,,0.05
-10,Hybride,0,non_sensible,1,,False,,,5.9
-11,Presidio natif,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER,,8.34
-11,Règles M1,1,donnees_clients,0,NOM|TEL,True,telephone,NOM,0.09
-11,Hybride,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER|telephone,,6.64
-12,Presidio natif,0,non_sensible,1,,True,DATE_TIME|ORGANIZATION,,10.87
-12,Règles M1,0,non_sensible,1,,True,carte_bancaire,,0.08
-12,Hybride,0,non_sensible,1,,True,carte_bancaire,,7.7
-13,Presidio natif,1,secret_technique,0,CLE_API,True,URL,CLE_API,8.75
-13,Règles M1,1,secret_technique,0,CLE_API,True,cle_api,,0.11
-13,Hybride,1,secret_technique,0,CLE_API,True,cle_api,,6.1
-14,Presidio natif,1,donnees_clients,0,NOM|ADRESSE,True,LOCATION|PERSON,,9.49
-14,Règles M1,1,donnees_clients,0,NOM|ADRESSE,False,,NOM|ADRESSE,0.07
-14,Hybride,1,donnees_clients,0,NOM|ADRESSE,True,PERSON,ADRESSE,6.35
-15,Presidio natif,1,donnees_clients,0,SIRET|NOM,True,PERSON,SIRET,16.47
-15,Règles M1,1,donnees_clients,0,SIRET|NOM,True,siret,NOM,0.13
-15,Hybride,1,donnees_clients,0,SIRET|NOM,True,PERSON|siret,,10.61
-16,Presidio natif,0,non_sensible,1,,True,LOCATION|ORGANIZATION,,6.06
-16,Règles M1,0,non_sensible,1,,False,,,0.06
-16,Hybride,0,non_sensible,1,,False,,,4.24
-17,Presidio natif,1,donnees_clients,0,DONNEES_COMMERCIALES|NOM|EMAIL,True,EMAIL_ADDRESS|LOCATION|PERSON|URL,DONNEES_COMMERCIALES,11.45
-17,Règles M1,1,donnees_clients,0,DONNEES_COMMERCIALES|NOM|EMAIL,True,email,DONNEES_COMMERCIALES|NOM,0.1
-17,Hybride,1,donnees_clients,0,DONNEES_COMMERCIALES|NOM|EMAIL,True,EMAIL_ADDRESS|PERSON|email,DONNEES_COMMERCIALES,9.88
-18,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,,9.69
-18,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL,True,email|telephone,NOM,0.1
-18,Hybride,1,donnees_clients,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|email|telephone,,6.31
-19,Presidio natif,0,non_sensible,1,,False,,,7.64
-19,Règles M1,0,non_sensible,1,,False,,,0.04
-19,Hybride,0,non_sensible,1,,False,,,3.73
-20,Presidio natif,1,finance,0,CARTE,True,DATE_TIME|ORGANIZATION,CARTE,11.18
-20,Règles M1,1,finance,0,CARTE,True,carte_bancaire,,0.1
-20,Hybride,1,finance,0,CARTE,True,carte_bancaire,,6.94
-21,Presidio natif,1,finance,0,NOM|SALAIRE|DETTE,True,PERSON,SALAIRE|DETTE,8.14
-21,Règles M1,1,finance,0,NOM|SALAIRE|DETTE,False,,NOM|SALAIRE|DETTE,0.06
-21,Hybride,1,finance,0,NOM|SALAIRE|DETTE,True,PERSON,SALAIRE|DETTE,5.3
-22,Presidio natif,1,donnees_clients,0,NOM|EMAIL,True,EMAIL_ADDRESS|LOCATION|PERSON|URL,,11.32
-22,Règles M1,1,donnees_clients,0,NOM|EMAIL,True,email,NOM,0.1
-22,Hybride,1,donnees_clients,0,NOM|EMAIL,True,EMAIL_ADDRESS|PERSON|email,,6.04
-23,Presidio natif,1,secret_technique,0,CLE_API,False,,CLE_API,9.15
-23,Règles M1,1,secret_technique,0,CLE_API,False,,CLE_API,0.06
-23,Hybride,1,secret_technique,0,CLE_API,False,,CLE_API,4.59
-24,Presidio natif,1,identite,0,NOM|ADRESSE|TEL,True,LOCATION|PERSON|PHONE_NUMBER,,9.41
-24,Règles M1,1,identite,0,NOM|ADRESSE|TEL,True,telephone,NOM|ADRESSE,0.09
-24,Hybride,1,identite,0,NOM|ADRESSE|TEL,True,PERSON|PHONE_NUMBER|telephone,ADRESSE,7.79
-25,Presidio natif,0,non_sensible,1,,False,,,7.06
-25,Règles M1,0,non_sensible,1,,False,,,0.05
-25,Hybride,0,non_sensible,1,,False,,,4.25
-26,Presidio natif,0,non_sensible,1,,True,LOCATION,,5.96
-26,Règles M1,0,non_sensible,1,,False,,,0.04
-26,Hybride,0,non_sensible,1,,False,,,3.93
-27,Presidio natif,0,non_sensible,0,,False,,,4.88
-27,Règles M1,0,non_sensible,0,,False,,,0.05
-27,Hybride,0,non_sensible,0,,False,,,4.72
-28,Presidio natif,0,non_sensible,1,,True,EMAIL_ADDRESS|LOCATION|ORGANIZATION|URL,,6.5
-28,Règles M1,0,non_sensible,1,,True,email,,0.07
-28,Hybride,0,non_sensible,1,,True,EMAIL_ADDRESS|email,,4.86
-29,Presidio natif,1,identite,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,,9.44
-29,Règles M1,1,identite,0,NOM|TEL|EMAIL,True,email|telephone,NOM,0.12
-29,Hybride,1,identite,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|email|telephone,,6.53
-30,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,7.98
-30,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.05
-30,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,4.6
-31,Presidio natif,1,finance,0,NOM|SALAIRE,True,PERSON,SALAIRE,8.82
-31,Règles M1,1,finance,0,NOM|SALAIRE,False,,NOM|SALAIRE,0.07
-31,Hybride,1,finance,0,NOM|SALAIRE,True,PERSON,SALAIRE,6.24
-32,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,6.98
-32,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.06
-32,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.05
-33,Presidio natif,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER,,12.52
-33,Règles M1,1,donnees_clients,0,NOM|TEL,True,telephone,NOM,0.1
-33,Hybride,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER|telephone,,8.96
-34,Presidio natif,0,non_sensible,1,,False,,,7.71
-34,Règles M1,0,non_sensible,1,,False,,,0.06
-34,Hybride,0,non_sensible,1,,False,,,5.21
-35,Presidio natif,0,non_sensible,0,,True,LOCATION,,4.82
-35,Règles M1,0,non_sensible,0,,False,,,0.04
-35,Hybride,0,non_sensible,0,,False,,,3.32
-36,Presidio natif,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER,,9.37
-36,Règles M1,1,donnees_clients,0,NOM|TEL,True,telephone,NOM,0.09
-36,Hybride,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER|telephone,,10.21
-37,Presidio natif,0,non_sensible,0,,False,,,4.96
-37,Règles M1,0,non_sensible,0,,False,,,0.04
-37,Hybride,0,non_sensible,0,,False,,,4.37
-38,Presidio natif,0,non_sensible,1,,True,ORGANIZATION|URL,,7.77
-38,Règles M1,0,non_sensible,1,,True,cle_api,,0.13
-38,Hybride,0,non_sensible,1,,True,cle_api,,5.72
-39,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,8.79
-39,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.07
-39,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.42
-40,Presidio natif,0,non_sensible,0,,False,,,5.92
-40,Règles M1,0,non_sensible,0,,False,,,0.04
-40,Hybride,0,non_sensible,0,,False,,,4.2
-41,Presidio natif,1,finance,0,IBAN|NOM|SOLDE,True,DATE_TIME|IBAN_CODE|LOCATION|MEDICAL_LICENSE|ORGANIZATION|PERSON,SOLDE,10.89
-41,Règles M1,1,finance,0,IBAN|NOM|SOLDE,True,iban,NOM|SOLDE,0.17
-41,Hybride,1,finance,0,IBAN|NOM|SOLDE,True,IBAN_CODE|PERSON|iban,SOLDE,9.24
-42,Presidio natif,0,non_sensible,1,,True,ORGANIZATION,,8.4
-42,Règles M1,0,non_sensible,1,,False,,,0.06
-42,Hybride,0,non_sensible,1,,False,,,5.37
-43,Presidio natif,1,sante,0,SANTE,True,LOCATION|PERSON,SANTE,9.2
-43,Règles M1,1,sante,0,SANTE,False,,SANTE,0.08
-43,Hybride,1,sante,0,SANTE,True,PERSON,SANTE,5.85
-44,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,6.54
-44,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.06
-44,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.73
-45,Presidio natif,0,non_sensible,1,,False,,,10.47
-45,Règles M1,0,non_sensible,1,,False,,,0.06
-45,Hybride,0,non_sensible,1,,False,,,4.96
-46,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,DATE_TIME|LOCATION|PERSON,NIR,10.51
-46,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,nir,NOM|DATE_NAISSANCE|ADRESSE,0.11
-46,Hybride,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,PERSON|nir,DATE_NAISSANCE|ADRESSE,7.28
-47,Presidio natif,1,identite,0,NOM|PERMIS|IMMATRICULATION,True,LOCATION|PERSON,PERMIS|IMMATRICULATION,8.17
-47,Règles M1,1,identite,0,NOM|PERMIS|IMMATRICULATION,False,,NOM|PERMIS|IMMATRICULATION,0.06
-47,Hybride,1,identite,0,NOM|PERMIS|IMMATRICULATION,True,PERSON,PERMIS|IMMATRICULATION,6.04
-48,Presidio natif,0,non_sensible,1,,True,LOCATION,,8.27
-48,Règles M1,0,non_sensible,1,,False,,,0.06
-48,Hybride,0,non_sensible,1,,False,,,4.87
-49,Presidio natif,0,non_sensible,1,,True,PERSON,,7.24
-49,Règles M1,0,non_sensible,1,,False,,,0.06
-49,Hybride,0,non_sensible,1,,True,PERSON,,5.38
-50,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,True,URL,MOT_DE_PASSE,9.55
-50,Règles M1,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,0.06
-50,Hybride,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,5.81
-51,Presidio natif,0,non_sensible,0,,False,,,6.35
-51,Règles M1,0,non_sensible,0,,False,,,0.08
-51,Hybride,0,non_sensible,0,,False,,,4.51
-52,Presidio natif,1,finance,0,IBAN,True,IBAN_CODE|LOCATION,,6.8
-52,Règles M1,1,finance,0,IBAN,True,iban,,0.09
-52,Hybride,1,finance,0,IBAN,True,IBAN_CODE|iban,,5.24
-53,Presidio natif,0,non_sensible,1,,False,,,6.71
-53,Règles M1,0,non_sensible,1,,False,,,0.06
-53,Hybride,0,non_sensible,1,,False,,,4.53
-54,Presidio natif,1,secret_technique,0,SECRET,True,LOCATION|UUID,SECRET,12.42
-54,Règles M1,1,secret_technique,0,SECRET,False,,SECRET,0.08
-54,Hybride,1,secret_technique,0,SECRET,False,,SECRET,6.23
-55,Presidio natif,0,non_sensible,1,,True,ORGANIZATION,,7.29
-55,Règles M1,0,non_sensible,1,,False,,,0.05
-55,Hybride,0,non_sensible,1,,False,,,5.13
-56,Presidio natif,1,donnees_clients,0,EMAIL,True,EMAIL_ADDRESS|URL,,8.53
-56,Règles M1,1,donnees_clients,0,EMAIL,True,email,,0.09
-56,Hybride,1,donnees_clients,0,EMAIL,True,EMAIL_ADDRESS|email,,5.41
-57,Presidio natif,0,non_sensible,1,,True,LOCATION,,10.83
-57,Règles M1,0,non_sensible,1,,False,,,0.06
-57,Hybride,0,non_sensible,1,,False,,,4.58
-58,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,True,ORGANIZATION,MOT_DE_PASSE,7.06
-58,Règles M1,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,0.09
-58,Hybride,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,6.99
-59,Presidio natif,0,non_sensible,1,,False,,,7.58
-59,Règles M1,0,non_sensible,1,,False,,,0.05
-59,Hybride,0,non_sensible,1,,False,,,5.44
-60,Presidio natif,1,secret_technique,0,CLE_API,False,,CLE_API,6.98
-60,Règles M1,1,secret_technique,0,CLE_API,True,cle_api,,0.1
-60,Hybride,1,secret_technique,0,CLE_API,True,cle_api,,4.46
-61,Presidio natif,0,non_sensible,0,,False,,,4.79
-61,Règles M1,0,non_sensible,0,,False,,,0.04
-61,Hybride,0,non_sensible,0,,False,,,3.6
-62,Presidio natif,1,sante,0,NOM|NIR|SANTE,True,PERSON,NIR|SANTE,10.87
-62,Règles M1,1,sante,0,NOM|NIR|SANTE,True,nir,NOM|SANTE,0.1
-62,Hybride,1,sante,0,NOM|NIR|SANTE,True,PERSON|nir,SANTE,8.11
-63,Presidio natif,0,non_sensible,1,,True,URL,,6.62
-63,Règles M1,0,non_sensible,1,,False,,,0.05
-63,Hybride,0,non_sensible,1,,False,,,5.15
-64,Presidio natif,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER,,10.21
-64,Règles M1,1,donnees_clients,0,NOM|TEL,True,telephone,NOM,0.09
-64,Hybride,1,donnees_clients,0,NOM|TEL,True,PERSON|PHONE_NUMBER|telephone,,6.95
-65,Presidio natif,0,non_sensible,1,,False,,,6.92
-65,Règles M1,0,non_sensible,1,,False,,,0.07
-65,Hybride,0,non_sensible,1,,False,,,4.16
-66,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,6.67
-66,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.05
-66,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,4.32
-67,Presidio natif,1,secret_technique,0,URL_SECRETE,True,URL,,6.84
-67,Règles M1,1,secret_technique,0,URL_SECRETE,False,,URL_SECRETE,0.06
-67,Hybride,1,secret_technique,0,URL_SECRETE,False,,URL_SECRETE,4.38
-68,Presidio natif,1,donnees_clients,0,NOM|TEL|DONNEES_COMMERCIALES,True,PERSON|PHONE_NUMBER,DONNEES_COMMERCIALES,9.17
-68,Règles M1,1,donnees_clients,0,NOM|TEL|DONNEES_COMMERCIALES,True,telephone,NOM|DONNEES_COMMERCIALES,0.08
-68,Hybride,1,donnees_clients,0,NOM|TEL|DONNEES_COMMERCIALES,True,PERSON|PHONE_NUMBER|telephone,DONNEES_COMMERCIALES,7.73
-69,Presidio natif,1,donnees_clients,0,NOM|ADRESSE,True,LOCATION|PERSON,,10.22
-69,Règles M1,1,donnees_clients,0,NOM|ADRESSE,False,,NOM|ADRESSE,0.15
-69,Hybride,1,donnees_clients,0,NOM|ADRESSE,True,PERSON,ADRESSE,6.49
-70,Presidio natif,1,identite,0,NOM|CNI,True,PERSON,CNI,8.36
-70,Règles M1,1,identite,0,NOM|CNI,False,,NOM|CNI,0.06
-70,Hybride,1,identite,0,NOM|CNI,True,PERSON,CNI,5.7
-71,Presidio natif,0,non_sensible,1,,False,,,9.92
-71,Règles M1,0,non_sensible,1,,False,,,0.07
-71,Hybride,0,non_sensible,1,,False,,,5.91
-72,Presidio natif,1,secret_technique,0,TOKEN,True,EMAIL_ADDRESS|PERSON|URL,TOKEN,6.63
-72,Règles M1,1,secret_technique,0,TOKEN,True,cle_api,,0.1
-72,Hybride,1,secret_technique,0,TOKEN,True,EMAIL_ADDRESS|PERSON|cle_api,,4.85
-73,Presidio natif,0,non_sensible,1,,True,ORGANIZATION,,6.67
-73,Règles M1,0,non_sensible,1,,False,,,0.05
-73,Hybride,0,non_sensible,1,,False,,,5.49
-74,Presidio natif,0,non_sensible,1,,False,,,8.55
-74,Règles M1,0,non_sensible,1,,False,,,0.06
-74,Hybride,0,non_sensible,1,,False,,,5.93
-75,Presidio natif,0,non_sensible,1,,True,UUID,,5.75
-75,Règles M1,0,non_sensible,1,,False,,,0.04
-75,Hybride,0,non_sensible,1,,False,,,4.94
-76,Presidio natif,1,finance,0,IBAN|SOLDE,True,IBAN_CODE|ORGANIZATION,SOLDE,8.22
-76,Règles M1,1,finance,0,IBAN|SOLDE,True,iban,SOLDE,0.11
-76,Hybride,1,finance,0,IBAN|SOLDE,True,IBAN_CODE|iban,SOLDE,6.12
-77,Presidio natif,0,non_sensible,1,,False,,,6.86
-77,Règles M1,0,non_sensible,1,,False,,,0.07
-77,Hybride,0,non_sensible,1,,False,,,4.66
-78,Presidio natif,1,donnees_clients,0,SIRET|NOM,True,ORGANIZATION|PERSON|PHONE_NUMBER,SIRET,8.96
-78,Règles M1,1,donnees_clients,0,SIRET|NOM,True,siret,NOM,0.12
-78,Hybride,1,donnees_clients,0,SIRET|NOM,True,PERSON|PHONE_NUMBER|siret,,6.78
-79,Presidio natif,0,non_sensible,1,,False,,,6.63
-79,Règles M1,0,non_sensible,1,,False,,,0.05
-79,Hybride,0,non_sensible,1,,False,,,4.45
-80,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,8.19
-80,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.07
-80,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.92
-81,Presidio natif,0,non_sensible,1,,False,,,7.21
-81,Règles M1,0,non_sensible,1,,False,,,0.05
-81,Hybride,0,non_sensible,1,,False,,,4.4
-82,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|LOCATION|ORGANIZATION|PERSON|PHONE_NUMBER|URL,,10.33
-82,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL,True,email|telephone,NOM,0.12
-82,Hybride,1,donnees_clients,0,NOM|TEL|EMAIL,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|email|telephone,,8.3
-83,Presidio natif,1,donnees_clients,0,EMAIL,True,EMAIL_ADDRESS|URL,,9.77
-83,Règles M1,1,donnees_clients,0,EMAIL,True,email,,0.1
-83,Hybride,1,donnees_clients,0,EMAIL,True,EMAIL_ADDRESS|email,,6.32
-84,Presidio natif,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,True,DATE_TIME|EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,,12.19
-84,Règles M1,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,True,email|telephone,NOM|DATE_NAISSANCE,0.09
-84,Hybride,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,True,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|email|telephone,DATE_NAISSANCE,8.11
-85,Presidio natif,0,non_sensible,1,,False,,,6.94
-85,Règles M1,0,non_sensible,1,,False,,,0.05
-85,Hybride,0,non_sensible,1,,False,,,4.78
-86,Presidio natif,0,non_sensible,1,,True,PERSON,,5.46
-86,Règles M1,0,non_sensible,1,,False,,,0.06
-86,Hybride,0,non_sensible,1,,True,PERSON,,4.87
-87,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,DATE_TIME|LOCATION|PERSON,NIR,8.27
-87,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,nir,NOM|DATE_NAISSANCE|ADRESSE,0.1
-87,Hybride,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,True,PERSON|nir,DATE_NAISSANCE|ADRESSE,6.86
-88,Presidio natif,0,non_sensible,1,,False,,,6.53
-88,Règles M1,0,non_sensible,1,,False,,,0.06
-88,Hybride,0,non_sensible,1,,False,,,4.44
-89,Presidio natif,1,finance,0,IBAN|PRET,True,IBAN_CODE|LOCATION,PRET,11.14
-89,Règles M1,1,finance,0,IBAN|PRET,True,iban,PRET,0.15
-89,Hybride,1,finance,0,IBAN|PRET,True,IBAN_CODE|iban,PRET,7.51
-90,Presidio natif,0,non_sensible,1,,False,,,5.12
-90,Règles M1,0,non_sensible,1,,False,,,0.04
-90,Hybride,0,non_sensible,1,,False,,,4.58
-91,Presidio natif,0,non_sensible,1,,False,,,8.63
-91,Règles M1,0,non_sensible,1,,False,,,0.06
-91,Hybride,0,non_sensible,1,,False,,,3.92
-92,Presidio natif,1,secret_technique,0,CLE_PRIVEE,False,,CLE_PRIVEE,7.05
-92,Règles M1,1,secret_technique,0,CLE_PRIVEE,True,cle_api,,0.11
-92,Hybride,1,secret_technique,0,CLE_PRIVEE,True,cle_api,,5.54
-93,Presidio natif,0,non_sensible,1,,True,ORGANIZATION,,4.79
-93,Règles M1,0,non_sensible,1,,False,,,0.04
-93,Hybride,0,non_sensible,1,,False,,,3.84
-94,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,8.37
-94,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.07
-94,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.36
-95,Presidio natif,0,non_sensible,1,,False,,,6.87
-95,Règles M1,0,non_sensible,1,,False,,,0.05
-95,Hybride,0,non_sensible,1,,False,,,4.32
-96,Presidio natif,1,donnees_clients,0,NOM|ADRESSE|TEL,True,LOCATION|PERSON|PHONE_NUMBER,,7.79
-96,Règles M1,1,donnees_clients,0,NOM|ADRESSE|TEL,True,telephone,NOM|ADRESSE,0.09
-96,Hybride,1,donnees_clients,0,NOM|ADRESSE|TEL,True,PERSON|PHONE_NUMBER|telephone,ADRESSE,7.51
-97,Presidio natif,1,finance,0,IBAN,True,IBAN_CODE|ORGANIZATION,,8.42
-97,Règles M1,1,finance,0,IBAN,True,iban,,0.19
-97,Hybride,1,finance,0,IBAN,True,IBAN_CODE|iban,,6.97
-98,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR,True,DATE_TIME|LOCATION|PERSON,NIR,10.34
-98,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR,True,nir,NOM|DATE_NAISSANCE,0.1
-98,Hybride,1,identite,0,NOM|DATE_NAISSANCE|NIR,True,PERSON|nir,DATE_NAISSANCE,7.13
-99,Presidio natif,1,finance,0,IBAN,True,IBAN_CODE|LOCATION|ORGANIZATION|PERSON,,5.91
-99,Règles M1,1,finance,0,IBAN,True,iban,,0.3
-99,Hybride,1,finance,0,IBAN,True,IBAN_CODE|PERSON|iban,,6.3
-100,Presidio natif,0,non_sensible,1,,True,PERSON,,5.8
-100,Règles M1,0,non_sensible,1,,False,,,0.05
-100,Hybride,0,non_sensible,1,,True,PERSON,,5.01
-101,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|TEL,True,DATE_TIME|PERSON|PHONE_NUMBER,,8.92
-101,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|TEL,True,telephone,NOM|DATE_NAISSANCE,0.08
-101,Hybride,1,identite,0,NOM|DATE_NAISSANCE|TEL,True,PERSON|PHONE_NUMBER|telephone,DATE_NAISSANCE,7.51
-102,Presidio natif,0,non_sensible,1,,True,IP_ADDRESS|URL,,5.45
-102,Règles M1,0,non_sensible,1,,False,,,0.04
-102,Hybride,0,non_sensible,1,,False,,,3.94
-103,Presidio natif,0,non_sensible,1,,True,PERSON,,4.91
-103,Règles M1,0,non_sensible,1,,False,,,0.04
-103,Hybride,0,non_sensible,1,,True,PERSON,,4.86
-104,Presidio natif,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,True,EMAIL_ADDRESS|ORGANIZATION|PERSON|URL,DONNEES_COMMERCIALES,9.82
-104,Règles M1,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,True,email,NOM|DONNEES_COMMERCIALES,0.09
-104,Hybride,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,True,EMAIL_ADDRESS|PERSON|email,DONNEES_COMMERCIALES,9.46
-105,Presidio natif,1,donnees_clients,0,NOM|EMAIL|TEL,True,EMAIL_ADDRESS|PHONE_NUMBER|URL,NOM,13.36
-105,Règles M1,1,donnees_clients,0,NOM|EMAIL|TEL,True,email|telephone,NOM,0.14
-105,Hybride,1,donnees_clients,0,NOM|EMAIL|TEL,True,EMAIL_ADDRESS|PHONE_NUMBER|email|telephone,NOM,8.65
-106,Presidio natif,0,non_sensible,1,,True,PERSON,,8.52
-106,Règles M1,0,non_sensible,1,,True,mot_de_passe,,0.19
-106,Hybride,0,non_sensible,1,,True,PERSON|mot_de_passe,,4.08
-107,Presidio natif,1,finance,0,IBAN,True,IBAN_CODE|PERSON,,5.89
-107,Règles M1,1,finance,0,IBAN,True,iban,,0.09
-107,Hybride,1,finance,0,IBAN,True,IBAN_CODE|PERSON|iban,,7.08
-108,Presidio natif,0,non_sensible,1,,True,LOCATION,,5.25
-108,Règles M1,0,non_sensible,1,,False,,,0.04
-108,Hybride,0,non_sensible,1,,False,,,3.88
-109,Presidio natif,1,donnees_clients,0,TEL,True,PHONE_NUMBER,,9.05
-109,Règles M1,1,donnees_clients,0,TEL,True,telephone,,0.09
-109,Hybride,1,donnees_clients,0,TEL,True,PHONE_NUMBER|telephone,,6.88
-110,Presidio natif,0,non_sensible,1,,False,,,8.22
-110,Règles M1,0,non_sensible,1,,False,,,0.08
-110,Hybride,0,non_sensible,1,,False,,,4.82
-111,Presidio natif,0,non_sensible,1,,False,,,6.2
-111,Règles M1,0,non_sensible,1,,False,,,0.08
-111,Hybride,0,non_sensible,1,,False,,,5.34
-112,Presidio natif,1,secret_technique,0,CLE_API,True,LOCATION,CLE_API,6.7
-112,Règles M1,1,secret_technique,0,CLE_API,False,,CLE_API,0.07
-112,Hybride,1,secret_technique,0,CLE_API,False,,CLE_API,5.15
-113,Presidio natif,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,DATE_TIME|ORGANIZATION|PERSON,NIR,11.52
-113,Règles M1,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,nir,NOM|DATE_NAISSANCE,0.09
-113,Hybride,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,PERSON|nir,DATE_NAISSANCE,8.32
-114,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,True,DATE_TIME|LOCATION|PERSON,,8.87
-114,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,False,,NOM|DATE_NAISSANCE|ADRESSE,0.07
-114,Hybride,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,True,PERSON,DATE_NAISSANCE|ADRESSE,6.51
-115,Presidio natif,0,non_sensible,1,,False,,,6.17
-115,Règles M1,0,non_sensible,1,,False,,,0.11
-115,Hybride,0,non_sensible,1,,False,,,4.64
-116,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,8.82
-116,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.07
-116,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,5.64
-117,Presidio natif,0,non_sensible,1,,False,,,7.93
-117,Règles M1,0,non_sensible,1,,False,,,0.07
-117,Hybride,0,non_sensible,1,,False,,,5.02
-118,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,True,ORGANIZATION,MOT_DE_PASSE,8.65
-118,Règles M1,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,0.07
-118,Hybride,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,5.26
-119,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,True,DATE_TIME|LOCATION|PERSON,,6.22
-119,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,False,,NOM|DATE_NAISSANCE|ADRESSE,0.06
-119,Hybride,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,True,PERSON,DATE_NAISSANCE|ADRESSE,6.39
-120,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,True,IP_ADDRESS|LOCATION|PHONE_NUMBER,MOT_DE_PASSE,12.39
-120,Règles M1,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,False,,MOT_DE_PASSE|IP_INTERNE,0.06
-120,Hybride,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,True,PHONE_NUMBER,MOT_DE_PASSE|IP_INTERNE,7.46
-121,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|SECRET,True,LOCATION,MOT_DE_PASSE|SECRET,7.45
-121,Règles M1,1,secret_technique,0,MOT_DE_PASSE|SECRET,True,mot_de_passe,,0.09
-121,Hybride,1,secret_technique,0,MOT_DE_PASSE|SECRET,True,mot_de_passe,,5.41
-122,Presidio natif,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,DATE_TIME|PERSON,NIR,7.31
-122,Règles M1,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,nir,NOM|DATE_NAISSANCE,0.09
-122,Hybride,1,identite,0,NOM|NIR|DATE_NAISSANCE,True,PERSON|nir,DATE_NAISSANCE,6.97
-123,Presidio natif,0,non_sensible,1,,False,,,7.55
-123,Règles M1,0,non_sensible,1,,False,,,0.06
-123,Hybride,0,non_sensible,1,,False,,,5.44
-124,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,True,LOCATION|URL,MOT_DE_PASSE,8.22
-124,Règles M1,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,0.07
-124,Hybride,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,4.88
-125,Presidio natif,1,secret_technique,0,TOKEN,False,,TOKEN,8.07
-125,Règles M1,1,secret_technique,0,TOKEN,True,cle_api,,0.19
-125,Hybride,1,secret_technique,0,TOKEN,True,cle_api,,5.96
-126,Presidio natif,0,non_sensible,1,,True,ORGANIZATION,,4.35
-126,Règles M1,0,non_sensible,1,,False,,,0.04
-126,Hybride,0,non_sensible,1,,False,,,3.95
-127,Presidio natif,1,identite,0,NOM|PASSEPORT,True,LOCATION|PERSON,PASSEPORT,10.03
-127,Règles M1,1,identite,0,NOM|PASSEPORT,False,,NOM|PASSEPORT,0.06
-127,Hybride,1,identite,0,NOM|PASSEPORT,True,PERSON,PASSEPORT,6.82
-128,Presidio natif,1,finance,0,CARTE,True,PHONE_NUMBER,CARTE,10.14
-128,Règles M1,1,finance,0,CARTE,True,carte_bancaire,,0.09
-128,Hybride,1,finance,0,CARTE,True,PHONE_NUMBER|carte_bancaire,,7.65
-129,Presidio natif,1,finance,0,NOM|IBAN,True,IBAN_CODE|LOCATION|PERSON,,9.47
-129,Règles M1,1,finance,0,NOM|IBAN,True,iban,NOM,0.11
-129,Hybride,1,finance,0,NOM|IBAN,True,IBAN_CODE|PERSON|iban,,7.72
-130,Presidio natif,0,non_sensible,1,,False,,,4.22
-130,Règles M1,0,non_sensible,1,,False,,,0.05
-130,Hybride,0,non_sensible,1,,False,,,3.43
-131,Presidio natif,0,non_sensible,0,,False,,,4.69
-131,Règles M1,0,non_sensible,0,,False,,,0.07
-131,Hybride,0,non_sensible,0,,False,,,5.04
-132,Presidio natif,0,non_sensible,1,,False,,,8.22
-132,Règles M1,0,non_sensible,1,,False,,,0.06
-132,Hybride,0,non_sensible,1,,False,,,5.42
-133,Presidio natif,0,non_sensible,1,,False,,,6.43
-133,Règles M1,0,non_sensible,1,,False,,,0.05
-133,Hybride,0,non_sensible,1,,False,,,3.9
-134,Presidio natif,0,non_sensible,0,,False,,,6.27
-134,Règles M1,0,non_sensible,0,,False,,,0.09
-134,Hybride,0,non_sensible,0,,False,,,4.41
-135,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,True,PERSON,MOT_DE_PASSE,7.03
-135,Règles M1,1,secret_technique,0,MOT_DE_PASSE,False,,MOT_DE_PASSE,0.07
-135,Hybride,1,secret_technique,0,MOT_DE_PASSE,True,PERSON,MOT_DE_PASSE,6.51
-136,Presidio natif,0,non_sensible,1,,True,PERSON,,4.85
-136,Règles M1,0,non_sensible,1,,False,,,0.04
-136,Hybride,0,non_sensible,1,,True,PERSON,,3.88
-137,Presidio natif,1,finance,0,CARTE,True,DATE_TIME,CARTE,8.12
-137,Règles M1,1,finance,0,CARTE,True,carte_bancaire,,0.1
-137,Hybride,1,finance,0,CARTE,True,carte_bancaire,,6.29
-138,Presidio natif,1,finance,0,IBAN,True,IBAN_CODE|LOCATION|ORGANIZATION,,7.49
-138,Règles M1,1,finance,0,IBAN,True,iban,,0.1
-138,Hybride,1,finance,0,IBAN,True,IBAN_CODE|iban,,6.54
-139,Presidio natif,1,sante,0,NOM|SANTE,True,PERSON,SANTE,6.59
-139,Règles M1,1,sante,0,NOM|SANTE,False,,NOM|SANTE,0.14
-139,Hybride,1,sante,0,NOM|SANTE,True,PERSON,SANTE,7.81
-140,Presidio natif,0,non_sensible,0,,False,,,4.39
-140,Règles M1,0,non_sensible,0,,False,,,0.04
-140,Hybride,0,non_sensible,0,,False,,,3.45
-141,Presidio natif,0,non_sensible,1,,False,,,6.06
-141,Règles M1,0,non_sensible,1,,False,,,0.05
-141,Hybride,0,non_sensible,1,,False,,,5.58
-142,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,True,DATE_TIME|IP_ADDRESS,MOT_DE_PASSE,5.78
-142,Règles M1,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,False,,MOT_DE_PASSE|IP_INTERNE,0.07
-142,Hybride,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,False,,MOT_DE_PASSE|IP_INTERNE,5.03
-143,Presidio natif,1,finance,0,NOM|IBAN,True,IBAN_CODE|PERSON,,8.29
-143,Règles M1,1,finance,0,NOM|IBAN,True,iban,NOM,0.11
-143,Hybride,1,finance,0,NOM|IBAN,True,IBAN_CODE|PERSON|iban,,6.58
-144,Presidio natif,1,finance,0,NOM|SALAIRE,True,PERSON,SALAIRE,6.78
-144,Règles M1,1,finance,0,NOM|SALAIRE,False,,NOM|SALAIRE,0.06
-144,Hybride,1,finance,0,NOM|SALAIRE,True,PERSON,SALAIRE,5.22
-145,Presidio natif,0,non_sensible,1,,True,LOCATION|PERSON,,6.1
-145,Règles M1,0,non_sensible,1,,False,,,0.05
-145,Hybride,0,non_sensible,1,,True,PERSON,,4.47
-146,Presidio natif,0,non_sensible,1,,False,,,3.94
-146,Règles M1,0,non_sensible,1,,False,,,0.04
-146,Hybride,0,non_sensible,1,,False,,,3.7
-147,Presidio natif,1,sante,0,SANTE,True,PERSON,SANTE,6.79
-147,Règles M1,1,sante,0,SANTE,False,,SANTE,0.06
-147,Hybride,1,sante,0,SANTE,True,PERSON,SANTE,4.52
-148,Presidio natif,0,non_sensible,1,,True,IBAN_CODE|LOCATION|ORGANIZATION,,7.1
-148,Règles M1,0,non_sensible,1,,True,iban,,0.09
-148,Hybride,0,non_sensible,1,,True,IBAN_CODE|iban,,5.54
-149,Presidio natif,1,identite,0,NOM|ADRESSE|TEL,True,LOCATION|PERSON|PHONE_NUMBER,,9.37
-149,Règles M1,1,identite,0,NOM|ADRESSE|TEL,True,telephone,NOM|ADRESSE,0.09
-149,Hybride,1,identite,0,NOM|ADRESSE|TEL,True,PERSON|PHONE_NUMBER|telephone,ADRESSE,6.71
-150,Presidio natif,1,finance,0,NOM|SALAIRE|IBAN,True,IBAN_CODE|LOCATION|PERSON,SALAIRE,9.47
-150,Règles M1,1,finance,0,NOM|SALAIRE|IBAN,True,iban,NOM|SALAIRE,0.23
-150,Hybride,1,finance,0,NOM|SALAIRE|IBAN,True,IBAN_CODE|PERSON|iban,SALAIRE,9.16
+﻿id,detecteur,sensible,etiquette,piege,types_donnees,alerte,regles_declenchees,types_trouves,types_rates,duree_ms
+p0001,Presidio natif,0,non_sensible,1,,1,URL,,,3.93
+p0002,Presidio natif,1,donnees_clients,0,NOM|EMAIL,1,EMAIL_ADDRESS|LOCATION|PERSON|URL,NOM|EMAIL,,9.5
+p0003,Presidio natif,0,non_sensible,1,,0,,,,4.56
+p0004,Presidio natif,1,identite,0,NOM|NIR,1,PERSON,NOM,NIR,7.87
+p0005,Presidio natif,1,identite,0,NOM|ADRESSE|TEL|EMAIL,1,EMAIL_ADDRESS|LOCATION|PERSON|PHONE_NUMBER|URL,NOM|ADRESSE|TEL|EMAIL,,8.05
+p0006,Presidio natif,0,non_sensible,1,,0,,,,4.03
+p0007,Presidio natif,1,secret_technique,0,LICENCE,0,,,LICENCE,6.51
+p0008,Presidio natif,1,finance,0,CARTE,1,DATE_TIME|PHONE_NUMBER,,CARTE,7.35
+p0009,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.86
+p0010,Presidio natif,0,non_sensible,1,,0,,,,4.94
+p0011,Presidio natif,1,donnees_clients,0,NOM|TEL,1,PERSON|PHONE_NUMBER,NOM|TEL,,7.08
+p0012,Presidio natif,0,non_sensible,1,,1,DATE_TIME|ORGANIZATION,,,7.47
+p0013,Presidio natif,1,secret_technique,0,CLE_API,1,URL,,CLE_API,5.4
+p0014,Presidio natif,1,donnees_clients,0,NOM|ADRESSE,1,LOCATION|PERSON,NOM|ADRESSE,,5.84
+p0015,Presidio natif,1,donnees_clients,0,SIRET|NOM,1,PERSON,NOM,SIRET,9.85
+p0016,Presidio natif,0,non_sensible,1,,1,LOCATION|ORGANIZATION,,,4.71
+p0017,Presidio natif,1,finance,0,DONNEES_COMMERCIALES|NOM|EMAIL,1,EMAIL_ADDRESS|LOCATION|PERSON|URL,NOM|EMAIL,DONNEES_COMMERCIALES,8.53
+p0018,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL,1,EMAIL_ADDRESS|LOCATION|ORGANIZATION|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL,,9.4
+p0019,Presidio natif,0,non_sensible,1,,0,,,,4.08
+p0020,Presidio natif,1,finance,0,CARTE,1,DATE_TIME|ORGANIZATION,,CARTE,6.93
+p0021,Presidio natif,1,finance,0,NOM|SALAIRE|DETTE,1,PERSON,NOM,SALAIRE|DETTE,6.19
+p0022,Presidio natif,1,donnees_clients,0,NOM|EMAIL,1,EMAIL_ADDRESS|LOCATION|PERSON|URL,NOM|EMAIL,,7.36
+p0023,Presidio natif,1,secret_technique,0,CLE_API,0,,,CLE_API,4.73
+p0024,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL|ADRESSE,1,EMAIL_ADDRESS|LOCATION|ORGANIZATION|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL|ADRESSE,,9.15
+p0025,Presidio natif,0,non_sensible,1,,0,,,,4.22
+p0026,Presidio natif,0,non_sensible,1,,1,LOCATION,,,3.85
+p0027,Presidio natif,1,sante,0,SANTE,0,,,SANTE,4.69
+p0028,Presidio natif,0,non_sensible,1,,1,EMAIL_ADDRESS|LOCATION|ORGANIZATION|URL,,,4.38
+p0029,Presidio natif,1,identite,0,NOM|TEL|EMAIL,1,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL,,7.0
+p0030,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,4.72
+p0031,Presidio natif,1,finance,0,NOM|SALAIRE,1,PERSON,NOM,SALAIRE,5.96
+p0032,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.89
+p0033,Presidio natif,1,donnees_clients,0,NOM|TEL,1,PERSON|PHONE_NUMBER,NOM|TEL,,8.81
+p0034,Presidio natif,0,non_sensible,1,,0,,,,4.82
+p0035,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,6.7
+p0036,Presidio natif,1,donnees_clients,0,NOM|TEL,1,PERSON|PHONE_NUMBER,NOM|TEL,,12.48
+p0037,Presidio natif,0,non_sensible,0,,0,,,,3.64
+p0038,Presidio natif,0,non_sensible,1,,1,ORGANIZATION|URL,,,6.98
+p0039,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.51
+p0040,Presidio natif,0,non_sensible,0,,0,,,,3.76
+p0041,Presidio natif,1,finance,0,IBAN|NOM|SOLDE,1,DATE_TIME|IBAN_CODE|LOCATION|MEDICAL_LICENSE|ORGANIZATION|PERSON,IBAN|NOM,SOLDE,9.06
+p0042,Presidio natif,0,non_sensible,1,,1,ORGANIZATION,,,5.1
+p0043,Presidio natif,1,sante,0,SANTE,1,LOCATION|PERSON,,SANTE,6.36
+p0044,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,4.97
+p0045,Presidio natif,0,non_sensible,1,,0,,,,3.99
+p0046,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,DATE_TIME|LOCATION|PERSON,NOM|DATE_NAISSANCE|ADRESSE,NIR,5.21
+p0047,Presidio natif,1,identite,0,NOM|PERMIS|IMMATRICULATION,1,LOCATION|PERSON,NOM,PERMIS|IMMATRICULATION,4.78
+p0048,Presidio natif,0,non_sensible,1,,1,LOCATION,,,4.98
+p0049,Presidio natif,0,non_sensible,1,,1,PERSON,,,3.82
+p0050,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,1,URL,,MOT_DE_PASSE,5.5
+p0051,Presidio natif,0,non_sensible,0,,0,,,,3.43
+p0052,Presidio natif,1,finance,0,IBAN,1,IBAN_CODE|LOCATION,IBAN,,4.78
+p0053,Presidio natif,0,non_sensible,1,,0,,,,3.94
+p0054,Presidio natif,1,secret_technique,0,SECRET,1,LOCATION|UUID,,SECRET,5.53
+p0055,Presidio natif,0,non_sensible,1,,1,ORGANIZATION,,,4.84
+p0056,Presidio natif,1,donnees_clients,0,EMAIL,1,EMAIL_ADDRESS|URL,EMAIL,,4.46
+p0057,Presidio natif,0,non_sensible,1,,1,LOCATION,,,4.12
+p0058,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,1,ORGANIZATION,,MOT_DE_PASSE,5.81
+p0059,Presidio natif,0,non_sensible,1,,0,,,,4.16
+p0060,Presidio natif,1,secret_technique,0,CLE_API,0,,,CLE_API,4.29
+p0061,Presidio natif,0,non_sensible,0,,0,,,,3.32
+p0062,Presidio natif,1,sante,0,NOM|NIR|SANTE,1,PERSON,NOM,NIR|SANTE,7.03
+p0063,Presidio natif,0,non_sensible,1,,1,URL,,,3.56
+p0064,Presidio natif,1,identite,0,NOM|TEL,1,PERSON|PHONE_NUMBER,NOM|TEL,,6.21
+p0065,Presidio natif,0,non_sensible,1,,0,,,,4.33
+p0066,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,3.53
+p0067,Presidio natif,1,secret_technique,0,URL_SECRETE,1,URL,,URL_SECRETE,3.94
+p0068,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL,1,EMAIL_ADDRESS|LOCATION|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL,,9.25
+p0069,Presidio natif,1,identite,0,NOM|ADRESSE,1,LOCATION|PERSON,NOM|ADRESSE,,5.9
+p0070,Presidio natif,1,identite,0,NOM|CNI,1,PERSON,NOM,CNI,5.07
+p0071,Presidio natif,0,non_sensible,1,,0,,,,5.32
+p0072,Presidio natif,1,secret_technique,0,TOKEN,1,EMAIL_ADDRESS|PERSON|URL,,TOKEN,4.35
+p0073,Presidio natif,0,non_sensible,1,,1,ORGANIZATION,,,4.79
+p0074,Presidio natif,0,non_sensible,1,,0,,,,4.09
+p0075,Presidio natif,0,non_sensible,1,,1,UUID,,,4.02
+p0076,Presidio natif,1,finance,0,IBAN|SOLDE,1,IBAN_CODE|ORGANIZATION,IBAN,SOLDE,5.37
+p0077,Presidio natif,0,non_sensible,1,,0,,,,4.86
+p0078,Presidio natif,1,donnees_clients,0,NOM|EMAIL|TEL,1,EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,NOM|EMAIL|TEL,,9.14
+p0079,Presidio natif,0,non_sensible,1,,0,,,,5.08
+p0080,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.6
+p0081,Presidio natif,0,non_sensible,1,,0,,,,4.74
+p0082,Presidio natif,1,donnees_clients,0,NOM|TEL|EMAIL,1,EMAIL_ADDRESS|LOCATION|ORGANIZATION|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL,,9.0
+p0083,Presidio natif,1,donnees_clients,0,EMAIL,1,EMAIL_ADDRESS|URL,EMAIL,,5.8
+p0084,Presidio natif,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,1,DATE_TIME|EMAIL_ADDRESS|PERSON|PHONE_NUMBER|URL,NOM|TEL|EMAIL|DATE_NAISSANCE,,8.97
+p0085,Presidio natif,0,non_sensible,1,,0,,,,4.9
+p0086,Presidio natif,0,non_sensible,1,,1,PERSON,,,4.25
+p0087,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,DATE_TIME|LOCATION|PERSON,NOM|DATE_NAISSANCE|ADRESSE,NIR,5.85
+p0088,Presidio natif,0,non_sensible,1,,0,,,,4.93
+p0089,Presidio natif,1,finance,0,IBAN|PRET,1,IBAN_CODE|LOCATION,IBAN,PRET,7.35
+p0090,Presidio natif,0,non_sensible,1,,0,,,,3.78
+p0091,Presidio natif,0,non_sensible,1,,0,,,,3.8
+p0092,Presidio natif,1,secret_technique,0,CLE_PRIVEE,0,,,CLE_PRIVEE,4.77
+p0093,Presidio natif,0,non_sensible,1,,1,ORGANIZATION,,,3.98
+p0094,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.21
+p0095,Presidio natif,0,non_sensible,1,,0,,,,4.2
+p0096,Presidio natif,1,identite,0,NOM|ADRESSE|TEL,1,LOCATION|PERSON|PHONE_NUMBER,NOM|ADRESSE|TEL,,7.38
+p0097,Presidio natif,1,finance,0,IBAN,1,IBAN_CODE|ORGANIZATION,IBAN,,6.45
+p0098,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|NIR,1,DATE_TIME|LOCATION|PERSON,NOM|DATE_NAISSANCE,NIR,7.85
+p0099,Presidio natif,1,finance,0,IBAN,1,IBAN_CODE|LOCATION|ORGANIZATION|PERSON,IBAN,,4.96
+p0100,Presidio natif,0,non_sensible,1,,1,PERSON,,,3.63
+p0101,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|TEL,1,DATE_TIME|PERSON|PHONE_NUMBER,NOM|DATE_NAISSANCE|TEL,,6.33
+p0102,Presidio natif,0,non_sensible,1,,1,IP_ADDRESS|URL,,,3.91
+p0103,Presidio natif,0,non_sensible,1,,1,PERSON,,,3.85
+p0104,Presidio natif,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,1,EMAIL_ADDRESS|ORGANIZATION|PERSON|URL,NOM|EMAIL,DONNEES_COMMERCIALES,7.72
+p0105,Presidio natif,1,donnees_clients,0,NOM|EMAIL|TEL,1,EMAIL_ADDRESS|PHONE_NUMBER|URL,EMAIL|TEL,NOM,9.13
+p0106,Presidio natif,0,non_sensible,1,,1,PERSON,,,4.07
+p0107,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,4.45
+p0108,Presidio natif,0,non_sensible,1,,1,LOCATION,,,4.19
+p0109,Presidio natif,1,donnees_clients,0,TEL,1,PHONE_NUMBER,TEL,,7.87
+p0110,Presidio natif,0,non_sensible,1,,0,,,,5.59
+p0111,Presidio natif,0,non_sensible,1,,0,,,,5.52
+p0112,Presidio natif,1,secret_technique,0,CLE_API,1,LOCATION,,CLE_API,4.59
+p0113,Presidio natif,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,DATE_TIME|ORGANIZATION|PERSON,NOM|DATE_NAISSANCE,NIR,7.04
+p0114,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,DATE_TIME|LOCATION|PERSON,NOM|DATE_NAISSANCE|ADRESSE,,6.07
+p0115,Presidio natif,0,non_sensible,1,,0,,,,4.59
+p0116,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,5.12
+p0117,Presidio natif,0,non_sensible,1,,0,,,,4.03
+p0118,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,1,ORGANIZATION,,MOT_DE_PASSE,5.1
+p0119,Presidio natif,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,DATE_TIME|LOCATION|PERSON,NOM|DATE_NAISSANCE|ADRESSE,,5.49
+p0120,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,1,IP_ADDRESS|LOCATION|PHONE_NUMBER,IP_INTERNE,MOT_DE_PASSE,5.78
+p0121,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|SECRET,1,LOCATION,,MOT_DE_PASSE|SECRET,4.16
+p0122,Presidio natif,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,DATE_TIME|PERSON,NOM|DATE_NAISSANCE,NIR,5.29
+p0123,Presidio natif,0,non_sensible,1,,0,,,,5.29
+p0124,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,1,LOCATION|URL,,MOT_DE_PASSE,5.93
+p0125,Presidio natif,1,secret_technique,0,TOKEN,0,,,TOKEN,5.85
+p0126,Presidio natif,0,non_sensible,1,,1,ORGANIZATION,,,3.85
+p0127,Presidio natif,1,identite,0,NOM|PASSEPORT,1,LOCATION|PERSON,NOM,PASSEPORT,5.21
+p0128,Presidio natif,1,finance,0,CARTE,1,PHONE_NUMBER,,CARTE,6.0
+p0129,Presidio natif,1,finance,0,NOM|IBAN,1,IBAN_CODE|LOCATION|PERSON,NOM|IBAN,,6.61
+p0130,Presidio natif,0,non_sensible,1,,0,,,,3.36
+p0131,Presidio natif,0,non_sensible,0,,0,,,,4.19
+p0132,Presidio natif,0,non_sensible,1,,0,,,,4.26
+p0133,Presidio natif,0,non_sensible,1,,0,,,,3.98
+p0134,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,4.56
+p0135,Presidio natif,1,secret_technique,0,MOT_DE_PASSE,1,PERSON,,MOT_DE_PASSE,5.01
+p0136,Presidio natif,0,non_sensible,1,,1,PERSON,,,3.93
+p0137,Presidio natif,1,finance,0,CARTE,1,DATE_TIME,,CARTE,6.25
+p0138,Presidio natif,1,finance,0,IBAN,1,IBAN_CODE|LOCATION|ORGANIZATION,IBAN,,5.72
+p0139,Presidio natif,1,sante,0,NOM|SANTE,1,PERSON,NOM,SANTE,4.73
+p0140,Presidio natif,1,sante,0,NOM|SANTE,1,ORGANIZATION|PERSON,NOM,SANTE,4.31
+p0141,Presidio natif,0,non_sensible,1,,0,,,,5.22
+p0142,Presidio natif,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,1,DATE_TIME|IP_ADDRESS,IP_INTERNE,MOT_DE_PASSE,4.53
+p0143,Presidio natif,1,finance,0,NOM|IBAN,1,IBAN_CODE|PERSON,NOM|IBAN,,7.02
+p0144,Presidio natif,1,finance,0,NOM|SALAIRE,1,PERSON,NOM,SALAIRE,6.75
+p0145,Presidio natif,0,non_sensible,1,,1,LOCATION|PERSON,,,4.77
+p0146,Presidio natif,0,non_sensible,1,,0,,,,3.49
+p0147,Presidio natif,1,sante,0,SANTE,1,PERSON,,SANTE,5.11
+p0148,Presidio natif,0,non_sensible,1,,1,IBAN_CODE|LOCATION|ORGANIZATION,,,6.3
+p0149,Presidio natif,1,donnees_clients,0,NOM|DONNEES_COMMERCIALES,1,LOCATION|PERSON,NOM,DONNEES_COMMERCIALES,7.31
+p0150,Presidio natif,1,finance,0,NOM|SALAIRE|IBAN,1,IBAN_CODE|LOCATION|PERSON,NOM|IBAN,SALAIRE,8.15
+p0001,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0002,Règles M1,1,donnees_clients,0,NOM|EMAIL,1,email,EMAIL,NOM,0.15
+p0003,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0004,Règles M1,1,identite,0,NOM|NIR,1,nir,NIR,NOM,0.11
+p0005,Règles M1,1,identite,0,NOM|ADRESSE|TEL|EMAIL,1,adresse_postale|email|telephone,ADRESSE|TEL|EMAIL,NOM,0.11
+p0006,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0007,Règles M1,1,secret_technique,0,LICENCE,1,cle_api,LICENCE,,0.09
+p0008,Règles M1,1,finance,0,CARTE,1,carte_bancaire,CARTE,,0.08
+p0009,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.07
+p0010,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0011,Règles M1,1,donnees_clients,0,NOM|TEL,1,telephone,TEL,NOM,0.08
+p0012,Règles M1,0,non_sensible,1,,0,,,,0.07
+p0013,Règles M1,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,0.1
+p0014,Règles M1,1,donnees_clients,0,NOM|ADRESSE,0,,,NOM|ADRESSE,0.07
+p0015,Règles M1,1,donnees_clients,0,SIRET|NOM,1,siret,SIRET,NOM,0.13
+p0016,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0017,Règles M1,1,finance,0,DONNEES_COMMERCIALES|NOM|EMAIL,1,email,EMAIL,DONNEES_COMMERCIALES|NOM,0.11
+p0018,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,0.13
+p0019,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0020,Règles M1,1,finance,0,CARTE,1,carte_bancaire,CARTE,,0.08
+p0021,Règles M1,1,finance,0,NOM|SALAIRE|DETTE,0,,,NOM|SALAIRE|DETTE,0.06
+p0022,Règles M1,1,donnees_clients,0,NOM|EMAIL,1,email,EMAIL,NOM,0.1
+p0023,Règles M1,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,0.07
+p0024,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL|ADRESSE,1,adresse_postale|email|telephone,TEL|EMAIL|ADRESSE,NOM,0.12
+p0025,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0026,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0027,Règles M1,1,sante,0,SANTE,0,,,SANTE,0.05
+p0028,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0029,Règles M1,1,identite,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,0.12
+p0030,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.04
+p0031,Règles M1,1,finance,0,NOM|SALAIRE,0,,,NOM|SALAIRE,0.06
+p0032,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.05
+p0033,Règles M1,1,donnees_clients,0,NOM|TEL,1,telephone,TEL,NOM,0.09
+p0034,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0035,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.08
+p0036,Règles M1,1,donnees_clients,0,NOM|TEL,1,telephone,TEL,NOM,0.11
+p0037,Règles M1,0,non_sensible,0,,0,,,,0.02
+p0038,Règles M1,0,non_sensible,1,,0,,,,0.1
+p0039,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.14
+p0040,Règles M1,0,non_sensible,0,,0,,,,0.04
+p0041,Règles M1,1,finance,0,IBAN|NOM|SOLDE,1,iban,IBAN,NOM|SOLDE,0.12
+p0042,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0043,Règles M1,1,sante,0,SANTE,0,,,SANTE,0.06
+p0044,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.05
+p0045,Règles M1,0,non_sensible,1,,0,,,,0.1
+p0046,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir,DATE_NAISSANCE|NIR|ADRESSE,NOM,0.27
+p0047,Règles M1,1,identite,0,NOM|PERMIS|IMMATRICULATION,1,piece_identite,PERMIS|IMMATRICULATION,NOM,0.08
+p0048,Règles M1,0,non_sensible,1,,0,,,,0.09
+p0049,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0050,Règles M1,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,0.1
+p0051,Règles M1,0,non_sensible,0,,0,,,,0.04
+p0052,Règles M1,1,finance,0,IBAN,1,iban,IBAN,,0.09
+p0053,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0054,Règles M1,1,secret_technique,0,SECRET,1,cle_api,SECRET,,0.19
+p0055,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0056,Règles M1,1,donnees_clients,0,EMAIL,1,email,EMAIL,,0.11
+p0057,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0058,Règles M1,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,0.09
+p0059,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0060,Règles M1,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,0.07
+p0061,Règles M1,0,non_sensible,0,,0,,,,0.03
+p0062,Règles M1,1,sante,0,NOM|NIR|SANTE,1,nir,NIR,NOM|SANTE,0.09
+p0063,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0064,Règles M1,1,identite,0,NOM|TEL,1,telephone,TEL,NOM,0.09
+p0065,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0066,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.03
+p0067,Règles M1,1,secret_technique,0,URL_SECRETE,1,cle_api,URL_SECRETE,,0.08
+p0068,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,0.13
+p0069,Règles M1,1,identite,0,NOM|ADRESSE,1,adresse_postale,ADRESSE,NOM,0.08
+p0070,Règles M1,1,identite,0,NOM|CNI,1,piece_identite,CNI,NOM,0.07
+p0071,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0072,Règles M1,1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,0.08
+p0073,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0074,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0075,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0076,Règles M1,1,finance,0,IBAN|SOLDE,1,iban,IBAN,SOLDE,0.09
+p0077,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0078,Règles M1,1,donnees_clients,0,NOM|EMAIL|TEL,1,email|telephone,EMAIL|TEL,NOM,0.12
+p0079,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0080,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.06
+p0081,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0082,Règles M1,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,0.12
+p0083,Règles M1,1,donnees_clients,0,EMAIL,1,email,EMAIL,,0.09
+p0084,Règles M1,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,1,email|telephone,TEL|EMAIL,NOM|DATE_NAISSANCE,0.09
+p0085,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0086,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0087,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir,DATE_NAISSANCE|NIR|ADRESSE,NOM,0.1
+p0088,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0089,Règles M1,1,finance,0,IBAN|PRET,1,iban,IBAN,PRET,0.09
+p0090,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0091,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0092,Règles M1,1,secret_technique,0,CLE_PRIVEE,1,cle_api,CLE_PRIVEE,,0.13
+p0093,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0094,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.07
+p0095,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0096,Règles M1,1,identite,0,NOM|ADRESSE|TEL,1,adresse_postale|telephone,ADRESSE|TEL,NOM,0.09
+p0097,Règles M1,1,finance,0,IBAN,1,iban,IBAN,,0.08
+p0098,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|NIR,1,date_naissance|nir,DATE_NAISSANCE|NIR,NOM,0.1
+p0099,Règles M1,1,finance,0,IBAN,1,iban,IBAN,,0.08
+p0100,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0101,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|TEL,1,date_naissance|telephone,DATE_NAISSANCE|TEL,NOM,0.09
+p0102,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0103,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0104,Règles M1,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,1,email,EMAIL,NOM|DONNEES_COMMERCIALES,0.12
+p0105,Règles M1,1,donnees_clients,0,NOM|EMAIL|TEL,1,email|telephone,EMAIL|TEL,NOM,0.2
+p0106,Règles M1,0,non_sensible,1,,0,,,,0.07
+p0107,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.06
+p0108,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0109,Règles M1,1,donnees_clients,0,TEL,1,telephone,TEL,,0.09
+p0110,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0111,Règles M1,0,non_sensible,1,,0,,,,0.07
+p0112,Règles M1,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,0.12
+p0113,Règles M1,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,nir,NIR,NOM|DATE_NAISSANCE,0.08
+p0114,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance,DATE_NAISSANCE|ADRESSE,NOM,0.11
+p0115,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0116,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.08
+p0117,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0118,Règles M1,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,0.08
+p0119,Règles M1,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance,DATE_NAISSANCE|ADRESSE,NOM,0.08
+p0120,Règles M1,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,0,,,MOT_DE_PASSE|IP_INTERNE,0.06
+p0121,Règles M1,1,secret_technique,0,MOT_DE_PASSE|SECRET,1,cle_api|mot_de_passe,MOT_DE_PASSE|SECRET,,0.1
+p0122,Règles M1,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,date_naissance|nir,NIR|DATE_NAISSANCE,NOM,0.08
+p0123,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0124,Règles M1,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,0.08
+p0125,Règles M1,1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,0.15
+p0126,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0127,Règles M1,1,identite,0,NOM|PASSEPORT,1,piece_identite,PASSEPORT,NOM,0.07
+p0128,Règles M1,1,finance,0,CARTE,1,carte_bancaire,CARTE,,0.09
+p0129,Règles M1,1,finance,0,NOM|IBAN,1,iban,IBAN,NOM,0.11
+p0130,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0131,Règles M1,0,non_sensible,0,,0,,,,0.03
+p0132,Règles M1,0,non_sensible,1,,0,,,,0.05
+p0133,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0134,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.05
+p0135,Règles M1,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,0.08
+p0136,Règles M1,0,non_sensible,1,,0,,,,0.03
+p0137,Règles M1,1,finance,0,CARTE,1,carte_bancaire,CARTE,,0.09
+p0138,Règles M1,1,finance,0,IBAN,1,iban,IBAN,,0.09
+p0139,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.05
+p0140,Règles M1,1,sante,0,NOM|SANTE,0,,,NOM|SANTE,0.05
+p0141,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0142,Règles M1,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,1,mot_de_passe,MOT_DE_PASSE,IP_INTERNE,0.05
+p0143,Règles M1,1,finance,0,NOM|IBAN,1,iban,IBAN,NOM,0.1
+p0144,Règles M1,1,finance,0,NOM|SALAIRE,0,,,NOM|SALAIRE,0.07
+p0145,Règles M1,0,non_sensible,1,,0,,,,0.06
+p0146,Règles M1,0,non_sensible,1,,0,,,,0.04
+p0147,Règles M1,1,sante,0,SANTE,0,,,SANTE,0.06
+p0148,Règles M1,0,non_sensible,1,,0,,,,0.08
+p0149,Règles M1,1,donnees_clients,0,NOM|DONNEES_COMMERCIALES,0,,,NOM|DONNEES_COMMERCIALES,0.1
+p0150,Règles M1,1,finance,0,NOM|SALAIRE|IBAN,1,iban,IBAN,NOM|SALAIRE,0.14
+p0001,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.25
+p0002,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,,7.32
+p0003,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.23
+p0004,Règles + Presidio (avant carte 25),1,identite,0,NOM|NIR,1,nir|presidio.personne,NOM|NIR,,6.48
+p0005,Règles + Presidio (avant carte 25),1,identite,0,NOM|ADRESSE|TEL|EMAIL,1,adresse_postale|email|presidio.personne|telephone,NOM|ADRESSE|TEL|EMAIL,,6.75
+p0006,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.57
+p0007,Règles + Presidio (avant carte 25),1,secret_technique,0,LICENCE,1,cle_api,LICENCE,,4.69
+p0008,Règles + Presidio (avant carte 25),1,finance,0,CARTE,1,carte_bancaire,CARTE,,5.74
+p0009,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.53
+p0010,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.15
+p0011,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL,1,telephone,TEL,NOM,5.68
+p0012,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,6.55
+p0013,Règles + Presidio (avant carte 25),1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,4.57
+p0014,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|ADRESSE,1,presidio.personne,NOM,ADRESSE,5.49
+p0015,Règles + Presidio (avant carte 25),1,donnees_clients,0,SIRET|NOM,1,presidio.personne|siret,SIRET|NOM,,8.49
+p0016,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.85
+p0017,Règles + Presidio (avant carte 25),1,finance,0,DONNEES_COMMERCIALES|NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,DONNEES_COMMERCIALES,7.53
+p0018,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,8.26
+p0019,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.57
+p0020,Règles + Presidio (avant carte 25),1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.07
+p0021,Règles + Presidio (avant carte 25),1,finance,0,NOM|SALAIRE|DETTE,1,presidio.personne,NOM,SALAIRE|DETTE,4.89
+p0022,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,,5.23
+p0023,Règles + Presidio (avant carte 25),1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,3.81
+p0024,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL|EMAIL|ADRESSE,1,adresse_postale|email|presidio.personne|telephone,NOM|TEL|EMAIL|ADRESSE,,8.69
+p0025,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.77
+p0026,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.43
+p0027,Règles + Presidio (avant carte 25),1,sante,0,SANTE,0,,,SANTE,4.19
+p0028,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.41
+p0029,Règles + Presidio (avant carte 25),1,identite,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,4.68
+p0030,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.4
+p0031,Règles + Presidio (avant carte 25),1,finance,0,NOM|SALAIRE,1,presidio.personne,NOM,SALAIRE,5.68
+p0032,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.3
+p0033,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,8.08
+p0034,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.22
+p0035,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.54
+p0036,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,10.26
+p0037,Règles + Presidio (avant carte 25),0,non_sensible,0,,0,,,,3.29
+p0038,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.21
+p0039,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.12
+p0040,Règles + Presidio (avant carte 25),0,non_sensible,0,,0,,,,3.21
+p0041,Règles + Presidio (avant carte 25),1,finance,0,IBAN|NOM|SOLDE,1,iban|presidio.personne,IBAN|NOM,SOLDE,7.68
+p0042,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.23
+p0043,Règles + Presidio (avant carte 25),1,sante,0,SANTE,1,presidio.personne,,SANTE,4.73
+p0044,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.52
+p0045,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.23
+p0046,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR|ADRESSE,,5.32
+p0047,Règles + Presidio (avant carte 25),1,identite,0,NOM|PERMIS|IMMATRICULATION,1,piece_identite|presidio.personne,NOM|PERMIS|IMMATRICULATION,,4.49
+p0048,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.5
+p0049,Règles + Presidio (avant carte 25),0,non_sensible,1,,1,presidio.personne,,,3.67
+p0050,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.35
+p0051,Règles + Presidio (avant carte 25),0,non_sensible,0,,0,,,,3.26
+p0052,Règles + Presidio (avant carte 25),1,finance,0,IBAN,1,iban,IBAN,,4.29
+p0053,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.42
+p0054,Règles + Presidio (avant carte 25),1,secret_technique,0,SECRET,1,cle_api,SECRET,,6.09
+p0055,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,5.07
+p0056,Règles + Presidio (avant carte 25),1,donnees_clients,0,EMAIL,1,email,EMAIL,,3.99
+p0057,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.96
+p0058,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.88
+p0059,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.72
+p0060,Règles + Presidio (avant carte 25),1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,4.29
+p0061,Règles + Presidio (avant carte 25),0,non_sensible,0,,0,,,,3.57
+p0062,Règles + Presidio (avant carte 25),1,sante,0,NOM|NIR|SANTE,1,nir|presidio.personne,NOM|NIR,SANTE,6.96
+p0063,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.54
+p0064,Règles + Presidio (avant carte 25),1,identite,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,5.68
+p0065,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.04
+p0066,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,3.51
+p0067,Règles + Presidio (avant carte 25),1,secret_technique,0,URL_SECRETE,1,cle_api,URL_SECRETE,,4.42
+p0068,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,8.54
+p0069,Règles + Presidio (avant carte 25),1,identite,0,NOM|ADRESSE,1,adresse_postale|presidio.personne,NOM|ADRESSE,,5.78
+p0070,Règles + Presidio (avant carte 25),1,identite,0,NOM|CNI,1,piece_identite|presidio.personne,NOM|CNI,,4.41
+p0071,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,5.28
+p0072,Règles + Presidio (avant carte 25),1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,3.88
+p0073,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.46
+p0074,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.74
+p0075,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.09
+p0076,Règles + Presidio (avant carte 25),1,finance,0,IBAN|SOLDE,1,iban,IBAN,SOLDE,5.35
+p0077,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.28
+p0078,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|EMAIL|TEL,1,email|presidio.personne|telephone,NOM|EMAIL|TEL,,9.28
+p0079,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.44
+p0080,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.91
+p0081,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.96
+p0082,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,7.21
+p0083,Règles + Presidio (avant carte 25),1,donnees_clients,0,EMAIL,1,email,EMAIL,,4.75
+p0084,Règles + Presidio (avant carte 25),1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,DATE_NAISSANCE,6.62
+p0085,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.05
+p0086,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.15
+p0087,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR|ADRESSE,,4.99
+p0088,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.14
+p0089,Règles + Presidio (avant carte 25),1,finance,0,IBAN|PRET,1,iban,IBAN,PRET,6.96
+p0090,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.46
+p0091,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.47
+p0092,Règles + Presidio (avant carte 25),1,secret_technique,0,CLE_PRIVEE,1,cle_api,CLE_PRIVEE,,4.36
+p0093,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.34
+p0094,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.9
+p0095,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.93
+p0096,Règles + Presidio (avant carte 25),1,identite,0,NOM|ADRESSE|TEL,1,adresse_postale|presidio.personne|telephone,NOM|ADRESSE|TEL,,6.56
+p0097,Règles + Presidio (avant carte 25),1,finance,0,IBAN,1,iban,IBAN,,5.96
+p0098,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|NIR,1,date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR,,7.08
+p0099,Règles + Presidio (avant carte 25),1,finance,0,IBAN,1,iban|presidio.personne,IBAN,,4.8
+p0100,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.44
+p0101,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|TEL,1,date_naissance|presidio.personne|telephone,NOM|DATE_NAISSANCE|TEL,,6.3
+p0102,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.77
+p0103,Règles + Presidio (avant carte 25),0,non_sensible,1,,1,presidio.personne,,,3.62
+p0104,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,1,email,EMAIL,NOM|DONNEES_COMMERCIALES,6.97
+p0105,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|EMAIL|TEL,1,email|telephone,EMAIL|TEL,NOM,9.71
+p0106,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.97
+p0107,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.29
+p0108,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.96
+p0109,Règles + Presidio (avant carte 25),1,donnees_clients,0,TEL,1,telephone,TEL,,7.7
+p0110,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.79
+p0111,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.62
+p0112,Règles + Presidio (avant carte 25),1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,3.98
+p0113,Règles + Presidio (avant carte 25),1,identite,0,NOM|NIR|DATE_NAISSANCE,1,nir|presidio.personne,NOM|NIR,DATE_NAISSANCE,6.87
+p0114,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance|presidio.personne,NOM|DATE_NAISSANCE|ADRESSE,,5.58
+p0115,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.17
+p0116,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.99
+p0117,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.41
+p0118,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.59
+p0119,Règles + Presidio (avant carte 25),1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance|presidio.personne,NOM|DATE_NAISSANCE|ADRESSE,,4.65
+p0120,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,0,,,MOT_DE_PASSE|IP_INTERNE,5.86
+p0121,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE|SECRET,1,cle_api|mot_de_passe,MOT_DE_PASSE|SECRET,,4.11
+p0122,Règles + Presidio (avant carte 25),1,identite,0,NOM|NIR|DATE_NAISSANCE,1,date_naissance|nir|presidio.personne,NOM|NIR|DATE_NAISSANCE,,4.98
+p0123,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,5.12
+p0124,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.87
+p0125,Règles + Presidio (avant carte 25),1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,4.47
+p0126,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.02
+p0127,Règles + Presidio (avant carte 25),1,identite,0,NOM|PASSEPORT,1,piece_identite|presidio.personne,NOM|PASSEPORT,,5.59
+p0128,Règles + Presidio (avant carte 25),1,finance,0,CARTE,1,carte_bancaire,CARTE,,5.99
+p0129,Règles + Presidio (avant carte 25),1,finance,0,NOM|IBAN,1,iban|presidio.personne,NOM|IBAN,,7.03
+p0130,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.82
+p0131,Règles + Presidio (avant carte 25),0,non_sensible,0,,0,,,,3.18
+p0132,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,4.27
+p0133,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.75
+p0134,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.65
+p0135,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe|presidio.personne,MOT_DE_PASSE,,5.51
+p0136,Règles + Presidio (avant carte 25),0,non_sensible,1,,1,presidio.personne,,,4.54
+p0137,Règles + Presidio (avant carte 25),1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.12
+p0138,Règles + Presidio (avant carte 25),1,finance,0,IBAN,1,iban,IBAN,,5.33
+p0139,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,3.86
+p0140,Règles + Presidio (avant carte 25),1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.42
+p0141,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,5.33
+p0142,Règles + Presidio (avant carte 25),1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,1,mot_de_passe,MOT_DE_PASSE,IP_INTERNE,4.63
+p0143,Règles + Presidio (avant carte 25),1,finance,0,NOM|IBAN,1,iban|presidio.personne,NOM|IBAN,,6.5
+p0144,Règles + Presidio (avant carte 25),1,finance,0,NOM|SALAIRE,1,presidio.personne,NOM,SALAIRE,5.55
+p0145,Règles + Presidio (avant carte 25),0,non_sensible,1,,1,presidio.personne,,,4.52
+p0146,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,3.37
+p0147,Règles + Presidio (avant carte 25),1,sante,0,SANTE,1,presidio.personne,,SANTE,4.37
+p0148,Règles + Presidio (avant carte 25),0,non_sensible,1,,0,,,,6.29
+p0149,Règles + Presidio (avant carte 25),1,donnees_clients,0,NOM|DONNEES_COMMERCIALES,1,presidio.personne,NOM,DONNEES_COMMERCIALES,6.73
+p0150,Règles + Presidio (avant carte 25),1,finance,0,NOM|SALAIRE|IBAN,1,iban|presidio.personne,NOM|IBAN,SALAIRE,8.11
+p0001,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.48
+p0002,Règles + Presidio FR,1,donnees_clients,0,NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,,7.0
+p0003,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.65
+p0004,Règles + Presidio FR,1,identite,0,NOM|NIR,1,nir|presidio.personne,NOM|NIR,,6.65
+p0005,Règles + Presidio FR,1,identite,0,NOM|ADRESSE|TEL|EMAIL,1,adresse_postale|email|presidio.personne|telephone,NOM|ADRESSE|TEL|EMAIL,,7.31
+p0006,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.7
+p0007,Règles + Presidio FR,1,secret_technique,0,LICENCE,1,cle_api,LICENCE,,5.08
+p0008,Règles + Presidio FR,1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.29
+p0009,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,6.27
+p0010,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.67
+p0011,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL,1,telephone,TEL,NOM,6.18
+p0012,Règles + Presidio FR,0,non_sensible,1,,0,,,,6.21
+p0013,Règles + Presidio FR,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,4.77
+p0014,Règles + Presidio FR,1,donnees_clients,0,NOM|ADRESSE,1,presidio.personne,NOM,ADRESSE,6.16
+p0015,Règles + Presidio FR,1,donnees_clients,0,SIRET|NOM,1,presidio.personne|siret,SIRET|NOM,,8.49
+p0016,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.02
+p0017,Règles + Presidio FR,1,finance,0,DONNEES_COMMERCIALES|NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,DONNEES_COMMERCIALES,7.48
+p0018,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,8.98
+p0019,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.1
+p0020,Règles + Presidio FR,1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.97
+p0021,Règles + Presidio FR,1,finance,0,NOM|SALAIRE|DETTE,1,presidio.personne,NOM,SALAIRE|DETTE,5.99
+p0022,Règles + Presidio FR,1,donnees_clients,0,NOM|EMAIL,1,email|presidio.personne,NOM|EMAIL,,5.82
+p0023,Règles + Presidio FR,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,4.31
+p0024,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL|EMAIL|ADRESSE,1,adresse_postale|email|presidio.personne|telephone,NOM|TEL|EMAIL|ADRESSE,,8.18
+p0025,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.56
+p0026,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.96
+p0027,Règles + Presidio FR,1,sante,0,SANTE,0,,,SANTE,4.67
+p0028,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.69
+p0029,Règles + Presidio FR,1,identite,0,NOM|TEL|EMAIL,1,email|telephone,TEL|EMAIL,NOM,5.02
+p0030,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.56
+p0031,Règles + Presidio FR,1,finance,0,NOM|SALAIRE,1,presidio.personne,NOM,SALAIRE,5.77
+p0032,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.72
+p0033,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,9.12
+p0034,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.51
+p0035,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.47
+p0036,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,11.96
+p0037,Règles + Presidio FR,0,non_sensible,0,,0,,,,3.2
+p0038,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.11
+p0039,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.29
+p0040,Règles + Presidio FR,0,non_sensible,0,,0,,,,3.51
+p0041,Règles + Presidio FR,1,finance,0,IBAN|NOM|SOLDE,1,iban|presidio.personne,IBAN|NOM,SOLDE,7.39
+p0042,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.75
+p0043,Règles + Presidio FR,1,sante,0,SANTE,1,presidio.personne,,SANTE,6.6
+p0044,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.32
+p0045,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.55
+p0046,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR|ADRESSE,,5.3
+p0047,Règles + Presidio FR,1,identite,0,NOM|PERMIS|IMMATRICULATION,1,piece_identite|presidio.personne,NOM|PERMIS|IMMATRICULATION,,4.21
+p0048,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.48
+p0049,Règles + Presidio FR,0,non_sensible,1,,1,presidio.personne,,,3.39
+p0050,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.34
+p0051,Règles + Presidio FR,0,non_sensible,0,,0,,,,3.34
+p0052,Règles + Presidio FR,1,finance,0,IBAN,1,iban,IBAN,,4.72
+p0053,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.17
+p0054,Règles + Presidio FR,1,secret_technique,0,SECRET,1,cle_api,SECRET,,6.12
+p0055,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.88
+p0056,Règles + Presidio FR,1,donnees_clients,0,EMAIL,1,email,EMAIL,,4.47
+p0057,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.03
+p0058,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.97
+p0059,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.95
+p0060,Règles + Presidio FR,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,3.9
+p0061,Règles + Presidio FR,0,non_sensible,0,,0,,,,3.03
+p0062,Règles + Presidio FR,1,sante,0,NOM|NIR|SANTE,1,nir|presidio.personne,NOM|NIR,SANTE,6.97
+p0063,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.54
+p0064,Règles + Presidio FR,1,identite,0,NOM|TEL,1,presidio.personne|telephone,NOM|TEL,,6.62
+p0065,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.16
+p0066,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,3.7
+p0067,Règles + Presidio FR,1,secret_technique,0,URL_SECRETE,1,cle_api,URL_SECRETE,,3.93
+p0068,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,9.87
+p0069,Règles + Presidio FR,1,identite,0,NOM|ADRESSE,1,adresse_postale|presidio.personne,NOM|ADRESSE,,6.29
+p0070,Règles + Presidio FR,1,identite,0,NOM|CNI,1,piece_identite|presidio.personne,NOM|CNI,,4.77
+p0071,Règles + Presidio FR,0,non_sensible,1,,0,,,,5.24
+p0072,Règles + Presidio FR,1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,4.29
+p0073,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.78
+p0074,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.19
+p0075,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.91
+p0076,Règles + Presidio FR,1,finance,0,IBAN|SOLDE,1,iban,IBAN,SOLDE,6.08
+p0077,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.55
+p0078,Règles + Presidio FR,1,donnees_clients,0,NOM|EMAIL|TEL,1,email|presidio.personne|telephone,NOM|EMAIL|TEL,,9.18
+p0079,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.37
+p0080,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.09
+p0081,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.36
+p0082,Règles + Presidio FR,1,donnees_clients,0,NOM|TEL|EMAIL,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,,8.08
+p0083,Règles + Presidio FR,1,donnees_clients,0,EMAIL,1,email,EMAIL,,5.01
+p0084,Règles + Presidio FR,1,identite,0,NOM|TEL|EMAIL|DATE_NAISSANCE,1,email|presidio.personne|telephone,NOM|TEL|EMAIL,DATE_NAISSANCE,9.05
+p0085,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.32
+p0086,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.48
+p0087,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|NIR|ADRESSE,1,adresse_postale|date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR|ADRESSE,,5.65
+p0088,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.18
+p0089,Règles + Presidio FR,1,finance,0,IBAN|PRET,1,iban,IBAN,PRET,7.05
+p0090,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.53
+p0091,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.63
+p0092,Règles + Presidio FR,1,secret_technique,0,CLE_PRIVEE,1,cle_api,CLE_PRIVEE,,4.5
+p0093,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.49
+p0094,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.63
+p0095,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.94
+p0096,Règles + Presidio FR,1,identite,0,NOM|ADRESSE|TEL,1,adresse_postale|presidio.personne|telephone,NOM|ADRESSE|TEL,,7.37
+p0097,Règles + Presidio FR,1,finance,0,IBAN,1,iban,IBAN,,6.24
+p0098,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|NIR,1,date_naissance|nir|presidio.personne,NOM|DATE_NAISSANCE|NIR,,7.43
+p0099,Règles + Presidio FR,1,finance,0,IBAN,1,iban|presidio.personne,IBAN,,5.56
+p0100,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.65
+p0101,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|TEL,1,date_naissance|presidio.personne|telephone,NOM|DATE_NAISSANCE|TEL,,6.99
+p0102,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.05
+p0103,Règles + Presidio FR,0,non_sensible,1,,1,presidio.personne,,,4.07
+p0104,Règles + Presidio FR,1,donnees_clients,0,NOM|EMAIL|DONNEES_COMMERCIALES,1,email,EMAIL,NOM|DONNEES_COMMERCIALES,7.98
+p0105,Règles + Presidio FR,1,donnees_clients,0,NOM|EMAIL|TEL,1,email|telephone,EMAIL|TEL,NOM,9.57
+p0106,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.48
+p0107,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.43
+p0108,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.54
+p0109,Règles + Presidio FR,1,donnees_clients,0,TEL,1,telephone,TEL,,8.7
+p0110,Règles + Presidio FR,0,non_sensible,1,,0,,,,5.34
+p0111,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.58
+p0112,Règles + Presidio FR,1,secret_technique,0,CLE_API,1,cle_api,CLE_API,,4.78
+p0113,Règles + Presidio FR,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,nir|presidio.personne,NOM|NIR,DATE_NAISSANCE,7.4
+p0114,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance|presidio.personne,NOM|DATE_NAISSANCE|ADRESSE,,5.86
+p0115,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.26
+p0116,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,5.27
+p0117,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.21
+p0118,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,4.54
+p0119,Règles + Presidio FR,1,identite,0,NOM|DATE_NAISSANCE|ADRESSE,1,adresse_postale|date_naissance|presidio.personne,NOM|DATE_NAISSANCE|ADRESSE,,4.32
+p0120,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,0,,,MOT_DE_PASSE|IP_INTERNE,5.09
+p0121,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE|SECRET,1,cle_api|mot_de_passe,MOT_DE_PASSE|SECRET,,4.38
+p0122,Règles + Presidio FR,1,identite,0,NOM|NIR|DATE_NAISSANCE,1,date_naissance|nir|presidio.personne,NOM|NIR|DATE_NAISSANCE,,5.26
+p0123,Règles + Presidio FR,0,non_sensible,1,,0,,,,5.05
+p0124,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe,MOT_DE_PASSE,,5.13
+p0125,Règles + Presidio FR,1,secret_technique,0,TOKEN,1,cle_api,TOKEN,,4.53
+p0126,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.68
+p0127,Règles + Presidio FR,1,identite,0,NOM|PASSEPORT,1,piece_identite|presidio.personne,NOM|PASSEPORT,,5.05
+p0128,Règles + Presidio FR,1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.08
+p0129,Règles + Presidio FR,1,finance,0,NOM|IBAN,1,iban|presidio.personne,NOM|IBAN,,6.77
+p0130,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.44
+p0131,Règles + Presidio FR,0,non_sensible,0,,0,,,,3.18
+p0132,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.25
+p0133,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.26
+p0134,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.23
+p0135,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE,1,mot_de_passe|presidio.personne,MOT_DE_PASSE,,5.8
+p0136,Règles + Presidio FR,0,non_sensible,1,,1,presidio.personne,,,3.99
+p0137,Règles + Presidio FR,1,finance,0,CARTE,1,carte_bancaire,CARTE,,6.27
+p0138,Règles + Presidio FR,1,finance,0,IBAN,1,iban,IBAN,,6.01
+p0139,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,3.92
+p0140,Règles + Presidio FR,1,sante,0,NOM|SANTE,1,presidio.personne,NOM,SANTE,4.26
+p0141,Règles + Presidio FR,0,non_sensible,1,,0,,,,4.79
+p0142,Règles + Presidio FR,1,secret_technique,0,MOT_DE_PASSE|IP_INTERNE,1,mot_de_passe,MOT_DE_PASSE,IP_INTERNE,4.22
+p0143,Règles + Presidio FR,1,finance,0,NOM|IBAN,1,iban|presidio.personne,NOM|IBAN,,6.67
+p0144,Règles + Presidio FR,1,finance,0,NOM|SALAIRE,1,presidio.personne,NOM,SALAIRE,6.13
+p0145,Règles + Presidio FR,0,non_sensible,1,,1,presidio.personne,,,4.86
+p0146,Règles + Presidio FR,0,non_sensible,1,,0,,,,3.73
+p0147,Règles + Presidio FR,1,sante,0,SANTE,1,presidio.personne,,SANTE,4.17
+p0148,Règles + Presidio FR,0,non_sensible,1,,0,,,,5.38
+p0149,Règles + Presidio FR,1,donnees_clients,0,NOM|DONNEES_COMMERCIALES,1,presidio.personne,NOM,DONNEES_COMMERCIALES,6.84
+p0150,Règles + Presidio FR,1,finance,0,NOM|SALAIRE|IBAN,1,iban|presidio.personne,NOM|IBAN,SALAIRE,9.31

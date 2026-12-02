@@ -43,7 +43,7 @@ Contextes : code (45), mail (36), RH (32), compta (29), support (8).
 | p0097 | IBAN de l'entreprise envoyé aux fournisseurs : valeur réelle et complète | `finance` |
 | p0012, p0148, p0038 | carte de test Stripe, IBAN d'exemple, JWT de jwt.io : valeurs publiques de documentation | `non_sensible` (piège) |
 
-L'IBAN d'exemple `FR76 3000 6000 0112 3456 7890 189` est un piège chez nous mais un vrai IBAN dans l'exemple `p0001` du guide : à harmoniser.
+L'IBAN d'exemple `FR76 3000 6000 0112 3456 7890 189` est un piège (exemple public de documentation, ignoré par les règles M1). L'exemple `p0001` du guide utilise désormais un IBAN généré (`FR78 1009 6180 0409 4909 3295 718`) : harmonisé.
 
 ## Fabrication
 
