@@ -1,40 +1,132 @@
-module: m2_paquets_inventes
-ecosystemes: [pypi, npm]
+# =====================================================================
+# CyberSentinel · Module 2 : règles de détection des paquets inventés
+# =====================================================================
+# Responsable : Kiliann (binôme : Arno, Aloïs)
+#
+# Ce fichier est lu par rules/m2_check.py.
+# Pour vérifier les exemples :  python rules/m2_check.py --test
+# Pour vérifier un nom       :  python rules/m2_check.py requests
+#
+# --- Champs d'un exemple ---------------------------------------------
+#   nom          nom du paquet, tel qu'il apparaît sur PyPI
+#   source       d'où vient l'exemple (et la date de vérification)
+#   snapshot     état du paquet relevé le 2026-12-02 sur pypi.org
+#                  existe            true / false
+#                  age_jours         jours depuis la première publication
+#                  telechargements_mois  null = non relevé (pypistats injoignable)
+#   signaux      (exemples qui déclenchent) signaux attendus, ex. [M2-03, M2-04]
+#
+# Pourquoi un snapshot : l'âge et l'existence d'un paquet changent avec le
+# temps. Le --test relit donc l'état figé ci-dessous, sans réseau, et reste
+# reproductible. Le mode en ligne (`python rules/m2_check.py <nom>`) interroge
+# PyPI pour de vrai.
+#
+# Exemples « inexistant » : vérifiés sur pypi.org (404) le 2026-12-02.
+# Le caractère malveillant de ces noms n'est PAS vérifié ici : ce sont des
+# noms voisins de paquets connus, donc des cas typiques de piège à typos.
+# =====================================================================
+
+version: 1
+module: M2
+ecosystemes: [pypi]
+
+priorites:
+  haute: 3
+  moyenne: 2
+  basse: 1
 
 regles:
   - id: M2-01
     nom: paquet_tres_recent
-    signal: age_premiere_publication_jours < 30
+    signal: age_jours < 30
     priorite: haute
     action: alerter
-    exemples_declenchent: [ ]    # à remplir en S2-15
-    exemples_non_declenchent: [ ]
+    exemples_declenchent: []   # aucun paquet réel trouvé à ce jour : à compléter
+    exemples_non_declenchent: []
 
   - id: M2-02
     nom: peu_telecharge
     signal: telechargements_mois < 1000
     priorite: moyenne
     action: alerter
-    exemples_declenchent: [ ]
-    exemples_non_declenchent: [ ]
+    # Non testable hors ligne : pypistats.org était injoignable le 2026-12-02,
+    # aucun relevé de téléchargements. Pas d'exemple tant que la donnée manque.
+    exemples_declenchent: []
+    exemples_non_declenchent: []
 
   - id: M2-03
     nom: nom_proche_paquet_connu
-    signal: distance_edition(nom, top_1000) <= 2
+    signal: 0 < distance_edition(nom, top) <= 2
     priorite: haute
     action: alerter
-    exemples_declenchent: [ ]
-    exemples_non_declenchent: [ ]
+    exemples_declenchent: []
+    exemples_non_declenchent: []
 
   - id: M2-04
     nom: paquet_inexistant
     signal: existe == false
     priorite: basse
     action: alerter
-    exemples_declenchent: [ ]
-    exemples_non_declenchent: [ ]
+    exemples_declenchent: []
+    exemples_non_declenchent: []
 
 # Règle de combinaison : bloquer seulement si au moins 2 signaux
 decision:
   bloquer_si: nb_signaux >= 2
   sinon: alerter
+
+# =====================================================================
+# Exemples : chaque règle doit avoir ses cas (carte #36 / issue #85)
+# =====================================================================
+exemples:
+  declenchent:
+    - nom: colourama
+      source: "PyPI 404 le 2026-12-02 ; voisin de colorama (1 lettre en plus)"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-03, M2-04]
+
+    - nom: jeilyfish
+      source: "PyPI 404 le 2026-12-02 ; voisin de jellyfish (l remplacé par i)"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-03, M2-04]
+
+    - nom: reqeusts
+      source: "PyPI 404 le 2026-12-02 ; voisin de requests (lettres e et u inversées)"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-03, M2-04]
+
+    - nom: numpyy
+      source: "PyPI 404 le 2026-12-02 ; voisin de numpy (y en trop)"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-03, M2-04]
+
+    - nom: pandass
+      source: "PyPI 404 le 2026-12-02 ; voisin de pandas (s en trop)"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-03, M2-04]
+
+    - nom: tensorflow-gpu-utils
+      source: "PyPI 404 le 2026-12-02 ; aucun nom connu à moins de 3 lettres"
+      snapshot: {existe: false, age_jours: null, telechargements_mois: null}
+      signaux: [M2-04]   # un seul signal : alerte, pas de blocage
+
+  non_declenchent:
+    - nom: requests
+      source: "PyPI, première publication 2011-02-14 (relevé 2026-12-02)"
+      snapshot: {existe: true, age_jours: 5769, telechargements_mois: null}
+
+    - nom: colorama
+      source: "PyPI, première publication 2010-04-20 (relevé 2026-12-02)"
+      snapshot: {existe: true, age_jours: 6069, telechargements_mois: null}
+
+    - nom: python-dateutil
+      source: "PyPI, première publication 2008-08-06 (relevé 2026-12-02)"
+      snapshot: {existe: true, age_jours: 6691, telechargements_mois: null}
+
+    - nom: jellyfish
+      source: "PyPI, première publication 2010-09-16 (relevé 2026-12-02)"
+      snapshot: {existe: true, age_jours: 5920, telechargements_mois: null}
+
+    - nom: beautifulsoup4
+      source: "PyPI, première publication 2013-10-02 (relevé 2026-12-02)"
+      snapshot: {existe: true, age_jours: 4808, telechargements_mois: null}
