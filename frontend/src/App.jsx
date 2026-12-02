@@ -1,6 +1,11 @@
-import ListeAlertes from './components/ListeAlertes'
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import DetailAlerte from './pages/DetailAlerte'
+import ListeAlertes from './pages/ListeAlertes'
+import PageIntrouvable from './pages/PageIntrouvable'
 import './App.css'
 
+// Pour ajouter une page : un fichier dans src/pages/, une <Route> ci-dessous,
+// et un <NavLink> dans le menu si elle doit y apparaître (voir docs/frontend.md).
 function App() {
   return (
     <>
@@ -22,12 +27,17 @@ function App() {
           CyberSentinel
         </span>
         <nav aria-label="Navigation principale">
-          <a href="#" aria-current="page">Alertes</a>
+          <NavLink to="/alertes">Alertes</NavLink>
         </nav>
       </header>
 
       <main className="contenu">
-        <ListeAlertes />
+        <Routes>
+          <Route path="/" element={<Navigate to="/alertes" replace />} />
+          <Route path="/alertes" element={<ListeAlertes />} />
+          <Route path="/alertes/:id" element={<DetailAlerte />} />
+          <Route path="*" element={<PageIntrouvable />} />
+        </Routes>
       </main>
     </>
   )
