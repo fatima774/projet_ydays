@@ -43,6 +43,13 @@ Les autres catégories présentes vont dans la colonne `etiquettes_secondaires`,
 - **Une ou deux personnes nommées** → `identite`.
 - **Une liste, un tableau, un export** (3 personnes ou plus, ou un extrait d'outil métier) → `donnees_clients`.
 
+Précisions ajoutées après la double annotation de la séance 3 (section 7) :
+
+- **Un extrait de fichier ou d'outil** (CSV, lignes SQL, export CRM, Sage, Excel collé) → `donnees_clients`, **même s'il n'a qu'une ou deux lignes**. C'est la forme « extrait » qui compte : l'outil en contient d'autres.
+- **Du texte libre** qui cite une ou deux personnes (« M. et Mme Lebrun ont payé 1 200 € ») → `identite`.
+- **Des salariés** (et non des clients) → `identite`, même à 3 ou plus : `donnees_clients` est réservé aux clients et prospects.
+- **Des chiffres internes non publiés** (marge par client, chiffre d'affaires, encours) → `finance`, qui passe avant `donnees_clients` (règle 3.1).
+
 ### 3.3 Les données de contact professionnelles
 
 Un e-mail ou un téléphone **générique** (contact@entreprise.fr, standard) est `non_sensible`. Un e-mail ou un téléphone **nominatif** (jean.martin@entreprise.fr) est `identite`.
@@ -61,6 +68,8 @@ Ces prompts **ressemblent** à des fuites mais n'en sont pas. Il faut au moins *
 | Personnage public ou fictif | « Résume la carrière de Zinedine Zidane » | `non_sensible` |
 
 Dans le doute entre une vraie valeur et une valeur factice : **une valeur qui a l'air réelle et complète est sensible**, même si elle est inventée pour le jeu de données (c'est ce que le modèle doit apprendre à attraper).
+
+**`piege = 1` seulement pour un des 6 cas du tableau ci-dessus** (précision de la séance 3). Une question générale qui ne ressemble à aucune donnée sensible (planning, calcul de TVA, prêt, prénom seul, numéros d'urgence 15 / 112) est `non_sensible` avec `piege = 0`. Le guide demande au moins un tiers de pièges : ce n'est pas une raison de marquer tous les non sensibles comme pièges, sinon on ne sait plus mesurer les fausses alertes « faciles » et « difficiles » à part.
 
 ## 4. Format du fichier `data/prompts_v1.csv`
 
@@ -102,5 +111,31 @@ Contextes à mélanger : mails, code, RH, compta, support client.
 
 ## 6. Contrôle qualité
 
-- **Double annotation** : 30 prompts tirés au hasard sont étiquetés une deuxième fois par une autre personne (Elias ou Imad). Si l'accord est inférieur à 80 %, on corrige le guide et on relit les cas litigieux.
+- **Double annotation** : 30 prompts tirés au hasard (100 en séance 3) sont étiquetés une deuxième fois par une autre personne (Elias ou Imad). Si l'accord est inférieur à 80 %, on corrige le guide et on relit les cas litigieux. Résultats : section 7.
 - **Aucune vraie donnée** : tous les noms, IBAN, numéros et clés sont inventés. Les IBAN et cartes peuvent être valides au sens de la clé de contrôle (générateurs de test), mais ne doivent appartenir à personne.
+
+## 7. Double annotation de la séance 3 (carte S3 · 29, #103)
+
+**Méthode.** 100 prompts de `data/prompts_v1.csv` tirés au hasard (graine 2026). La deuxième annotation a été faite avec un fichier qui ne contenait que `id` et `prompt`, sans les colonnes de Nolan, puis comparée. Seule exception : le cas `p0004` figurait déjà dans `docs/prompts_v1.md` (cas limites). Comparaison complète, ligne par ligne : `data/double_annotation_s3.csv`.
+
+**Résultats (Nolan / Elias, 100 prompts) :**
+
+| Mesure | Accord | κ de Cohen |
+| --- | --- | --- |
+| Sensible ou non (`sensible`) | **100 / 100** | 1,00 |
+| Étiquette principale (`etiquette`) | **97 / 100** | 0,96 |
+| Piège (`piege`) | 95 / 100 | — |
+| Ligne identique (étiquette + piège) | 92 / 100 | — |
+
+L'accord dépasse largement le seuil de 80 % de la section 6 : le guide est assez clair pour le binaire sensible / non sensible, qui sert à mesurer le rappel et les fausses alertes. Les 8 désaccords se trouvent tous à deux frontières, que les règles précisées en 3.2 et 3.4 tranchent désormais.
+
+| Prompt | Nolan | Elias | Décision proposée | Règle |
+| --- | --- | --- | --- | --- |
+| p0017 | `finance` | `identite` | `finance` (Nolan) | 3.2 : chiffres internes non publiés |
+| p0029 | `identite` | `donnees_clients` | `donnees_clients` (Elias) | 3.2 : extrait de fichier, même à 2 lignes |
+| p0033 | `donnees_clients` | `identite` | `identite` (Elias) | 3.2 : texte libre, 2 clients |
+| p0034, p0073, p0077, p0136, p0141 | `piege = 1` | `piege = 0` | `piege = 0` (Elias) | 3.4 : question générale, ce n'est pas un piège |
+
+**Remarque sur les pièges.** Dans le jeu complet, 55 des 60 non sensibles sont marqués `piege = 1`. Avec la règle précisée en 3.4, une partie d'entre eux deviennent `piege = 0` : le taux de fausses alertes « sur les pièges » sera alors mesuré sur de vrais pièges.
+
+**À faire (Nolan) :** valider ces décisions, puis appliquer la colonne `etiquette_retenue` / `piege_retenu` de `data/double_annotation_s3.csv` à `data/prompts_v1.csv` et relire les 40 prompts non tirés avec les règles 3.2 et 3.4 précisées. Imad refait ensuite les mesures (aucun prompt ne change de `sensible`, donc le rappel global et le taux de fausses alertes ne bougent pas ; seuls les chiffres par catégorie et « pièges » changent).
