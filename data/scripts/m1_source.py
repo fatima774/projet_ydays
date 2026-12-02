@@ -9,7 +9,7 @@ directement rules/ du dépôt.
 Usage :
     from m1_source import charger_m1
     m1, origine = charger_m1()
-    m1.detect("Mon IBAN est FR76 3000 6000 0112 3456 7890 189")
+    m1.detect("Mon IBAN est FR78 1009 6180 0409 4909 3295 718")
 """
 
 import importlib.util

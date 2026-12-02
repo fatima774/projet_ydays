@@ -79,11 +79,11 @@ flowchart LR
 
 ## Schéma 2 : trajet d'un prompt (module M1)
 
-Exemple : un salarié colle « Peux-tu vérifier ce virement vers FR76 3000 6000 0112 3456 7890 189 ? » dans ChatGPT. La décision se prend **avant** que la requête quitte l'entreprise.
+Exemple : un salarié colle « Peux-tu vérifier ce virement vers FR78 1009 6180 0409 4909 3295 718 ? » dans ChatGPT. La décision se prend **avant** que la requête quitte l'entreprise.
 
 ```mermaid
 flowchart LR
-    E1["1 · Navigateur<br/>le salarié envoie le prompt<br/><small>FR76 3000 6000 0112 3456 7890 189</small>"]
+    E1["1 · Navigateur<br/>le salarié envoie le prompt<br/><small>FR78 1009 6180 0409 4909 3295 718</small>"]
 
     subgraph PASS["Passerelle CyberSentinel · le prompt existe en clair, en mémoire seulement"]
         E2["2 · Déchiffrement<br/><small>mitmproxy</small>"]

@@ -62,7 +62,7 @@ if __name__ == "__main__":
     prompt = (
         "Bonjour, je suis Marie Dupont, j'habite à Lyon. "
         "Peux-tu rédiger un mail pour mon banquier ? Mon IBAN est "
-        "FR76 3000 6000 0112 3456 7890 189, mon mail marie.dupont@exemple.fr "
+        "FR78 1009 6180 0409 4909 3295 718, mon mail marie.dupont@exemple.fr "
         "et mon téléphone 06 12 34 56 78. Ma clé API OpenAI est "
         "sk-proj-AbC123xYz456DeF789ghI012jKl345mNo678."
     )
