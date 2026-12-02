@@ -2,15 +2,26 @@
 
 Le proxy n'appelle que detect(texte). Ce module :
   1. appelle les règles d'Aloïs (rules/m1_detect.py) ;
-  2. appelle le modèle ML (Data/IA) s'il est entraîné (data/modele_baseline.joblib) ;
-  3. fusionne, ajoute le champ "source" et trie par position.
+  2. appelle Presidio (data/scripts/presidio_detector.py, carte 27) : noms de personnes,
+     et en double sécurité e-mail, téléphone, IBAN, NIR, SIRET ;
+  3. appelle le modèle ML (Data/IA) s'il est entraîné (data/modele_baseline.joblib) ;
+  4. fusionne, ajoute le champ "source" et trie par position.
+
+Presidio est réglé par la variable d'environnement CYBERSENTINEL_PRESIDIO :
+  auto (défaut) : actif si presidio + spaCy fr_core_news_lg sont installés, sinon ignoré
+  1             : actif (avertissement si non installé)
+  0             : désactivé
+Le premier appel charge spaCy (quelques secondes) : appeler prechauffer() au démarrage.
 
 Contrat complet : docs/detect.md
 Évaluation     : python detection/detect.py data/prompts_v1.csv
 """
 from __future__ import annotations
 
+import os
+import re
 import sys
+import warnings
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -19,10 +30,10 @@ sys.path.insert(0, str(RACINE / "rules"))
 try:
     from m1_detect import detect as _detect_regles          # règles d'Aloïs
     from m1_detect import mask_text as _mask_text_regles
+    from m1_detect import is_exception, load_rules, mask
     REGLES_DISPONIBLES = True
 except ImportError:
     # rules/m1_detect.py pas encore dans le dépôt : on tourne sans les règles.
-    import warnings
     warnings.warn("rules/m1_detect.py introuvable : detect() tourne sans les règles d'Aloïs")
     REGLES_DISPONIBLES = False
 
@@ -34,9 +45,19 @@ except ImportError:
             texte = texte[:f["debut"]] + f.get("extrait_masque", "") + texte[f["fin"]:]
         return texte
 
-__all__ = ["detect", "mask_text", "action_finale", "detect_modele", "VERSION"]
+    def load_rules():
+        return ()
 
-VERSION = "1.0"
+    def is_exception(valeur: str, regle: dict) -> bool:
+        return False
+
+    def mask(valeur: str, debut: int = 0, fin: int = 0) -> str:
+        return "".join(c if c.isspace() else "*" for c in valeur)
+
+__all__ = ["detect", "mask_text", "action_finale", "detect_modele", "detect_presidio",
+           "presidio_actif", "prechauffer", "VERSION"]
+
+VERSION = "1.1"
 
 CHEMIN_MODELE = RACINE / "data" / "modele_baseline.joblib"
 SEUIL_MODELE = 0.6          # en dessous, le modèle ne signale rien
@@ -109,16 +130,146 @@ def detect_modele(texte: str) -> list[dict]:
     }]
 
 
+# ------------------------------------------------------------------ Presidio (étage 2)
+
+# Entités Presidio gardées -> règle M1 dont on reprend libellé, catégorie, priorité,
+# action, masquage et liste d'exceptions. None = nom de personne (pas de règle M1).
+# LOCATION, ORGANIZATION, DATE_TIME, URL sont écartés : surtout des fausses alertes
+# (« France », « TVA », « Dockerfile »), voir docs/choix-modele-metriques.md.
+ENTITES_PRESIDIO = {
+    "PERSON": None,
+    "EMAIL_ADDRESS": "email",
+    "PHONE_NUMBER": "telephone",
+    "FR_PHONE": "telephone",
+    "IBAN_CODE": "iban",
+    "FR_IBAN": "iban",
+    "FR_NIR": "nir",
+    "FR_SIRET": "siret",
+}
+
+META_PERSONNE = {
+    "libelle": "Nom de personne",
+    "categorie": "identite",
+    "priorite": "moyenne",
+    "action": "alerter",   # un nom seul n'est pas bloquant : c'est le classifieur qui juge le contexte
+    "masquage": {"debut": 1, "fin": 0},
+}
+
+SEUIL_PRESIDIO = 0.5
+_NOM_SUSPECT = re.compile(r"[\d_@/\\=<>{}()\[\]]")   # « API_KEY », empreintes SHA-256, code…
+
+_presidio = None
+_presidio_charge = False
+
+
+def _mode_presidio() -> str:
+    return os.environ.get("CYBERSENTINEL_PRESIDIO", "auto").strip().lower()
+
+
+def _charger_presidio():
+    """Charge Presidio + spaCy une seule fois. Absent ou désactivé → None."""
+    global _presidio, _presidio_charge
+    if not _presidio_charge:
+        _presidio_charge = True
+        if _mode_presidio() in ("0", "non", "false", "off"):
+            return None
+        try:
+            sys.path.insert(0, str(RACINE / "data" / "scripts"))
+            from presidio_detector import creer_analyzer
+            _presidio = creer_analyzer()
+        except Exception as e:  # presidio, spaCy ou le modèle fr_core_news_lg absent
+            _presidio = None
+            if _mode_presidio() in ("1", "oui", "true", "on"):
+                warnings.warn(f"Presidio demandé mais indisponible, detect() tourne sans : {e}")
+    return _presidio
+
+
+def presidio_actif() -> bool:
+    return _charger_presidio() is not None
+
+
+def prechauffer() -> None:
+    """À appeler au démarrage du proxy : charge spaCy et le modèle pour que le 1er prompt soit rapide."""
+    if _charger_presidio() is not None:
+        _presidio.analyze(text="Échauffement de Presidio.", language="fr")
+    _charger_modele()
+
+
+def _meta_regle(regle_id: str) -> dict | None:
+    for r in load_rules():
+        if r["id"] == regle_id:
+            return r
+    return None
+
+
+def detect_presidio(texte: str, deja_trouves: list[dict] = ()) -> list[dict]:
+    """Détections Presidio qui ne recouvrent aucune zone de `deja_trouves`. [] si Presidio inactif."""
+    analyzer = _charger_presidio()
+    if analyzer is None:
+        return []
+
+    resultats = analyzer.analyze(text=texte, language="fr", entities=list(ENTITES_PRESIDIO),
+                                 score_threshold=SEUIL_PRESIDIO)
+    # Le plus sûr et le plus long d'abord : FR_IBAN (1.0) passe avant IBAN_CODE sur la même zone.
+    resultats.sort(key=lambda r: (-r.score, -(r.end - r.start)))
+
+    zones = [(f["debut"], f["fin"]) for f in deja_trouves if f.get("motif") != "modele"]
+    trouves = []
+    for r in resultats:
+        if any(r.start < fin and debut < r.end for debut, fin in zones):
+            continue
+        valeur = texte[r.start:r.end]
+        regle_id = ENTITES_PRESIDIO[r.entity_type]
+
+        if regle_id is None:
+            # Un nom commence par une majuscule (« hasher » n'en est pas un) et n'est pas
+            # tout en capitales (« HT », « MFA ») ni du code (« API_KEY »).
+            if (_NOM_SUSPECT.search(valeur) or not valeur[:1].isupper()
+                    or not any(c.islower() for c in valeur)):
+                continue
+            meta, regle = META_PERSONNE, "presidio.personne"
+        else:
+            meta = _meta_regle(regle_id) or {"libelle": regle_id, "categorie": "identite",
+                                              "priorite": "moyenne", "action": "alerter"}
+            if is_exception(valeur, meta):   # même liste blanche que les règles (IBAN de doc…)
+                continue
+            regle = f"presidio.{regle_id}"
+
+        masquage = meta.get("masquage", {})
+        zones.append((r.start, r.end))
+        trouves.append({
+            "regle": regle,
+            "libelle": meta["libelle"],
+            "categorie": meta["categorie"],
+            "priorite": meta["priorite"],
+            "score": round(float(r.score), 2),
+            "action": meta["action"],
+            "motif": r.entity_type,
+            "debut": r.start,
+            "fin": r.end,
+            "extrait_masque": mask(valeur, masquage.get("debut", 0), masquage.get("fin", 0)),
+            "source": "presidio",
+        })
+    return trouves
+
+
 # ------------------------------------------------------------------ API publique
 
-def detect(texte: str) -> list[dict]:
-    """Renvoie les données sensibles trouvées dans `texte` (règles + modèle), triées par position."""
+def detect(texte: str, presidio: bool | None = None) -> list[dict]:
+    """Renvoie les données sensibles trouvées dans `texte` (règles + Presidio + modèle), triées par position.
+
+    presidio : None = selon CYBERSENTINEL_PRESIDIO ; False = sans Presidio (mesures de comparaison).
+    """
     if not isinstance(texte, str) or not texte.strip():
         return []
 
     resultats = [{**f, "source": "regle"} for f in _detect_regles(texte)]
 
-    # Le modèle n'ajoute une alerte que si les règles n'ont rien trouvé dans cette catégorie.
+    # Presidio n'ajoute que des zones que les règles n'ont pas déjà prises.
+    if presidio is not False:
+        resultats += detect_presidio(texte, resultats)
+
+    # Le modèle n'ajoute une alerte que si règles et Presidio n'ont rien trouvé dans cette catégorie.
     categories_regles = {f.get("categorie") for f in resultats}
     for f in detect_modele(texte):
         if f["categorie"] not in categories_regles:
@@ -128,7 +279,7 @@ def detect(texte: str) -> list[dict]:
 
 
 def mask_text(texte: str, findings: list[dict]) -> str:
-    """Masque les zones trouvées par les règles. Les détections du modèle (tout le texte) sont ignorées."""
+    """Masque les zones trouvées par les règles et Presidio. Les détections du modèle (tout le texte) sont ignorées."""
     zones = [f for f in findings if f.get("motif") != "modele" and f.get("source") != "modele"]
     return _mask_text_regles(texte, zones)
 
@@ -150,6 +301,7 @@ if __name__ == "__main__":
     with open(chemin, encoding="utf-8-sig") as f:
         lignes = list(csv.DictReader(f))
 
+    prechauffer()  # le chargement de spaCy n'entre pas dans le temps mesuré
     t0 = time.perf_counter()
     resultats = [detect(l["prompt"]) for l in lignes]
     ms = (time.perf_counter() - t0) * 1000 / len(lignes)
@@ -160,13 +312,14 @@ if __name__ == "__main__":
         par_cat[l["etiquette"]][0] += bool(r)
         par_cat[l["etiquette"]][1] += 1
         if r and l["sensible"] == "1":
-            sources["regles seules" if all(f["source"] == "regle" for f in r) else "avec modele"] += 1
+            sources["+".join(sorted({f["source"] for f in r}))] += 1
 
     sens = [bool(r) for l, r in zip(lignes, resultats) if l["sensible"] == "1"]
     nons = [bool(r) for l, r in zip(lignes, resultats) if l["sensible"] == "0"]
     pieg = [bool(r) for l, r in zip(lignes, resultats) if l["piege"] == "1"]
 
     print(f"detect v{VERSION} — règles {'OK' if REGLES_DISPONIBLES else 'ABSENTES'}, "
+          f"Presidio {'actif' if presidio_actif() else 'inactif'}, "
           f"modèle {'chargé' if _charger_modele() else 'absent'}")
     print(f"  rappel          : {sum(sens)}/{len(sens)} = {sum(sens) / len(sens):.0%}")
     print(f"  fausses alertes : {sum(nons)}/{len(nons)} = {sum(nons) / len(nons):.0%}  (pièges : {sum(pieg)}/{len(pieg)})")
