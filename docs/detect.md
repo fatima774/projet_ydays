@@ -113,7 +113,7 @@ Presidio pointe une zone précise, comme les règles : `debut`, `fin` et `extrai
 
 Le premier appel charge spaCy (quelques secondes, environ 1 Go de mémoire). **Le proxy doit appeler `prechauffer()` au démarrage.** Pour comparer, `detect(texte, presidio=False)` ignore Presidio sur un appel.
 
-**Coût :** environ 0,1 ms par caractère (24 ms pour 130 caractères, 220 ms pour 2 000). Voir `docs/choix-modele-metriques.md` § 7.2 et la piste « Presidio en arrière-plan ».
+**Coût :** entre 0,025 et 0,1 ms par caractère selon la charge du PC (5 à 24 ms pour 130 caractères, 50 à 220 ms pour 2 000). Voir `docs/choix-modele-metriques.md` § 7.2 et la piste « Presidio en arrière-plan ».
 
 ## Fusion règles + Presidio + modèle
 
@@ -175,7 +175,7 @@ Baseline TF-IDF + régression logistique, validation croisée 5 plis sur `prompt
 
 ## Points ouverts
 
-- **Arno (proxy)** : `proxy/cybersentinel.py` traite toute détection dont `source` n'est pas `regle` comme une détection du modèle. Une détection `presidio` est donc écrite avec `regle = "modele"`, sans extrait, et **n'est pas masquée** (lignes `source == "regle"`). Il faut traiter `presidio` comme `regle` (zone précise), sauf pour le préfixe `m1.` de l'événement. Ajouter aussi `prechauffer()` au démarrage.
+- **Arno (proxy)** : `proxy/cybersentinel.py` traite toute détection dont `source` n'est pas `regle` comme une détection du modèle (`a_masquer()`, `mask_text(...)`, événement). Une détection `presidio` est donc écrite avec `regle = "modele"`, sans extrait, et **n'est pas masquée**. Il faut la traiter comme `regle` (zone précise), en gardant `source = "presidio"` dans l'événement. Pour l'étiquette de masquage, retirer le préfixe : `[EMAIL]` et non `[PRESIDIO.EMAIL]`, `[NOM]` pour `presidio.personne`. Ajouter aussi `prechauffer()` au démarrage du proxy.
 - **Arno (proxy)** : décider si Presidio tourne avant l'envoi du prompt ou en arrière-plan (temps, § 7.2 de `docs/choix-modele-metriques.md`).
 
 - **Arno** : requête chatgpt.com en mode connecté.

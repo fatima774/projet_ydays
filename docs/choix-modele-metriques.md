@@ -14,7 +14,7 @@
 - **Choix :** un `detect()` en trois étages : **règles M1**, puis **Presidio limité aux noms de personnes**, puis un **classifieur de prompt**.
 - **Métriques fixées :** rappel ≥ 90 %, rappel sur les données critiques ≥ 95 %, fausses alertes ≤ 10 %, temps de réponse ≤ 50 ms (p95).
 - **Au 12/11, règles + Presidio :** rappel 88 %, rappel critique 72 %, fausses alertes 17 %, 8,3 ms (p95). Les objectifs ne sont pas encore atteints : il faut améliorer les règles sur les secrets et ajouter le classifieur.
-- **Au 02/12 (§ 7), règles M1 v2 + Presidio branché dans `detect()` :** rappel **98 %**, rappel critique **97 %**, fausses alertes **7 %**. Les 4 objectifs de détection sont atteints. **Le temps reste le problème** : 47 ms (p95) sur les 150 prompts, mais Presidio coûte environ 0,1 ms par caractère, soit 220 ms pour un prompt de 2 000 caractères.
+- **Au 02/12 (§ 7), règles M1 v2 + Presidio branché dans `detect()` :** rappel **98 %**, rappel critique **97 %**, fausses alertes **7 %**. Les 4 objectifs de détection sont atteints. **Le temps reste le point à surveiller** : 9 à 47 ms (p95) sur les 150 prompts selon la charge du PC, et Presidio dépasse 50 ms dès 2 000 caractères (500 si le PC est chargé).
 
 ---
 
@@ -167,30 +167,29 @@ Le rappel critique a besoin du type de chaque donnée dans chaque prompt. Le CSV
 
 ### 7.2 Temps de réponse de `detect()` (carte 27)
 
-PC portable, Presidio et spaCy déjà chargés (`prechauffer()`), meilleur de 3 mesures par prompt.
+PC portable, Presidio et spaCy déjà chargés (`prechauffer()`), meilleur de 3 mesures par prompt. Deux séries le même jour : **PC au repos** et **PC chargé** (autres programmes ouverts, ou sur batterie). L'écart est d'un facteur 3 à 5 : il faudra mesurer sur le PC de test.
 
-| | Moyenne | Médiane | p95 | Objectif p95 ≤ 50 ms |
+| Sur les 150 prompts | Moyenne | Médiane | p95 | Objectif p95 ≤ 50 ms |
 |---|---|---|---|---|
-| `detect()` sans Presidio (règles seules) | 0,3 ms | 0,3 ms | 0,6 ms | ✅ |
-| `detect()` avec Presidio FR | 24,7 ms | 20,9 ms | 46,5 ms | ✅ de justesse |
+| `detect()` sans Presidio (règles seules) | 0,1 ms | 0,1 ms | 0,1 à 0,6 ms | ✅ |
+| `detect()` avec Presidio FR, PC au repos | 5,3 ms | 4,8 ms | 8,7 ms | ✅ |
+| `detect()` avec Presidio FR, PC chargé | 24,7 ms | 20,9 ms | 46,5 ms | ✅ de justesse |
 
-Les mesures varient de ± 30 % d'un lancement à l'autre sur le même PC (de 34 à 57 ms pour le p95).
+**Le temps dépend de la longueur du prompt.** Les 150 prompts sont courts (128 caractères en moyenne, 309 au maximum). Un prompt réel (code ou document collé) est souvent plus long. Médiane de 5 mesures :
 
-**Le temps dépend de la longueur du prompt.** Les 150 prompts sont courts (128 caractères en moyenne, 309 au maximum). Un prompt réel (code ou document collé) est souvent plus long :
+| Longueur du prompt | Règles seules | Règles + Presidio, PC au repos | Règles + Presidio, PC chargé |
+|---|---|---|---|
+| 130 caractères | 0,1 à 0,4 ms | 5 à 8 ms ✅ | 24 ms ✅ |
+| 500 caractères | 0,4 à 1,1 ms | 14 à 20 ms ✅ | 56 ms ❌ |
+| 1 000 caractères | 0,7 à 2,8 ms | 27 à 32 ms ✅ | 103 ms ❌ |
+| 2 000 caractères | 1,5 à 6,5 ms | 51 à 52 ms ❌ | 220 ms ❌ |
+| 4 000 caractères | 3,1 à 11,7 ms | 99 à 100 ms ❌ | 407 ms ❌ |
 
-| Longueur du prompt | Règles seules | Règles + Presidio |
-|---|---|---|
-| 130 caractères | 0,4 ms | 24 ms ✅ |
-| 500 caractères | 1,1 ms | 56 ms ❌ |
-| 1 000 caractères | 2,8 ms | 103 ms ❌ |
-| 2 000 caractères | 6,5 ms | 220 ms ❌ |
-| 4 000 caractères | 11,7 ms | 407 ms ❌ |
-
-Presidio coûte environ **0,1 ms par caractère**, presque entièrement à cause du modèle spaCy. Le chargement au démarrage prend aussi plusieurs secondes et environ 1 Go de mémoire.
+Presidio coûte entre **0,025 ms par caractère** (PC au repos) et **0,1 ms** (PC chargé), presque entièrement à cause du modèle spaCy. Le chargement au démarrage prend aussi plusieurs secondes et environ 1 Go de mémoire. Les règles restent sous 12 ms même à 4 000 caractères.
 
 **Pistes, à décider avec Arno (proxy) :**
 
-1. **Presidio en arrière-plan (recommandé).** Toutes les détections de Presidio qui ne doublent pas une règle sont des noms de personnes, en `alerter`. Le proxy peut donc envoyer le prompt dès que les règles ont répondu (< 12 ms même à 4 000 caractères), et lancer Presidio en parallèle pour écrire l'alerte. Le délai ressenti par l'utilisateur reste celui des règles.
+1. **Presidio en arrière-plan (recommandé).** Toutes les détections de Presidio qui ne doublent pas une règle sont des noms de personnes, en `alerter`. Le proxy peut donc envoyer le prompt dès que les règles ont répondu (moins de 12 ms même à 4 000 caractères), et lancer Presidio en parallèle pour écrire l'alerte. Le délai ressenti par l'utilisateur reste celui des règles.
 2. **Limiter Presidio aux N premiers caractères** (par exemple 1 000). Simple, mais un nom placé plus loin est raté.
 3. **Un modèle spaCy plus léger** (`fr_core_news_sm` ou `md`) : à mesurer, au prix de quelques noms ratés.
 4. Désactiver Presidio sur le PC de test (`CYBERSENTINEL_PRESIDIO=0`) : retour aux règles seules (rappel 74 %).
