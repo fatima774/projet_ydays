@@ -25,7 +25,10 @@ import json
 import re
 import socket
 import sys
+import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -217,7 +220,7 @@ def extrait_autour(texte_masque: str, debut: int, fin: int, largeur: int = 200) 
     """Contexte d'au plus `largeur` caractères autour de la donnée, dans le texte déjà masqué."""
     marge = max(0, (largeur - (fin - debut)) // 2)
     a, b = max(0, debut - marge), min(len(texte_masque), fin + marge)
-    extrait = texte_masque[a:b][:largeur]
+    extrait = texte_masque[a:b][:largeur - 2]  # place pour les 2 « … »
     return ("…" if a > 0 else "") + extrait + ("…" if b < len(texte_masque) else "")
 
 
@@ -249,13 +252,38 @@ def ecrire(evenements: list[dict]) -> None:
         for e in evenements:
             fichier.write(json.dumps(e, ensure_ascii=False) + "\n")
 
+# urllib sans proxy : l'envoi vers l'API ne doit pas repasser par mitmproxy
+SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
+
+def envoyer_api(evenements: list[dict]) -> None:
+    """Envoie les événements à POST /events. Si l'API ne répond pas, on ne bloque
+    rien : les événements sont déjà dans logs/evenements.jsonl (écrits par ecrire())."""
+    adresse = ctx.options.cs_api.rstrip("/")
+    if not adresse:
+        return  # --set cs_api= : envoi désactivé, fichier seul
+    corps = json.dumps(evenements, ensure_ascii=False).encode("utf-8")
+    requete = urllib.request.Request(
+        adresse + "/events",
+        data=corps,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with SANS_PROXY.open(requete, timeout=2) as reponse:
+            ctx.log.info(f"[CyberSentinel] API : {len(evenements)} événement(s) envoyé(s) ({reponse.status})")
+    except urllib.error.HTTPError as erreur:  # l'API a répondu, mais refuse (400, 409, 500…)
+        details = erreur.read().decode("utf-8", "ignore")[:300]
+        ctx.log.warn(f"[CyberSentinel] API a refusé ({erreur.code}) : {details}")
+    except (urllib.error.URLError, TimeoutError, OSError) as erreur:  # API éteinte, mauvaise adresse…
+        ctx.log.warn(f"[CyberSentinel] API injoignable ({erreur}) : gardé dans logs/evenements.jsonl")
 # ---------------------------------------------------------------------
 # Hooks mitmproxy
 # ---------------------------------------------------------------------
 
 def load(loader) -> None:
     loader.add_option("cs_bloquer", bool, False, "Bloquer les requêtes dont l'action est « bloquer »")
+    loader.add_option("cs_api", str, "http://localhost:3000", "Adresse de l'API CyberSentinel (vide = pas d'envoi)")
     ctx.log.info(
         f"[CyberSentinel] {len(SITES)} site(s) surveillé(s) d'après {FICHIER_SITES.name} : "
         + ", ".join(s["id"] for s in SITES)
@@ -285,6 +313,8 @@ def request(flow: http.HTTPFlow) -> None:
     requete_id = str(uuid.uuid4())
     evenements = [evenement(site, m, f, requete_id, latence_ms) for m, f in trouves]
     ecrire(evenements)
+    # envoi dans un fil à part : le proxy n'attend jamais l'API
+    threading.Thread(target=envoyer_api, args=(evenements,), daemon=True).start()
 
     action = max((e["action"] for e in evenements), key=lambda a: ORDRE_ACTION.get(a, 0))
     ctx.log.warn(f"[CyberSentinel] {site} : {len(evenements)} donnée(s) sensible(s), action « {action} »")
