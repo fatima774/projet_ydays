@@ -117,8 +117,51 @@ Statuts possibles : `nouveau`, `en_cours`, `traite`, `faux_positif`.
 
 Chaque modification est notée dans la table `historique_statuts` (sauf si on renvoie le même statut sans commentaire). La réponse est l'alerte à jour, avec son `historique`.
 
+### `GET /stats` (page Statistiques)
+
+Les chiffres de la page Statistiques (maquette `docs/maquettes/04-statistiques.pdf`) sur les `jours` derniers jours, aujourd'hui compris. Les jours sont comptés en UTC.
+
+| Paramètre | Valeur |
+| --- | --- |
+| `jours` | Entier de 1 à 90, 7 par défaut. Sinon `400`. |
+
+Comme pour `GET /alerts`, seules les alertes comptent : les événements `laisser` sont ignorés.
+
+```json
+{
+  "periode": { "jours": 7, "depuis": "2026-11-26T00:00:00.000Z", "jusqua": "2026-12-02T09:56:02.504Z" },
+  "totaux": {
+    "alertes": 3,
+    "requetes": 2,
+    "bloquees": 1,
+    "masquees": 1,
+    "alertees": 1,
+    "faux_positifs": 1,
+    "latence_moyenne_ms": 6
+  },
+  "par_jour": [
+    { "jour": "2026-11-26", "bloquer": 0, "masquer": 0, "alerter": 0 },
+    "… un objet par jour, y compris les jours sans alerte …",
+    { "jour": "2026-12-02", "bloquer": 1, "masquer": 1, "alerter": 0 }
+  ],
+  "par_type_donnee": [{ "type_donnee": "IBAN", "total": 2 }, { "type_donnee": "E-mail", "total": 1 }],
+  "par_site_ia": [{ "site_ia": "chatgpt.com", "total": 2 }, { "site_ia": "gemini.google.com", "total": 1 }],
+  "par_detecteur": { "regle": 2, "modele": 1, "les_deux": 0 }
+}
+```
+
+| Champ | Sens |
+| --- | --- |
+| `totaux.alertes` | Nombre d'événements (un par donnée détectée) |
+| `totaux.requetes` | Nombre de requêtes avec au moins une alerte (événements regroupés par `requete_id`) |
+| `totaux.bloquees`, `masquees`, `alertees` | Événements par action |
+| `totaux.faux_positifs` | Alertes passées au statut `faux_positif` par un analyste |
+| `totaux.latence_moyenne_ms` | Temps moyen de détection, `null` s'il n'y a aucune alerte |
+
+**Limite :** la maquette affiche aussi le nombre de **requêtes analysées** (avec ou sans donnée sensible). L'API ne le connaît pas : aujourd'hui le proxy n'envoie un événement que lorsqu'il trouve quelque chose. Pour l'ajouter, il faudra que le proxy compte aussi les requêtes sans détection (à voir avec la cyber).
+
 ## Ce qui reste à faire
 
 - **Authentification** (connexion, rôles analyste et administrateur) : pas encore en place. L'API ne doit tourner que sur le réseau de test.
-- **`GET /stats`** pour la page Statistiques.
 - **Réglages** (action par type de donnée) lus par le proxy.
+- **Requêtes analysées** : un compteur des requêtes sans détection, pour la page Statistiques.

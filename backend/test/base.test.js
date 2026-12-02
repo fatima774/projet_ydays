@@ -91,4 +91,26 @@ describe('base MySQL (4 tables)', { skip: !actif && 'DB_TEST=1 pour lancer' }, (
   it('renvoie null pour une alerte inconnue', async () => {
     assert.equal(await base.modifierAlerte(randomUUID(), { statut: 'traite' }), null)
   })
+
+  it('compte les alertes pour la page Statistiques (sans « laisser »)', async () => {
+    // Un site inventé pour retrouver nos lignes parmi celles déjà dans la base
+    const site = `stats-${randomUUID().slice(0, 8)}.test`
+    const maintenant = new Date().toISOString()
+    const requete = randomUUID()
+    await base.ajouterEvenements([
+      evenement({ requete_id: requete, date: maintenant, site_ia: site }),
+      evenement({ requete_id: requete, date: maintenant, site_ia: site, action: 'masquer' }),
+      evenement({ date: maintenant, site_ia: site, action: 'laisser' }),
+    ])
+
+    const stats = await base.statistiques(new Date(Date.now() - 60 * 60 * 1000))
+    assert.deepEqual(
+      stats.par_site_ia.find((l) => l.site_ia === site),
+      { site_ia: site, total: 2 },
+    )
+    assert.ok(stats.totaux.alertes >= 2)
+    assert.equal(typeof stats.totaux.requetes, 'number')
+    const aujourdhui = maintenant.slice(0, 10)
+    assert.ok(stats.par_jour.some((l) => l.jour === aujourdhui && l.action === 'masquer'))
+  })
 })

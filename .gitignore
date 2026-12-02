@@ -1,4 +1,5 @@
 *.joblib
 logs/
 .~lock.*#
+.env
 __pycache__/

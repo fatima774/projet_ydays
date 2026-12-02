@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import DetailAlerte from './pages/DetailAlerte'
 import ListeAlertes from './pages/ListeAlertes'
 import PageIntrouvable from './pages/PageIntrouvable'
+import Statistiques from './pages/Statistiques'
 import './App.css'
 
 // Pour ajouter une page : un fichier dans src/pages/, une <Route> ci-dessous,
@@ -28,6 +29,7 @@ function App() {
         </span>
         <nav aria-label="Navigation principale">
           <NavLink to="/alertes">Alertes</NavLink>
+          <NavLink to="/statistiques">Statistiques</NavLink>
         </nav>
       </header>
 
@@ -36,6 +38,7 @@ function App() {
           <Route path="/" element={<Navigate to="/alertes" replace />} />
           <Route path="/alertes" element={<ListeAlertes />} />
           <Route path="/alertes/:id" element={<DetailAlerte />} />
+          <Route path="/statistiques" element={<Statistiques />} />
           <Route path="*" element={<PageIntrouvable />} />
         </Routes>
       </main>

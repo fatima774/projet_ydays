@@ -14,6 +14,9 @@ export const LIBELLES_STATUT = {
   faux_positif: 'Faux positif',
 }
 
+// Les statuts que l'analyste peut choisir, dans l'ordre des boutons (« nouveau » est mis par l'API)
+export const STATUTS_CHOISIS = ['en_cours', 'traite', 'faux_positif']
+
 export const LIBELLES_DETECTEUR = {
   regle: 'Règle',
   modele: 'Modèle',

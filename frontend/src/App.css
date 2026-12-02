@@ -17,6 +17,10 @@
   color: var(--blanc);
 }
 
+.barre nav {
+  display: flex;
+}
+
 .barre nav a {
   display: flex;
   align-items: center;
