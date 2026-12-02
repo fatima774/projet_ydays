@@ -10,11 +10,6 @@
   font-weight: 700;
 }
 
-.discret {
-  margin: 4px 0 0;
-  color: var(--texte-secondaire);
-}
-
 /* Barre de filtres */
 .filtres {
   display: flex;
@@ -61,13 +56,13 @@
   border-radius: 8px;
 }
 
-table {
+.tableau-cadre table {
   width: 100%;
   min-width: 900px;
   border-collapse: collapse;
 }
 
-th {
+.tableau-cadre th {
   padding: 10px 16px;
   text-align: left;
   font-size: 13px;
@@ -77,58 +72,20 @@ th {
   border-bottom: 1px solid var(--bordure);
 }
 
-td {
+.tableau-cadre td {
   padding: 11px 16px;
   border-bottom: 1px solid #eef1f6;
   vertical-align: top;
 }
 
-tbody tr:hover {
+.tableau-cadre tbody tr:hover {
   background: #f8fafc;
-}
-
-.mono {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.nowrap {
-  white-space: nowrap;
 }
 
 .extrait {
   margin-top: 2px;
   font-size: 12px;
   color: var(--texte-secondaire);
-}
-
-/* Badges de décision */
-.badge {
-  display: inline-block;
-  padding: 1px 8px;
-  border: 1px solid;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.badge-bloquer {
-  color: #a3122f;
-  background: #ffe8ec;
-  border-color: var(--rouge-alerte);
-}
-
-.badge-masquer {
-  color: #0a5953;
-  background: #dffaf7;
-  border-color: var(--turquoise);
-}
-
-.badge-alerter {
-  color: var(--bleu-nuit);
-  background: #eef1f6;
-  border-color: #c4cddb;
 }
 
 .vide {
@@ -159,39 +116,15 @@ tbody tr:hover {
   font-size: 13px;
 }
 
-.bouton {
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid #c4cddb;
-  border-radius: 6px;
-  background: var(--blanc);
-  color: var(--texte);
-  font: inherit;
-  font-weight: 500;
+
+/* Une ligne du tableau ouvre le détail de l'alerte */
+.ligne-cliquable {
   cursor: pointer;
 }
 
-.bouton:hover {
-  border-color: var(--bleu-nuit);
-}
-
-/* Messages : erreur de connexion, nouvelles alertes */
-.message {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid;
-  border-radius: 6px;
-  font-weight: 500;
-}
-
-.message-erreur {
-  color: #a3122f;
-  background: #ffe8ec;
-  border-color: var(--rouge-alerte);
-}
-
-.message-info {
-  color: #0a5953;
-  background: #dffaf7;
-  border-color: var(--turquoise);
+.ligne-cliquable a {
+  font-weight: 600;
+  text-decoration-color: var(--turquoise);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }

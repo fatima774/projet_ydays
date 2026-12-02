@@ -1,0 +1,184 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.retour {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.retour:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--turquoise);
+  text-decoration-thickness: 2px;
+}
+
+/* En-tête */
+.detail-entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+}
+
+.detail-titre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-titre .discret {
+  margin: 0;
+}
+
+.detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-badges .discret {
+  margin: 0;
+  font-size: 13px;
+}
+
+.detail-statut {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+}
+
+.detail-statut .discret {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Deux colonnes, qui passent l'une sous l'autre sur petit écran */
+.detail-colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.detail-principal {
+  flex: 2 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-infos {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.detail-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+}
+
+.detail-corps .discret {
+  margin: 0;
+  font-size: 13px;
+}
+
+.extrait-masque {
+  margin: 0;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Tableau « Pourquoi cette alerte ? » */
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.detail-table th {
+  width: 140px;
+  padding: 12px 20px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--texte-secondaire);
+  vertical-align: top;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.detail-table td {
+  padding: 12px 20px;
+  vertical-align: top;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.detail-table tr:last-child th,
+.detail-table tr:last-child td {
+  border-bottom: none;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-barre {
+  width: 100px;
+  height: 6px;
+  border-radius: 3px;
+  background: #eef1f6;
+}
+
+.score-barre span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--turquoise);
+}
+
+/* Informations */
+.detail-infos dl {
+  margin: 0;
+  padding: 12px 20px 16px;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 16px;
+  row-gap: 10px;
+}
+
+.detail-infos dt {
+  color: var(--texte-secondaire);
+}
+
+.detail-infos dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.identifiant {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texte-secondaire);
+}

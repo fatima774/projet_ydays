@@ -1,38 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { recupererAlertes } from '../api'
+import {
+  LIBELLES_ACTION,
+  LIBELLES_STATUT,
+  formaterDateCourte,
+  formaterScore,
+} from '../libelles'
 import './ListeAlertes.css'
 
 // Toutes les combien de millisecondes on redemande les alertes à l'API
 const INTERVALLE_MS = 10000
 
-// Textes affichés à l'écran
-const LIBELLES_ACTION = {
-  bloquer: 'Bloqué',
-  masquer: 'Masqué',
-  alerter: 'Alerté',
-}
-const LIBELLES_STATUT = {
-  nouveau: 'Nouveau',
-  en_cours: 'En cours',
-  traite: 'Traité',
-  faux_positif: 'Faux positif',
-}
-
-// Transforme "2026-11-12T10:42:07.000Z" en "12/11 10:42" (heure UTC)
-function formaterDate(iso) {
-  const d = new Date(iso)
-  const jour = String(d.getUTCDate()).padStart(2, '0')
-  const mois = String(d.getUTCMonth() + 1).padStart(2, '0')
-  const heure = String(d.getUTCHours()).padStart(2, '0')
-  const minute = String(d.getUTCMinutes()).padStart(2, '0')
-  return `${jour}/${mois} ${heure}:${minute}`
-}
-
-function formaterHeure(date) {
-  return date.toLocaleTimeString('fr-FR')
-}
-
 function ListeAlertes() {
+  const naviguer = useNavigate()
+
   // Les alertes reçues de l'API
   const [alertes, setAlertes] = useState([])
   const [total, setTotal] = useState(0)
@@ -101,7 +83,7 @@ function ListeAlertes() {
         <div className="actualisation">
           <span className="discret" aria-live="polite">
             {derniereMaj
-              ? `Mis à jour à ${formaterHeure(derniereMaj)} · toutes les ${INTERVALLE_MS / 1000} s`
+              ? `Mis à jour à ${derniereMaj.toLocaleTimeString('fr-FR')} · toutes les ${INTERVALLE_MS / 1000} s`
               : 'Chargement…'}
           </span>
           <button type="button" className="bouton" onClick={charger}>
@@ -136,9 +118,11 @@ function ListeAlertes() {
           <label htmlFor="action">Décision</label>
           <select id="action" value={action} onChange={(e) => setAction(e.target.value)}>
             <option value="">Toutes</option>
-            <option value="bloquer">Bloqué</option>
-            <option value="masquer">Masqué</option>
-            <option value="alerter">Alerté</option>
+            {Object.entries(LIBELLES_ACTION).map(([valeur, libelle]) => (
+              <option key={valeur} value={valeur}>
+                {libelle}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -159,8 +143,17 @@ function ListeAlertes() {
           </thead>
           <tbody>
             {alertesAffichees.map((a) => (
-              <tr key={a.id}>
-                <td className="mono">{formaterDate(a.date)}</td>
+              <tr
+                key={a.id}
+                className="ligne-cliquable"
+                onClick={() => naviguer(`/alertes/${a.id}`)}
+              >
+                <td className="mono">
+                  {/* Le lien rend la ligne accessible au clavier ; le clic sur toute la ligne marche aussi */}
+                  <Link to={`/alertes/${a.id}`} onClick={(e) => e.stopPropagation()}>
+                    {formaterDateCourte(a.date)}
+                  </Link>
+                </td>
                 <td className="nowrap">{a.source.poste}</td>
                 <td>{a.site_ia}</td>
                 <td>
@@ -168,7 +161,7 @@ function ListeAlertes() {
                   <div className="extrait">{a.extrait_masque}</div>
                 </td>
                 <td className="mono">{a.regle}</td>
-                <td className="mono">{a.score.toFixed(2).replace('.', ',')}</td>
+                <td className="mono">{formaterScore(a.score)}</td>
                 <td>
                   <span className={`badge badge-${a.action}`}>{LIBELLES_ACTION[a.action]}</span>
                 </td>
