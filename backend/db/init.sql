@@ -1,3 +1,6 @@
+-- Encodage des accents, quel que soit l'outil d'import (phpMyAdmin, ligne de commande, Docker)
+SET NAMES utf8mb4;
+
 -- Base CyberSentinel, version 2 : 4 tables (schéma dans docs/base-de-donnees.md).
 -- Créée automatiquement au premier `docker compose up`, ou importée dans phpMyAdmin (XAMPP).
 --
@@ -81,6 +84,9 @@ INSERT IGNORE INTO regles (code, libelle) VALUES
   ('m1.nir', 'Numéro de sécurité sociale (NIR)'),
   ('m1.cle_api', 'Clé API / secret technique'),
   ('m1.mot_de_passe', 'Mot de passe'),
+  ('m1.piece_identite', 'Pièce d''identité / immatriculation'),
+  ('m1.adresse_postale', 'Adresse postale'),
+  ('m1.date_naissance', 'Date de naissance'),
   ('m1.telephone', 'Téléphone (France)'),
   ('m1.email', 'Adresse e-mail'),
   ('m1.siret', 'SIRET'),
