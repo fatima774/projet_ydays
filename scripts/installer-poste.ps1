@@ -50,7 +50,6 @@ $ErrorActionPreference = "Stop"
 $Racine       = Split-Path -Parent $PSScriptRoot                 # racine du dépôt
 $Addon        = Join-Path $Racine "proxy\cybersentinel.py"
 $Logs         = Join-Path $Racine "logs"
-$CertCer      = Join-Path $env:USERPROFILE ".mitmproxy\mitmproxy-ca-cert.cer"
 $Raccourci    = Join-Path ([Environment]::GetFolderPath("Startup")) "CyberSentinel agent.lnk"
 $DossierCS    = Join-Path $env:LOCALAPPDATA "CyberSentinel"
 $Sauvegarde   = Join-Path $DossierCS "reglages-avant-installation.json"
@@ -92,19 +91,38 @@ function Test-Agent {
     return [bool](Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue)
 }
 
+function Get-ProcessusAgent {
+    # mitmdump installé avec pip = un petit mitmdump.exe qui lance python.exe : on arrête les deux
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like "*mitm*" -and $_.CommandLine -like "*cybersentinel.py*" }
+}
+
 function Stop-Agent {
-    $processus = Get-CimInstance Win32_Process -Filter "Name = 'mitmdump.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -like "*cybersentinel.py*" }
+    $processus = @(Get-ProcessusAgent)
     foreach ($p in $processus) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
-    return @($processus).Count
+    for ($i = 0; $i -lt 10 -and (Test-Agent); $i++) { Start-Sleep -Milliseconds 500 }  # le port se libère
+    return $processus.Count
+}
+
+function Find-Certificat {
+    # mitmproxy crée son certificat au premier démarrage : on l'attend jusqu'à 20 s.
+    # .cer (Windows) sinon .pem (même certificat, accepté par Import-Certificate)
+    $dossier = Join-Path $env:USERPROFILE ".mitmproxy"
+    for ($i = 0; $i -lt 40; $i++) {
+        foreach ($nom in @("mitmproxy-ca-cert.cer", "mitmproxy-ca-cert.pem")) {
+            $chemin = Join-Path $dossier $nom
+            if (Test-Path $chemin) { return $chemin }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    return $null
 }
 
 function Start-Agent {
     $mitmdump = Get-Mitmdump
     if (-not $mitmdump) { throw "mitmdump introuvable : lancer d'abord l'installation (sans -Lancer)." }
-    $null = Stop-Agent  # jamais deux agents sur le port 8080
-    Start-Sleep -Milliseconds 500
-    if (Test-Agent) { throw "le port 8080 est déjà pris (mitmweb ouvert ?) : le fermer puis relancer." }
+    $null = Stop-Agent  # relancer le script remplace l'agent déjà lancé (jamais deux sur le port 8080)
+    if (Test-Agent) { throw "le port 8080 est pris par un autre programme (mitmweb ouvert ?) : le fermer puis relancer." }
     New-Item -ItemType Directory -Force -Path $Logs | Out-Null
     $arguments = @("--listen-host", "127.0.0.1", "--set", "http2=false",
                    "-s", "`"$Addon`"", "--set", "cs_api=$Serveur")
@@ -234,7 +252,10 @@ try {
     Alerte "$Serveur ne répond pas pour l'instant : les alertes seront gardées dans logs\evenements.jsonl et envoyées quand il répondra."
 }
 if (-not (Start-Agent)) { throw "agent non lancé : rien n'a été modifié sur le poste." }
-if (-not (Test-Path $CertCer)) { throw "certificat de mitmproxy introuvable : $CertCer" }
+$CertCer = Find-Certificat
+if (-not $CertCer) {
+    throw "certificat de mitmproxy introuvable dans $env:USERPROFILE\.mitmproxy après 20 s : voir logs\agent-erreurs.log"
+}
 $coquille = New-Object -ComObject WScript.Shell
 $lien = $coquille.CreateShortcut($Raccourci)
 $lien.TargetPath = "powershell.exe"
