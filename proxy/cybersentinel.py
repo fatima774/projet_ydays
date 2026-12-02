@@ -62,11 +62,14 @@ except ImportError:
 sys.path.insert(0, str(RACINE))
 sys.path.insert(0, str(RACINE / "rules"))
 try:
-    from detection.detect import detect, mask_text  # règles + modèle
+    from detection.detect import detect, mask_text, prechauffer  # règles + Presidio + modèle
     VERSION_DETECT = "detection.detect"
 except ImportError:
     from m1_detect import detect, mask_text  # règles M1 seules
     VERSION_DETECT = "rules.m1_detect"
+
+    def prechauffer() -> None:
+        pass
 
 ORDRE_ACTION = {"bloquer": 3, "masquer": 2, "alerter": 1}
 
@@ -226,17 +229,35 @@ def extraire_prompts(flow: http.HTTPFlow, site: dict) -> list[str]:
 # l'IA, pour que l'IA puisse quand même répondre.
 # ---------------------------------------------------------------------
 
+def zone_precise(f: dict) -> bool:
+    """Vrai pour les règles et Presidio, qui donnent la position exacte de la donnée.
+    Faux pour le modèle, qui classe tout le prompt (debut=0, fin=len(texte))."""
+    return f.get("source", "regle") != "modele" and f.get("motif") != "modele"
+
+
 def etiquette(f: dict) -> str:
-    """Texte mis à la place de la donnée : [IBAN], [CARTE_BANCAIRE], [EMAIL]…"""
-    return f"[{f['regle'].upper()}]"
+    """Texte mis à la place de la donnée : [IBAN], [CARTE_BANCAIRE], [EMAIL], [NOM]…
+    Presidio : « presidio.email » -> [EMAIL], « presidio.personne » -> [NOM]."""
+    regle = f["regle"].removeprefix("presidio.")
+    return "[NOM]" if regle == "personne" else f"[{regle.upper()}]"
 
 
 def a_masquer(f: dict, bloquer_actif: bool) -> bool:
     """« masquer » : toujours. « bloquer » : seulement si le blocage est désactivé
     (sinon la requête part en 403, inutile de la réécrire). « alerter » : jamais."""
-    if f.get("source", "regle") != "regle":
+    if not zone_precise(f):
         return False  # le modèle ne donne pas la position exacte de la donnée
     return f.get("action") == "masquer" or (f.get("action") == "bloquer" and not bloquer_actif)
+
+
+def nom_regle(f: dict) -> str:
+    """Champ « regle » de l'événement : m1.iban, presidio.personne, ou modele."""
+    source = f.get("source", "regle")
+    if source == "regle":
+        return f"m1.{f['regle']}"
+    if source == "presidio":
+        return f["regle"]  # déjà préfixé : presidio.personne, presidio.iban…
+    return "modele"
 
 
 def remplacer_tout(texte: str, remplacements: dict[str, str]) -> str:
@@ -358,7 +379,6 @@ def extrait_autour(texte_masque: str, debut: int, fin: int, largeur: int = 200) 
 
 def evenement(site: str, texte_masque: str, f: dict, requete_id: str, latence_ms: int) -> dict:
     """Un événement pour une donnée trouvée. `texte_masque` = le prompt avec TOUTES ses données masquées."""
-    source = f.get("source", "regle")
     return {
         "id": str(uuid.uuid4()),
         "requete_id": requete_id,
@@ -366,13 +386,14 @@ def evenement(site: str, texte_masque: str, f: dict, requete_id: str, latence_ms
         "source": {"poste": POSTE, "module": "M1"},
         "site_ia": site,
         "type_donnee": f.get("libelle", f.get("regle")),
-        "regle": f"m1.{f['regle']}" if source == "regle" else "modele",
-        "detecteur": "modele" if source == "modele" else "regle",
+        "regle": nom_regle(f),
+        # Presidio est un modèle (NER spaCy) : « modele », comme le classifieur
+        "detecteur": "regle" if f.get("source", "regle") == "regle" else "modele",
         "score": f.get("score"),
         "etiquette": f.get("categorie"),
         "explication": f"{f.get('libelle')} détecté dans le prompt envoyé à {site}.",
         "action": f.get("action"),
-        "extrait_masque": extrait_autour(texte_masque, f["debut"], f["fin"]) if source == "regle" else "",
+        "extrait_masque": extrait_autour(texte_masque, f["debut"], f["fin"]) if zone_precise(f) else "",
         "version_modele": VERSION_DETECT,
         "latence_ms": latence_ms,
     }
@@ -509,6 +530,11 @@ def load(loader) -> None:
 
 
 def running() -> None:
+    # Presidio charge spaCy (quelques secondes) au premier appel : on le fait maintenant,
+    # sinon le premier prompt bloquerait toutes les requêtes du navigateur (docs/detect.md)
+    t0 = time.perf_counter()
+    prechauffer()
+    ctx.log.info(f"[CyberSentinel] détection prête en {time.perf_counter() - t0:.1f} s")
     # au démarrage : renvoyer ce qui est resté dans le fichier la dernière fois (API éteinte)
     threading.Thread(target=synchroniser, daemon=True).start()
 
@@ -531,7 +557,9 @@ def request(flow: http.HTTPFlow) -> None:
                     remplacements[prompt[f["debut"]:f["fin"]]] = etiquette(f)
             # RGPD : on masque toutes les données du prompt avant d'en garder un extrait
             # (le masquage garde la longueur, donc debut/fin restent valables)
-            masque = mask_text(prompt, [f for f in resultats if f.get("source", "regle") == "regle"])
+            # (règles ET Presidio : un nom trouvé par Presidio ne doit pas rester en clair dans
+            # l'extrait d'une autre donnée)
+            masque = mask_text(prompt, [f for f in resultats if zone_precise(f)])
             trouves += [(masque, f) for f in resultats]
     latence_ms = round((time.perf_counter() - t0) * 1000)
     if not trouves:

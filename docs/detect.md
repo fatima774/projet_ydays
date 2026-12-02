@@ -175,7 +175,7 @@ Baseline TF-IDF + régression logistique, validation croisée 5 plis sur `prompt
 
 ## Points ouverts
 
-- **Arno (proxy)** : `proxy/cybersentinel.py` traite toute détection dont `source` n'est pas `regle` comme une détection du modèle (`a_masquer()`, `mask_text(...)`, événement). Une détection `presidio` est donc écrite avec `regle = "modele"`, sans extrait, et **n'est pas masquée**. Il faut la traiter comme `regle` (zone précise), en gardant `source = "presidio"` dans l'événement. Pour l'étiquette de masquage, retirer le préfixe : `[EMAIL]` et non `[PRESIDIO.EMAIL]`, `[NOM]` pour `presidio.personne`. Ajouter aussi `prechauffer()` au démarrage du proxy.
+- ~~**Arno (proxy)** : traiter les détections `presidio` comme des zones précises, étiquettes `[EMAIL]` / `[NOM]`, `prechauffer()` au démarrage.~~ Fait le 02/12 (revue de la PR #129) : le proxy masque les zones Presidio dans les extraits, écrit `regle = "presidio.…"` et `detecteur = "modele"`, et appelle `prechauffer()` dans `running()`. Tests : `proxy/test_masquage.py`.
 - **Arno (proxy)** : décider si Presidio tourne avant l'envoi du prompt ou en arrière-plan (temps, § 7.2 de `docs/choix-modele-metriques.md`).
 
 - **Arno** : requête chatgpt.com en mode connecté.

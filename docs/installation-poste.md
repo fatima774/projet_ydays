@@ -50,11 +50,19 @@ Arrête l'agent, supprime le lancement au démarrage, remet le `policies.json` d
 Paramètres > Vie privée et sécurité > Certificats > Autorités, le supprimer à la main.
 mitmproxy reste installé (`winget uninstall mitmproxy.mitmproxy` pour le retirer).
 
+**Fin du projet (RGPD, `docs/rgpd.md`) :** `-Desinstaller` ne supprime pas l'autorité de certification
+de mitmproxy. Sa **clé privée** reste dans `%USERPROFILE%\.mitmproxy\` : quiconque la récupère peut
+intercepter le HTTPS d'un navigateur qui lui fait confiance. Après la désinstallation, supprimer ce dossier
+à la main (`Remove-Item -Recurse $env:USERPROFILE\.mitmproxy`) et vérifier que « mitmproxy » n'est plus
+dans les autorités de Firefox.
+
 ## Limites
 
 - Ne couvre que **Firefox**. Un utilisateur qui passe par Edge ou Chrome n'est pas surveillé.
 - L'installation demande les droits administrateur (le réglage de Firefox est dans Program Files).
 - Si l'administrateur n'est pas l'utilisateur du poste, le certificat est créé dans le profil de
   l'administrateur : lancer le script depuis la session de l'utilisateur, en « Exécuter en tant qu'administrateur ».
+- **Si l'agent s'arrête, Firefox n'a plus Internet** : la stratégie lui impose le proxy `127.0.0.1:8080`.
+  Relancer l'agent (`scripts\installer-poste.ps1 -Lancer`) ou désinstaller. Voir `logs\agent-erreurs.log`.
 - Pendant une démo, on peut garder `mitmweb` pour montrer les requêtes : désinstaller l'agent ou l'arrêter
   avant (un seul programme peut écouter sur le port 8080).

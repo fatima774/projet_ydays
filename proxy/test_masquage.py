@@ -158,5 +158,47 @@ verifier("Gemini : même taille, autres champs intacts",
          len(decode) == len(message) and f.request.urlencoded_form["ofs"] == "3")
 verifier("Gemini : événement « masquer »", actions() == ["masquer"], str(actions()))
 
+# --- Presidio dans le proxy (revue de la PR #129) ----------------------------
+# Sans Presidio installé : on vérifie les fonctions avec une fausse détection Presidio.
+nom = {"regle": "presidio.personne", "libelle": "Nom de personne", "categorie": "identite",
+       "priorite": "moyenne", "score": 0.85, "action": "alerter", "motif": "PERSON",
+       "debut": 13, "fin": 28, "extrait_masque": "S**************", "source": "presidio"}
+iban_p = {**nom, "regle": "presidio.iban", "action": "bloquer", "motif": "FR_IBAN"}
+modele = {**nom, "regle": "ml.sante", "source": "modele", "motif": "modele"}
+e = cs.evenement("chatgpt.com", "Rappelle Mme S************** au 06 ** ** ** 78.", nom, "r", 5)
+verifier("événement Presidio : regle « presidio.personne »", e["regle"] == "presidio.personne", e["regle"])
+verifier("événement Presidio : detecteur « modele »", e["detecteur"] == "modele", e["detecteur"])
+verifier("événement Presidio : extrait rempli et masqué", e["extrait_masque"] and "Sandrine" not in e["extrait_masque"], e["extrait_masque"])
+verifier("événement du modèle : regle « modele », extrait vide",
+         cs.evenement("chatgpt.com", "x" * 40, {**modele, "debut": 0, "fin": 40}, "r", 5)["regle"] == "modele")
+verifier("étiquettes Presidio : [NOM], [IBAN]", cs.etiquette(nom) == "[NOM]" and cs.etiquette(iban_p) == "[IBAN]")
+verifier("IBAN trouvé par Presidio seul : masqué avant l'envoi", cs.a_masquer(iban_p, bloquer_actif=False))
+verifier("nom (alerter) : pas réécrit dans la requête", not cs.a_masquer(nom, bloquer_actif=False))
+verifier("modèle : jamais réécrit (pas de position)", not cs.a_masquer({**modele, "action": "masquer"}, False))
+
+appels = []
+cs.prechauffer, ancien = (lambda: appels.append(1)), cs.prechauffer
+cs.synchroniser, ancienne_synchro = (lambda: None), cs.synchroniser
+cs.running()
+cs.prechauffer, cs.synchroniser = ancien, ancienne_synchro
+verifier("démarrage : prechauffer() appelé (spaCy chargé avant le 1er prompt)", appels == [1])
+
+# Avec Presidio installé (c'est le cas dans la CI) : un vrai prompt de bout en bout.
+presidio_ok = False
+if cs.VERSION_DETECT == "detection.detect":
+    from detection.detect import presidio_actif
+    presidio_ok = presidio_actif()
+if presidio_ok:
+    f = passer(formulaire_chatgpt("Rappelle Mme Sandrine Morel au 06 12 34 56 78 pour son dossier."))
+    regles = [e["regle"] for e in EVENEMENTS]
+    extraits = " | ".join(e["extrait_masque"] for e in EVENEMENTS)
+    verifier("Presidio : le nom est signalé", "presidio.personne" in regles, str(regles))
+    verifier("RGPD : aucun extrait ne contient le nom en clair", "Morel" not in extraits and "Sandrine" not in extraits, extraits)
+    verifier("Presidio : téléphone masqué, nom laissé (alerter)",
+             f.request.urlencoded_form["prompt"] == "Rappelle Mme Sandrine Morel au [TELEPHONE] pour son dossier.",
+             f.request.urlencoded_form["prompt"])
+else:
+    print("(Presidio non installé : tests de bout en bout avec Presidio sautés)")
+
 print(f"\n{echecs} échec(s)")
 sys.exit(1 if echecs else 0)
