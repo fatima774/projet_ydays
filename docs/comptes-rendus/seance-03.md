@@ -1,6 +1,6 @@
 # Compte rendu, séance 3 (2 décembre 2026)
 
-Rédigé par Elias (carte S3 · 31, #105), d'après l'état des branches `main`, `cyber`, `dev` et du Kanban GitHub **en fin de séance (16 h)**. Les lignes marquées « à confirmer » n'ont pas pu être vérifiées sur GitHub.
+Rédigé par Elias (carte S3 · 31, #105), d'après l'état des branches `main`, `cyber`, `dev` et du Kanban GitHub **en fin de séance (16 h)**.
 
 ## Objectif de la journée
 
@@ -22,7 +22,7 @@ Deux points restent à corriger : **aucune des 19 PR fusionnées aujourd'hui n'a
 | Arno | ✅ | Envoi à l'API, masquage, renvoi des événements |
 | Aloïs | ✅ | Règles M1 v2, analyse des erreurs |
 | Kiliann | ✅ | Exemples et script M2 |
-| Yarkin | à confirmer | Son travail (`GET /stats`, écran Statistiques) est arrivé dans `main` par la PR #130 de Fati ; aucun commit à son nom |
+| Yarkin | ✅ | Toutes ses cartes faites : route `GET /stats` et écran Statistiques. Les commits ont été poussés par Fati (PR #130) |
 | Fati | ✅ | Écran détail, base v2, fusion des PR |
 
 ## Avancement par filière
@@ -40,7 +40,7 @@ Deux points restent à corriger : **aucune des 19 PR fusionnées aujourd'hui n'a
 | #81, #82 IBAN avec séparateurs, 20 exemples piégeux | Aloïs | ✅ Fermées : 11 règles, 104 exemples OK | `rules/m1.yaml` |
 | #83 Erreurs des règles sur les 150 prompts | Aloïs, Imad | ✅ Fermée | `docs/erreurs-m1.md` |
 | #84 Relire la PR d'Arno | Aloïs | ✅ Fermée (relecture en commentaire, pas en revue GitHub) | |
-| #85 à #88 Exemples M2, `m2_check.py`, mode `--test`, pip vu par le proxy | Kiliann (+ Arno) | ✅ Fermées | `rules/m2.yaml`, `rules/m2_check.py`, `docs/m2-pip-npm.md` |
+| #85 à #88 Exemples M2, `m2_check.py`, mode `--test`, pip vu par le proxy | Kiliann | ✅ Fermées | `rules/m2.yaml`, `rules/m2_check.py`, `docs/m2-pip-npm.md` |
 
 ### Dev (Fati, Yarkin)
 
@@ -50,8 +50,7 @@ Deux points restent à corriger : **aucune des 19 PR fusionnées aujourd'hui n'a
 | #90 Écran « détail d'une alerte » | Fati | ✅ Fermée |
 | Base de données v2 (4 tables : postes, règles, événements, historique des statuts) | Fati | ✅ Dans `main` (PR #120, #122), `docs/base-de-donnees.md` |
 | #91 Changer le statut depuis le détail (bonus) | Fati | ✅ Fermée (PR #130) : boutons En cours / Traité / Faux positif, commentaire, historique |
-| #92, #93, #95 Accès au dépôt, projet en local, écran Statistiques | Yarkin | ✅ Fermées (écran dans la PR #130) |
-| #94 Route `GET /stats` + tests | Yarkin | 🟡 Faite (`backend/src/stats.js`, PR #130), carte encore ouverte |
+| #92 à #95 Accès au dépôt, projet en local, route `GET /stats` + tests, écran Statistiques | Yarkin | ✅ Fermées : faites par Yarkin, commits poussés par Fati (PR #130) |
 
 ### Data / IA (Elias, Imad, Nolan)
 
@@ -83,10 +82,10 @@ Sur `data/prompts_v1.csv` (150 prompts), d'après `docs/erreurs-m1.md` et `docs/
 
 ## Kanban en fin de séance (16 h)
 
-- **Séance 3 : 33 cartes fermées sur 34** (#75 à #108). Seule #94 (`GET /stats`, Yarkin) reste ouverte, alors que la route est faite (PR #130).
+- **Séance 3 : les 34 cartes sont fermées** (#75 à #108).
 - #80, #99, #100, #101, #124 et #114 ont été fermées après la fusion de `cyber` dans `main` (#129).
 - Livraison : #114 fermée (script d'installation) ; #113 fermée, mais le tableau de bord n'est pas encore dans `docker-compose.yml` de `main` (à vérifier) ; #115 (release v1.0) ouverte.
-- Séance 2 : #24 (« un commit chacun ») reste ouverte, Yarkin n'a toujours pas de commit. #36 et #37 sont fermées (reprises par #85 et #86). #51 est fermée.
+- Séance 2 : #24 (« un commit chacun ») reste ouverte : Yarkin travaille, mais ses commits passent encore par le compte de Fati. #36 et #37 sont fermées (reprises par #85 et #86). #51 est fermée.
 
 ## Points à vérifier
 
@@ -99,7 +98,7 @@ Sur `data/prompts_v1.csv` (150 prompts), d'après `docs/erreurs-m1.md` et `docs/
   4. une donnée « bloquer » trouvée seulement par Presidio part en clair.
   Moins urgents : la clé privée de la CA reste sur le poste après `-Desinstaller`, et `logs/evenements.jsonl` n'est jamais purgé (30 jours prévus dans `docs/rgpd.md`).
 - **Branche `cyber` de nouveau en avance** : « tous les navigateurs » (#131) et le correctif de l'installeur (#134, ouverte) ne sont que dans `cyber`. Mettre `cyber` à jour avec `main` avant la prochaine PR vers `main`.
-- **Yarkin** : la carte #94 est à fermer (route faite dans #130). Lui faire pousser ses prochains commits à son nom : il n'a toujours aucun commit (#24, séance 2).
+- **Commits de Yarkin** : son travail est fait, mais il est poussé par Fati. Pour qu'il soit visible sur GitHub (et dans le dossier Ydays), il faudra qu'il pousse depuis son propre compte (#24).
 
 ## Changements pour le planning et le dossier Ydays
 
