@@ -34,9 +34,11 @@ GRANT ALL ON cybersentinel.* TO 'cybersentinel'@'127.0.0.1' IDENTIFIED BY 'cyber
 ```
 
 3. Cliquer sur la base **cybersentinel** à gauche → onglet **Importer** → choisir `backend/db/init.sql` → **Importer**.
-   La table `evenements` apparaît.
+   4 tables apparaissent : `evenements`, `historique_statuts`, `postes`, `regles`.
 
 Les fois suivantes : juste **Start** sur MySQL dans XAMPP.
+
+> Base créée avant le 02/12/2026 (une seule table `evenements`) : supprimer la table `evenements` dans phpMyAdmin, puis réimporter `backend/db/init.sql`. Détails dans `docs/base-de-donnees.md`.
 
 ## 2. L'API (terminal 1)
 
