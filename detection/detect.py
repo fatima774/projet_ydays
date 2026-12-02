@@ -4,8 +4,14 @@ Le proxy n'appelle que detect(texte). Ce module :
   1. appelle les règles d'Aloïs (rules/m1_detect.py) ;
   2. appelle Presidio (data/scripts/presidio_detector.py, carte 27) : noms de personnes,
      et en double sécurité e-mail, téléphone, IBAN, NIR, SIRET ;
-  3. appelle le modèle ML (Data/IA) s'il est entraîné (data/modele_baseline.joblib) ;
+  3. appelle le modèle ML (Data/IA) si l'option est activée et qu'il est entraîné
+     (data/modele_baseline.joblib) ;
   4. fusionne, ajoute le champ "source" et trie par position.
+
+Le modèle est réglé par la variable d'environnement CYBERSENTINEL_MODELE (carte S3 · 24) :
+  0 ou absente (défaut) : désactivé, règles + Presidio seulement
+  1                     : activé (avertissement si data/modele_baseline.joblib est absent)
+Pour un seul appel : detect(texte, modele=True) ou detect(texte, modele=False).
 
 Presidio est réglé par la variable d'environnement CYBERSENTINEL_PRESIDIO :
   auto (défaut) : actif si presidio + spaCy fr_core_news_lg sont installés, sinon ignoré
@@ -14,7 +20,7 @@ Presidio est réglé par la variable d'environnement CYBERSENTINEL_PRESIDIO :
 Le premier appel charge spaCy (quelques secondes) : appeler prechauffer() au démarrage.
 
 Contrat complet : docs/detect.md
-Évaluation     : python detection/detect.py data/prompts_v1.csv
+Évaluation     : python detection/detect.py data/prompts_v1.csv [--modele]
 """
 from __future__ import annotations
 
@@ -55,12 +61,18 @@ except ImportError:
         return "".join(c if c.isspace() else "*" for c in valeur)
 
 __all__ = ["detect", "mask_text", "action_finale", "detect_modele", "detect_presidio",
-           "presidio_actif", "prechauffer", "VERSION"]
+           "presidio_actif", "modele_disponible", "prechauffer", "UTILISER_MODELE", "VERSION"]
 
-VERSION = "1.1"
+VERSION = "1.2"
+
+
+def _option_activee(valeur: str | None) -> bool:
+    return (valeur or "").strip().lower() in ("1", "oui", "true", "on", "yes")
+
 
 CHEMIN_MODELE = RACINE / "data" / "modele_baseline.joblib"
-SEUIL_MODELE = 0.6          # en dessous, le modèle ne signale rien
+UTILISER_MODELE = _option_activee(os.environ.get("CYBERSENTINEL_MODELE"))  # défaut : sans le modèle
+SEUIL_MODELE = float(os.environ.get("CYBERSENTINEL_SEUIL_MODELE", "0.6"))  # en dessous, le modèle ne signale rien
 ACTION_MODELE = "alerter"   # le modèle n'est jamais "masquer" (il vise tout le texte)
 
 ORDRE_ACTION = {"bloquer": 3, "masquer": 2, "alerter": 1}
@@ -96,14 +108,25 @@ def _charger_modele():
         try:
             import joblib
             _modele = joblib.load(CHEMIN_MODELE)
-        except Exception:
+        except Exception as e:
             _modele = None
+            warnings.warn(f"modèle ML non chargé ({CHEMIN_MODELE.name} : {e.__class__.__name__}) : "
+                          "detect() continue sans lui. Lancer python data/baseline.py pour l'entraîner.")
     return _modele
 
 
-def detect_modele(texte: str) -> list[dict]:
-    """Détection sur tout le texte par le modèle. [] si pas de modèle ou rien de sûr."""
-    modele = _charger_modele()
+def modele_disponible() -> bool:
+    """True si data/modele_baseline.joblib existe et se charge."""
+    return _charger_modele() is not None
+
+
+def detect_modele(texte: str, modele_ml=None) -> list[dict]:
+    """Détection sur tout le texte par le modèle. [] si pas de modèle ou rien de sûr.
+
+    `modele_ml` : un modèle déjà chargé (sert aux mesures de data/baseline.py) ;
+    par défaut, celui de data/modele_baseline.joblib.
+    """
+    modele = modele_ml if modele_ml is not None else _charger_modele()
     if modele is None:
         return []
 
@@ -192,7 +215,8 @@ def prechauffer() -> None:
     """À appeler au démarrage du proxy : charge spaCy et le modèle pour que le 1er prompt soit rapide."""
     if _charger_presidio() is not None:
         _presidio.analyze(text="Échauffement de Presidio.", language="fr")
-    _charger_modele()
+    if UTILISER_MODELE:
+        _charger_modele()
 
 
 def _meta_regle(regle_id: str) -> dict | None:
@@ -255,10 +279,12 @@ def detect_presidio(texte: str, deja_trouves: list[dict] = ()) -> list[dict]:
 
 # ------------------------------------------------------------------ API publique
 
-def detect(texte: str, presidio: bool | None = None) -> list[dict]:
+def detect(texte: str, presidio: bool | None = None, modele: bool | None = None) -> list[dict]:
     """Renvoie les données sensibles trouvées dans `texte` (règles + Presidio + modèle), triées par position.
 
     presidio : None = selon CYBERSENTINEL_PRESIDIO ; False = sans Presidio (mesures de comparaison).
+    modele   : None = selon CYBERSENTINEL_MODELE (désactivé par défaut) ; True = avec ; False = sans.
+               Sans fichier modèle, detect() tourne sans lui, même avec modele=True.
     """
     if not isinstance(texte, str) or not texte.strip():
         return []
@@ -270,10 +296,11 @@ def detect(texte: str, presidio: bool | None = None) -> list[dict]:
         resultats += detect_presidio(texte, resultats)
 
     # Le modèle n'ajoute une alerte que si règles et Presidio n'ont rien trouvé dans cette catégorie.
-    categories_regles = {f.get("categorie") for f in resultats}
-    for f in detect_modele(texte):
-        if f["categorie"] not in categories_regles:
-            resultats.append(f)
+    if UTILISER_MODELE if modele is None else modele:
+        categories_regles = {f.get("categorie") for f in resultats}
+        for f in detect_modele(texte):
+            if f["categorie"] not in categories_regles:
+                resultats.append(f)
 
     return sorted(resultats, key=lambda f: (f["debut"], f["fin"]))
 
@@ -293,17 +320,27 @@ def action_finale(findings: list[dict]) -> str | None:
 # ------------------------------------------------------------------ évaluation
 
 if __name__ == "__main__":
+    import argparse
     import csv
     import time
     from collections import Counter, defaultdict
 
-    chemin = sys.argv[1] if len(sys.argv) > 1 else str(RACINE / "data" / "prompts_v1.csv")
-    with open(chemin, encoding="utf-8-sig") as f:
+    parser = argparse.ArgumentParser(description="Évalue detect() sur un jeu de prompts étiquetés.")
+    parser.add_argument("csv", nargs="?", default=str(RACINE / "data" / "prompts_v1.csv"))
+    choix = parser.add_mutually_exclusive_group()
+    choix.add_argument("--modele", dest="modele", action="store_true", default=None, help="avec le modèle ML")
+    choix.add_argument("--sans-modele", dest="modele", action="store_false", help="sans le modèle ML")
+    args = parser.parse_args()
+    avec_modele = UTILISER_MODELE if args.modele is None else args.modele
+
+    with open(args.csv, encoding="utf-8-sig") as f:
         lignes = list(csv.DictReader(f))
 
     prechauffer()  # le chargement de spaCy n'entre pas dans le temps mesuré
+    if avec_modele:
+        _charger_modele()
     t0 = time.perf_counter()
-    resultats = [detect(l["prompt"]) for l in lignes]
+    resultats = [detect(l["prompt"], modele=avec_modele) for l in lignes]
     ms = (time.perf_counter() - t0) * 1000 / len(lignes)
 
     par_cat = defaultdict(lambda: [0, 0])
@@ -320,13 +357,13 @@ if __name__ == "__main__":
 
     print(f"detect v{VERSION} — règles {'OK' if REGLES_DISPONIBLES else 'ABSENTES'}, "
           f"Presidio {'actif' if presidio_actif() else 'inactif'}, "
-          f"modèle {'chargé' if _charger_modele() else 'absent'}")
+          f"modèle {('activé, seuil %.2f' % SEUIL_MODELE) if avec_modele and modele_disponible() else 'activé mais absent' if avec_modele else 'désactivé'}")
     print(f"  rappel          : {sum(sens)}/{len(sens)} = {sum(sens) / len(sens):.0%}")
     print(f"  fausses alertes : {sum(nons)}/{len(nons)} = {sum(nons) / len(nons):.0%}  (pièges : {sum(pieg)}/{len(pieg)})")
     print(f"  temps moyen     : {ms:.2f} ms/prompt")
     print(f"  sensibles trouvés par : {dict(sources)}")
     for cat, (ok, n) in sorted(par_cat.items()):
         print(f"  {cat:<17} {ok}/{n}")
-    if _charger_modele():
-        print("  ⚠ le modèle a été entraîné sur ce même fichier : scores optimistes, "
-              "voir data/baseline.py pour la mesure honnête (validation croisée).")
+    if avec_modele and modele_disponible():
+        print("  ⚠ le modèle final est entraîné sur data/prompts_v2.csv, qui contient les 150 prompts de v1 : "
+              "scores optimistes. Mesure honnête : python data/baseline.py")

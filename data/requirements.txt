@@ -4,6 +4,8 @@ presidio-analyzer
 presidio-anonymizer
 spacy
 pandas
+scikit-learn
+joblib
 pyyaml
 jupyter
 huggingface_hub

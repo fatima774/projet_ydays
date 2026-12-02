@@ -1,0 +1,7 @@
+﻿mesure,prompts,rappel,fausses_alertes,pieges_declenches,identite,finance,sante,secret_technique,donnees_clients
+"1. avant : modele v1, validation croisee sur 150",150,0.411,0.05,3/55,10/18,7/18,4/18,5/18,11/18
+"2. apres : modele entraine sur les 350 nouveaux, teste sur les 150",150,0.889,0.133,7/55,18/18,14/18,14/18,16/18,18/18
+3. apres : validation croisee sur 500,500,0.81,0.09,17/180,47/57,54/64,44/60,41/60,57/59
+4a. regles M1 seules (sans Presidio) sur les 150,150,0.744,0.0,0/55,18/18,15/18,1/18,17/18,16/18
+"4b. regles M1 + modele (350 nouveaux), seuil 0.6",150,0.8,0.033,2/55,18/18,16/18,4/18,18/18,16/18
+"4c. regles M1 + modele (350 nouveaux), seuil 0.5",150,0.833,0.067,4/55,18/18,16/18,7/18,18/18,16/18

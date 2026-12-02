@@ -213,7 +213,7 @@ class FauxModele:
 def test_modele_ajoute_une_categorie_que_les_regles_ratent(monkeypatch):
     monkeypatch.setattr(module_detect, "_modele", FauxModele("sante"))
     texte = "Résume le dossier : le patient suit une chimiothérapie depuis mars."
-    trouves = detect(texte, presidio=False)
+    trouves = detect(texte, presidio=False, modele=True)
     assert [f["regle"] for f in trouves] == ["ml.sante"]
     assert trouves[0]["source"] == "modele"
     assert trouves[0]["action"] == "alerter"
@@ -221,12 +221,12 @@ def test_modele_ajoute_une_categorie_que_les_regles_ratent(monkeypatch):
 
 def test_modele_ne_double_pas_une_categorie_deja_trouvee(monkeypatch):
     monkeypatch.setattr(module_detect, "_modele", FauxModele("finance"))
-    assert regles(f"Notre IBAN : {IBAN}") == ["iban"]
+    assert [f["regle"] for f in detect(f"Notre IBAN : {IBAN}", presidio=False, modele=True)] == ["iban"]
 
 
 def test_modele_sous_le_seuil_ne_signale_rien(monkeypatch):
     monkeypatch.setattr(module_detect, "_modele", FauxModele("sante", proba=0.55))
-    assert detect("Le patient va mieux.", presidio=False) == []
+    assert detect("Le patient va mieux.", presidio=False, modele=True) == []
 
 
 # ---------------------------------------------------------------- 7. Presidio (si installé)
