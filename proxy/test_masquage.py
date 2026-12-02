@@ -44,14 +44,20 @@ def formulaire_chatgpt(prompt: str):
 
 CONTEXTE = taddons.context(cs)  # appelle load() : options cs_bloquer, cs_api, cs_masquer
 TCTX = CONTEXTE.__enter__()
-cs.ecrire = lambda evenements: None  # pas d'écriture dans logs/evenements.jsonl pendant les tests
+EVENEMENTS: list[dict] = []  # événements de la dernière requête (au lieu de logs/evenements.jsonl)
+cs.ecrire = lambda evenements: EVENEMENTS.extend(evenements)
 
 
 def passer(flow, cs_bloquer=False, cs_masquer=True):
     # cs_api vide : pas d'envoi à l'API pendant les tests
     TCTX.configure(TCTX.options, cs_api="", cs_bloquer=cs_bloquer, cs_masquer=cs_masquer)
+    EVENEMENTS.clear()
     cs.request(flow)
     return flow
+
+
+def actions() -> list[str]:
+    return [e["action"] for e in EVENEMENTS]
 
 
 echecs = 0
@@ -71,19 +77,23 @@ verifier("ChatGPT : [IBAN] à la place", f.request.urlencoded_form["prompt"] == 
 verifier("ChatGPT : les autres champs ne bougent pas", f.request.urlencoded_form["model"] == "auto")
 verifier("ChatGPT : Content-Length à jour", f.request.headers["content-length"] == str(len(f.request.raw_content)))
 verifier("ChatGPT : pas de 403", f.response is None)
+verifier("événement IBAN masqué : action « masquer » (pas « bloquer »)", actions() == ["masquer"], str(actions()))
 
 # 2. e-mail + téléphone (action masquer)
 f = passer(formulaire_chatgpt(f"Relance {EMAIL} ou appelle le 06 12 34 56 78 pour la facture"))
 prompt = f.request.urlencoded_form["prompt"]
 verifier("ChatGPT : e-mail et téléphone masqués", "[EMAIL]" in prompt and "[TELEPHONE]" in prompt and EMAIL not in prompt, prompt)
+verifier("événements e-mail/téléphone : « masquer »", actions() == ["masquer", "masquer"], str(actions()))
 
 # 3. blocage activé : 403, la requête ne part pas
 f = passer(formulaire_chatgpt(f"IBAN {IBAN}"), cs_bloquer=True)
 verifier("cs_bloquer=true : 403", f.response is not None and f.response.status_code == 403)
+verifier("événement 403 : action « bloquer »", actions() == ["bloquer"], str(actions()))
 
 # 4. cs_masquer=false : la requête part comme avant (pour comparer pendant la démo)
 f = passer(formulaire_chatgpt(f"IBAN {IBAN}"), cs_masquer=False)
 verifier("cs_masquer=false : rien n'est réécrit", IBAN in f.request.urlencoded_form["prompt"])
+verifier("cs_masquer=false : IBAN parti en clair -> « alerter »", actions() == ["alerter"], str(actions()))
 
 # 5. prompt sans donnée sensible : corps identique, octet pour octet
 f0 = formulaire_chatgpt("Explique-moi comment est construit un IBAN français")

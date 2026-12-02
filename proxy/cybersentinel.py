@@ -401,33 +401,48 @@ def request(flow: http.HTTPFlow) -> None:
     if not trouves:
         return
 
-    requete_id = str(uuid.uuid4())
-    evenements = [evenement(site, m, f, requete_id, latence_ms) for m, f in trouves]
-    ecrire(evenements)
-    # envoi dans un fil à part : le proxy n'attend jamais l'API
-    threading.Thread(target=envoyer_api, args=(evenements,), daemon=True).start()
-
-    action = max((e["action"] for e in evenements), key=lambda a: ORDRE_ACTION.get(a, 0))
-    ctx.log.warn(f"[CyberSentinel] {site} : {len(evenements)} donnée(s) sensible(s), action « {action} »")
-    for e in evenements:
-        ctx.log.warn(f"   - {e['type_donnee']} ({e['action']}) : {e['extrait_masque']}")
-
-    if action == "bloquer" and ctx.options.cs_bloquer:
+    # 1. on applique l'action d'abord, pour que l'événement dise ce qui s'est VRAIMENT passé
+    bloque = ctx.options.cs_bloquer and any(f.get("action") == "bloquer" for _, f in trouves)
+    masque_ok = False
+    if bloque:
         flow.response = http.Response.make(
             403,
             "CyberSentinel : requête bloquée, elle contient une donnée sensible.",
             {"Content-Type": "text/plain; charset=utf-8"},
         )
-        return
-
-    if remplacements and ctx.options.cs_masquer:
-        if reecrire_requete(flow, config_site, remplacements):
-            ctx.log.warn(
-                f"[CyberSentinel] {site} : requête réécrite, {len(remplacements)} donnée(s) remplacée(s) par "
-                + ", ".join(sorted(set(remplacements.values())))
-            )
-        else:
+    elif remplacements and ctx.options.cs_masquer:
+        masque_ok = reecrire_requete(flow, config_site, remplacements)
+        if not masque_ok:
             ctx.log.error(
                 f"[CyberSentinel] {site} : masquage impossible pour le format « {config_site['extraction']} », "
                 "la requête part en clair (utiliser --set cs_bloquer=true pour la bloquer)"
             )
+
+    def action_appliquee(f: dict) -> str:
+        if bloque:
+            return "bloquer"   # 403 : rien n'est parti
+        if masque_ok and a_masquer(f, ctx.options.cs_bloquer):
+            return "masquer"   # remplacée par [IBAN]… dans la requête envoyée
+        return "alerter"       # la donnée est partie telle quelle
+
+    # 2. événements : « action » = action appliquée (et non celle prévue par la règle)
+    requete_id = str(uuid.uuid4())
+    evenements = []
+    for m, f in trouves:
+        e = evenement(site, m, {**f, "action": action_appliquee(f)}, requete_id, latence_ms)
+        if e["action"] != f.get("action"):
+            e["explication"] += f" Action prévue par la règle : {f.get('action')}, appliquée : {e['action']}."
+        evenements.append(e)
+    ecrire(evenements)
+    # envoi dans un fil à part : le proxy n'attend jamais l'API
+    threading.Thread(target=envoyer_api, args=(evenements,), daemon=True).start()
+
+    action = max((e["action"] for e in evenements), key=lambda a: ORDRE_ACTION.get(a, 0))
+    ctx.log.warn(f"[CyberSentinel] {site} : {len(evenements)} donnée(s) sensible(s), action appliquée « {action} »")
+    for e in evenements:
+        ctx.log.warn(f"   - {e['type_donnee']} ({e['action']}) : {e['extrait_masque']}")
+    if masque_ok:
+        ctx.log.warn(
+            f"[CyberSentinel] {site} : requête réécrite, {len(remplacements)} donnée(s) remplacée(s) par "
+            + ", ".join(sorted(set(remplacements.values())))
+        )
