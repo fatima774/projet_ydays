@@ -217,6 +217,62 @@ export function creerBase(config) {
       return this.trouverAlerte(id)
     },
 
+    // Chiffres de la page Statistiques depuis une date (alertes seulement : action <> 'laisser').
+    // Les jours sont comptés en UTC, comme toutes les dates de la base.
+    async statistiques(depuis) {
+      const where = "action <> 'laisser' AND date_detection >= ?"
+
+      const [[totaux]] = await pool.query(
+        `SELECT COUNT(*) AS alertes,
+           COUNT(DISTINCT COALESCE(requete_id, id)) AS requetes,
+           COALESCE(SUM(action = 'bloquer'), 0) AS bloquees,
+           COALESCE(SUM(action = 'masquer'), 0) AS masquees,
+           COALESCE(SUM(action = 'alerter'), 0) AS alertees,
+           COALESCE(SUM(statut = 'faux_positif'), 0) AS faux_positifs,
+           ROUND(AVG(latence_ms)) AS latence_moyenne_ms
+         FROM evenements WHERE ${where}`,
+        [depuis],
+      )
+      const [parJour] = await pool.query(
+        `SELECT DATE_FORMAT(date_detection, '%Y-%m-%d') AS jour, action, COUNT(*) AS total
+         FROM evenements WHERE ${where}
+         GROUP BY jour, action`,
+        [depuis],
+      )
+      const [parType] = await pool.query(
+        `SELECT type_donnee, COUNT(*) AS total FROM evenements WHERE ${where}
+         GROUP BY type_donnee ORDER BY total DESC, type_donnee`,
+        [depuis],
+      )
+      const [parSite] = await pool.query(
+        `SELECT site_ia, COUNT(*) AS total FROM evenements WHERE ${where}
+         GROUP BY site_ia ORDER BY total DESC, site_ia`,
+        [depuis],
+      )
+      const [parDetecteur] = await pool.query(
+        `SELECT detecteur, COUNT(*) AS total FROM evenements WHERE ${where}
+         GROUP BY detecteur`,
+        [depuis],
+      )
+
+      return {
+        totaux: {
+          alertes: Number(totaux.alertes),
+          requetes: Number(totaux.requetes),
+          bloquees: Number(totaux.bloquees),
+          masquees: Number(totaux.masquees),
+          alertees: Number(totaux.alertees),
+          faux_positifs: Number(totaux.faux_positifs),
+          latence_moyenne_ms:
+            totaux.latence_moyenne_ms === null ? null : Number(totaux.latence_moyenne_ms),
+        },
+        par_jour: parJour,
+        par_type_donnee: parType.map((l) => ({ type_donnee: l.type_donnee, total: Number(l.total) })),
+        par_site_ia: parSite.map((l) => ({ site_ia: l.site_ia, total: Number(l.total) })),
+        par_detecteur: parDetecteur,
+      }
+    },
+
     async fermer() {
       await pool.end()
     },

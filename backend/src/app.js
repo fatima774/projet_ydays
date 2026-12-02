@@ -8,6 +8,7 @@ import {
   STATUTS,
   validerEvenement,
 } from './validation.js'
+import { completerJours, debutPeriode, JOURS_MAX, lireJours } from './stats.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -110,6 +111,31 @@ export function creerApp(base, { origineFront = 'http://localhost:5173' } = {}) 
     const alerte = await base.modifierAlerte(req.params.id, { statut, commentaire })
     if (!alerte) return res.status(404).json({ erreur: 'Alerte introuvable' })
     res.json(alerte)
+  })
+
+  // Les chiffres de la page Statistiques, sur les N derniers jours (UTC, aujourd'hui compris)
+  app.get('/stats', async (req, res) => {
+    const jours = lireJours(req.query.jours)
+    if (jours === null) {
+      return res.status(400).json({ erreur: `jours : un entier entre 1 et ${JOURS_MAX}` })
+    }
+    const maintenant = new Date()
+    const depuis = debutPeriode(jours, maintenant)
+
+    const brut = await base.statistiques(depuis)
+    const parDetecteur = { regle: 0, modele: 0, les_deux: 0 }
+    for (const { detecteur, total } of brut.par_detecteur) {
+      if (detecteur in parDetecteur) parDetecteur[detecteur] = Number(total)
+    }
+
+    res.json({
+      periode: { jours, depuis: depuis.toISOString(), jusqua: maintenant.toISOString() },
+      totaux: brut.totaux,
+      par_jour: completerJours(brut.par_jour, depuis, jours),
+      par_type_donnee: brut.par_type_donnee,
+      par_site_ia: brut.par_site_ia,
+      par_detecteur: parDetecteur,
+    })
   })
 
   // Route inconnue

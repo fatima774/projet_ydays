@@ -1,3 +1,4 @@
 *.joblib
 logs/
 .~lock.*#
+.env
