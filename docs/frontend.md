@@ -19,6 +19,7 @@ L'API doit tourner sur `http://localhost:3000` (voir `docs/api.md`). Pour une au
 | `/` | (redirection) | renvoie vers `/alertes` |
 | `/alertes` | `src/pages/ListeAlertes.jsx` | liste des alertes, filtre décision, recherche, rafraîchie toutes les 10 s |
 | `/alertes/:id` | `src/pages/DetailAlerte.jsx` | détail d'une alerte (clic sur une ligne de la liste) |
+| `/statistiques` | `src/pages/Statistiques.jsx` | chiffres sur 7, 30 ou 90 jours (`GET /stats`), maquette `04-statistiques.pdf` |
 | autre | `src/pages/PageIntrouvable.jsx` | « Page introuvable » |
 
 **Ajouter une page** : un fichier dans `src/pages/`, une `<Route>` dans `src/App.jsx`, et un `<NavLink>` dans l'en-tête si elle doit apparaître dans le menu.

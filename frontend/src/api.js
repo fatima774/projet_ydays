@@ -35,3 +35,9 @@ export function recupererAlertes(filtres = {}) {
 export function recupererAlerte(id) {
   return appeler(`/alerts/${encodeURIComponent(id)}`)
 }
+
+// Chiffres de la page Statistiques sur les `jours` derniers jours (1 à 90)
+export function recupererStats(jours = 7) {
+  return appeler(`/stats?jours=${jours}`)
+  // { periode, totaux, par_jour, par_type_donnee, par_site_ia, par_detecteur }
+}

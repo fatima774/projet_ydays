@@ -1,0 +1,257 @@
+/* Page Statistiques (maquette docs/maquettes/04-statistiques.pdf).
+   Tous les sélecteurs commencent par .stats pour ne pas déborder sur les autres pages.
+   Les classes communes (.carte, .bouton, .message, .discret, .mono) sont dans index.css. */
+   .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .stats h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  
+  /* En-tête : titre à gauche, période et actualisation à droite */
+  .stats-entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  
+  .stats-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .stats-actions label {
+    font-size: 13px;
+    color: var(--texte-secondaire);
+  }
+  
+  .stats-actions select {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #c4cddb;
+    border-radius: 6px;
+    background: var(--blanc);
+    color: var(--texte);
+    font: inherit;
+  }
+  
+  .stats .stats-corps {
+    padding: 16px 20px 20px;
+  }
+  
+  /* Couleurs des décisions et des détecteurs (pastilles, segments, parts) */
+  .stats .stats-bloquer {
+    background: var(--rouge-alerte);
+  }
+  
+  .stats .stats-masquer,
+  .stats .stats-modele {
+    background: var(--turquoise);
+  }
+  
+  .stats .stats-alerter,
+  .stats .stats-les_deux {
+    background: #8a97ab;
+  }
+  
+  .stats .stats-regle {
+    background: var(--bleu-nuit);
+  }
+  
+  .stats-pastille {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+  
+  /* Chiffres clés */
+  .stats .stats-chiffres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  
+  .stats-chiffre {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 20px;
+    border-left: 1px solid var(--bordure);
+  }
+  
+  .stats-chiffre:first-child {
+    border-left: none;
+  }
+  
+  .stats-chiffre-titre {
+    display: flex;
+    align-items: center;
+    color: var(--texte-secondaire);
+  }
+  
+  .stats-chiffre-valeur {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  
+  .stats-chiffre .discret {
+    margin: 0;
+    font-size: 12px;
+  }
+  
+  /* Grilles de cartes */
+  .stats-grille {
+    display: grid;
+    gap: 16px;
+  }
+  
+  .stats-grille > .carte {
+    min-width: 0;
+  }
+  
+  .stats-grille-haut {
+    grid-template-columns: 3fr 2fr;
+  }
+  
+  .stats-grille-bas {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  @media (max-width: 900px) {
+    .stats-grille-haut,
+    .stats-grille-bas {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  /* Histogramme par jour */
+  .stats-legende {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--texte-secondaire);
+  }
+  
+  .stats-histogramme {
+    display: flex;
+    gap: 4px;
+    height: 220px;
+  }
+  
+  .stats-colonne {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  
+  .stats-colonne-zone {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 0;
+  }
+  
+  .stats-colonne-total {
+    min-height: 20px;
+    font-size: 12px;
+    color: var(--texte-secondaire);
+  }
+  
+  .stats-colonne-pile {
+    display: flex;
+    flex-direction: column;
+    width: 70%;
+    max-width: 44px;
+    border-radius: 3px 3px 0 0;
+    overflow: hidden;
+  }
+  
+  .stats-segment {
+    flex-basis: 0;
+  }
+  
+  .stats-colonne-jour {
+    min-height: 18px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--bordure);
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--texte-secondaire);
+  }
+  
+  /* Barres horizontales */
+  .stats-barres {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .stats-barre-ligne {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  
+  .stats-barre-fond {
+    height: 6px;
+    border-radius: 3px;
+    background: #eef1f6;
+  }
+  
+  .stats-barre-remplie {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--bleu-nuit);
+  }
+  
+  /* Qui a détecté ? */
+  .stats-repartition {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+    margin-bottom: 16px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #eef1f6;
+  }
+  
+  .stats-part {
+    flex-basis: 0;
+  }
+  
+  .stats-detecteurs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .stats-detecteurs li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+  
+  .stats-detecteurs li:last-child {
+    border-bottom: none;
+  }
