@@ -1,12 +1,17 @@
 // Accès à la base MySQL. Toutes les requêtes SQL du projet sont ici.
 import mysql from 'mysql2/promise'
 
-// Colonnes renvoyées au tableau de bord
-const COLONNES = `id, requete_id, date_detection, poste, module, site_ia, type_donnee,
-  regle, detecteur, score, etiquette, explication, action, extrait_masque,
-  version_modele, latence_ms, statut, commentaire, recu_le`
+// Colonnes renvoyées au tableau de bord (e = evenements, p = postes, r = regles)
+const COLONNES = `e.id, e.requete_id, e.date_detection, p.nom AS poste, e.module, e.site_ia,
+  e.type_donnee, r.code AS regle, r.libelle AS regle_libelle, e.detecteur, e.score,
+  e.etiquette, e.explication, e.action, e.extrait_masque, e.version_modele, e.latence_ms,
+  e.statut, e.commentaire, e.recu_le`
 
-// Transforme une ligne de la table en événement au format commun
+const JOINTURES = `evenements e
+  JOIN postes p ON p.id = e.poste_id
+  JOIN regles r ON r.id = e.regle_id`
+
+// Transforme une ligne de la base en événement au format commun (docs/format-evenement.md)
 function versEvenement(ligne) {
   return {
     id: ligne.id,
@@ -16,6 +21,7 @@ function versEvenement(ligne) {
     site_ia: ligne.site_ia,
     type_donnee: ligne.type_donnee,
     regle: ligne.regle,
+    regle_libelle: ligne.regle_libelle,
     detecteur: ligne.detecteur,
     score: ligne.score,
     etiquette: ligne.etiquette,
@@ -46,24 +52,54 @@ export function creerBase(config) {
 
     // Enregistre une liste d'événements. Lève une erreur ER_DUP_ENTRY si un id existe déjà.
     async ajouterEvenements(evenements) {
+      // 1. Les postes et les règles : créés s'ils n'existent pas encore, pour ne jamais
+      //    refuser une alerte venant d'un nouveau PC ou d'une nouvelle règle.
+      //    LAST_INSERT_ID(id) renvoie l'id de la ligne, qu'elle soit nouvelle ou non.
+      const postes = new Map() // nom -> id
+      for (const nom of new Set(evenements.map((e) => e.source.poste))) {
+        const dates = evenements.filter((e) => e.source.poste === nom).map((e) => new Date(e.date))
+        const premier = new Date(Math.min(...dates))
+        const dernier = new Date(Math.max(...dates))
+        const [resultat] = await pool.query(
+          `INSERT INTO postes (nom, premier_evenement, dernier_evenement) VALUES (?, ?, ?)
+           ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id),
+             premier_evenement = LEAST(premier_evenement, VALUES(premier_evenement)),
+             dernier_evenement = GREATEST(dernier_evenement, VALUES(dernier_evenement))`,
+          [nom, premier, dernier],
+        )
+        postes.set(nom, resultat.insertId)
+      }
+
+      const regles = new Map() // code -> id
+      for (const code of new Set(evenements.map((e) => e.regle))) {
+        const [resultat] = await pool.query(
+          `INSERT INTO regles (code) VALUES (?)
+           ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
+          [code],
+        )
+        regles.set(code, resultat.insertId)
+      }
+
+      // 2. Les événements : tous ou aucun (transaction)
       const connexion = await pool.getConnection()
       try {
         await connexion.beginTransaction()
+        const recuLe = new Date() // date de réception, en UTC comme les autres dates
         for (const e of evenements) {
           await connexion.execute(
-            `INSERT INTO evenements (id, requete_id, date_detection, poste, module,
-               site_ia, type_donnee, regle, detecteur, score, etiquette, explication,
+            `INSERT INTO evenements (id, requete_id, date_detection, poste_id, regle_id,
+               module, site_ia, type_donnee, detecteur, score, etiquette, explication,
                action, extrait_masque, version_modele, latence_ms, recu_le)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               e.id,
               e.requete_id ?? null,
               new Date(e.date),
-              e.source.poste,
+              postes.get(e.source.poste),
+              regles.get(e.regle),
               e.source.module,
               e.site_ia,
               e.type_donnee,
-              e.regle,
               e.detecteur,
               e.score,
               e.etiquette ?? null,
@@ -72,7 +108,7 @@ export function creerBase(config) {
               e.extrait_masque,
               e.version_modele ?? null,
               e.latence_ms ?? null,
-              new Date(), // date de réception, en UTC comme les autres dates
+              recuLe,
             ],
           )
         }
@@ -87,14 +123,14 @@ export function creerBase(config) {
 
     // Liste les alertes (tous les événements sauf action = laisser), les plus récentes d'abord
     async listerAlertes(filtres, limite, decalage) {
-      const conditions = ["action <> 'laisser'"]
+      const conditions = ["e.action <> 'laisser'"]
       const valeurs = []
       for (const [champ, colonne] of [
-        ['action', 'action'],
-        ['type_donnee', 'type_donnee'],
-        ['site_ia', 'site_ia'],
-        ['module', 'module'],
-        ['statut', 'statut'],
+        ['action', 'e.action'],
+        ['type_donnee', 'e.type_donnee'],
+        ['site_ia', 'e.site_ia'],
+        ['module', 'e.module'],
+        ['statut', 'e.statut'],
       ]) {
         if (filtres[champ]) {
           conditions.push(`${colonne} = ?`)
@@ -102,48 +138,82 @@ export function creerBase(config) {
         }
       }
       if (filtres.depuis) {
-        conditions.push('date_detection >= ?')
+        conditions.push('e.date_detection >= ?')
         valeurs.push(new Date(filtres.depuis))
       }
       const where = conditions.join(' AND ')
 
       const [[{ total }]] = await pool.query(
-        `SELECT COUNT(*) AS total FROM evenements WHERE ${where}`,
+        `SELECT COUNT(*) AS total FROM evenements e WHERE ${where}`,
         valeurs,
       )
       const [lignes] = await pool.query(
-        `SELECT ${COLONNES} FROM evenements WHERE ${where}
-         ORDER BY date_detection DESC LIMIT ? OFFSET ?`,
+        `SELECT ${COLONNES} FROM ${JOINTURES} WHERE ${where}
+         ORDER BY e.date_detection DESC LIMIT ? OFFSET ?`,
         [...valeurs, limite, decalage],
       )
       return { total, alertes: lignes.map(versEvenement) }
     },
 
+    // Une alerte, avec l'historique de ses changements de statut (le plus ancien d'abord)
     async trouverAlerte(id) {
-      const [lignes] = await pool.query(
-        `SELECT ${COLONNES} FROM evenements WHERE id = ?`,
+      const [lignes] = await pool.query(`SELECT ${COLONNES} FROM ${JOINTURES} WHERE e.id = ?`, [id])
+      if (!lignes.length) return null
+      const [historique] = await pool.query(
+        `SELECT ancien_statut, nouveau_statut, commentaire, modifie_le
+         FROM historique_statuts WHERE evenement_id = ? ORDER BY modifie_le, id`,
         [id],
       )
-      return lignes.length ? versEvenement(lignes[0]) : null
+      return {
+        ...versEvenement(lignes[0]),
+        historique: historique.map((h) => ({ ...h, modifie_le: h.modifie_le.toISOString() })),
+      }
     },
 
-    // Met à jour le statut et/ou le commentaire. Renvoie l'alerte modifiée, ou null.
+    // Met à jour le statut et/ou le commentaire, et le note dans historique_statuts.
+    // Renvoie l'alerte modifiée, ou null si elle n'existe pas.
     async modifierAlerte(id, { statut, commentaire }) {
-      const champs = []
-      const valeurs = []
-      if (statut !== undefined) {
-        champs.push('statut = ?')
-        valeurs.push(statut)
+      const connexion = await pool.getConnection()
+      try {
+        await connexion.beginTransaction()
+        // FOR UPDATE : bloque la ligne pour que deux analystes ne se marchent pas dessus
+        const [lignes] = await connexion.query(
+          'SELECT statut FROM evenements WHERE id = ? FOR UPDATE',
+          [id],
+        )
+        if (!lignes.length) {
+          await connexion.rollback()
+          return null
+        }
+        const ancien = lignes[0].statut
+        const nouveau = statut ?? ancien
+
+        const champs = ['statut = ?']
+        const valeurs = [nouveau]
+        if (commentaire !== undefined) {
+          champs.push('commentaire = ?')
+          valeurs.push(commentaire)
+        }
+        await connexion.query(`UPDATE evenements SET ${champs.join(', ')} WHERE id = ?`, [
+          ...valeurs,
+          id,
+        ])
+
+        // Rien à noter si on renvoie le même statut sans commentaire
+        if (nouveau !== ancien || commentaire !== undefined) {
+          await connexion.query(
+            `INSERT INTO historique_statuts (evenement_id, ancien_statut, nouveau_statut, commentaire, modifie_le)
+             VALUES (?, ?, ?, ?, ?)`,
+            [id, ancien, nouveau, commentaire ?? null, new Date()],
+          )
+        }
+        await connexion.commit()
+      } catch (erreur) {
+        await connexion.rollback()
+        throw erreur
+      } finally {
+        connexion.release()
       }
-      if (commentaire !== undefined) {
-        champs.push('commentaire = ?')
-        valeurs.push(commentaire)
-      }
-      const [resultat] = await pool.query(
-        `UPDATE evenements SET ${champs.join(', ')} WHERE id = ?`,
-        [...valeurs, id],
-      )
-      if (resultat.affectedRows === 0) return null
       return this.trouverAlerte(id)
     },
 

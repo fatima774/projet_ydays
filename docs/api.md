@@ -27,9 +27,11 @@ Ce sont les 4 points de [`format-evenement.md`](format-evenement.md) à trancher
 | Noms des champs : français ou anglais ? | **Français**, exactement comme dans `format-evenement.md` |
 | Ajouter `requete_id` ? | **Oui**, facultatif. Un UUID commun aux événements d'une même requête (un événement par donnée détectée) |
 | `source.module` : champ à part ou déduit de `regle` ? | **Champ à part**, obligatoire (`M1`, `M2` ou `M3`) |
-| Table : une colonne par champ ou JSON ? | **Une colonne par champ** (table `evenements`) : plus simple pour filtrer et compter |
+| Table : une colonne par champ ou JSON ? | **Une colonne par champ** (table `evenements`) : plus simple pour filtrer et compter. Depuis la version 2, le poste et la règle sont dans leurs propres tables (`postes`, `regles`) : voir [`base-de-donnees.md`](base-de-donnees.md) |
 
-L'API ajoute 3 champs pour le suivi : `statut` (`nouveau` par défaut), `commentaire` et `recu_le`.
+L'API ajoute 3 champs pour le suivi : `statut` (`nouveau` par défaut), `commentaire` et `recu_le`, ainsi que `regle_libelle` (nom lisible de la règle, ou `null`).
+
+Un poste ou une règle encore inconnus ne font **jamais** refuser un événement : l'API les crée dans la base.
 
 ## Routes
 
@@ -75,6 +77,7 @@ Exemple : `GET /alerts?action=bloquer&statut=nouveau&limite=20`
       "site_ia": "chatgpt.com",
       "type_donnee": "IBAN",
       "regle": "m1.iban",
+      "regle_libelle": "IBAN",
       "detecteur": "regle",
       "score": 1,
       "etiquette": "finance",
@@ -93,7 +96,14 @@ Exemple : `GET /alerts?action=bloquer&statut=nouveau&limite=20`
 
 ### `GET /alerts/:id`
 
-Le détail d'une alerte (même format qu'une ligne de la liste). `404` si elle n'existe pas.
+Le détail d'une alerte : même format qu'une ligne de la liste, plus `historique`, la liste de ses changements de statut (du plus ancien au plus récent). `404` si elle n'existe pas.
+
+```json
+"historique": [
+  { "ancien_statut": "nouveau", "nouveau_statut": "en_cours", "commentaire": null, "modifie_le": "2026-12-02T12:48:18.548Z" },
+  { "ancien_statut": "en_cours", "nouveau_statut": "traite", "commentaire": "Utilisateur prévenu", "modifie_le": "2026-12-02T12:48:18.559Z" }
+]
+```
 
 ### `PATCH /alerts/:id`
 
@@ -104,6 +114,8 @@ L'analyste change le statut et/ou ajoute un commentaire.
 ```
 
 Statuts possibles : `nouveau`, `en_cours`, `traite`, `faux_positif`.
+
+Chaque modification est notée dans la table `historique_statuts` (sauf si on renvoie le même statut sans commentaire). La réponse est l'alerte à jour, avec son `historique`.
 
 ## Ce qui reste à faire
 
