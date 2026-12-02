@@ -158,4 +158,10 @@ Comme pour `GET /alerts`, seules les alertes comptent : les événements `laisse
 | `totaux.faux_positifs` | Alertes passées au statut `faux_positif` par un analyste |
 | `totaux.latence_moyenne_ms` | Temps moyen de détection, `null` s'il n'y a aucune alerte |
 
-**Limite :** la maquette affiche aussi le nombre de **requêtes analysées** (avec ou sans donnée sensible). L'API ne le connaît pas : aujourd'hui
+**Limite :** la maquette affiche aussi le nombre de **requêtes analysées** (avec ou sans donnée sensible). L'API ne le connaît pas : aujourd'hui le proxy n'envoie un événement que lorsqu'il trouve quelque chose. Pour l'ajouter, il faudra que le proxy compte aussi les requêtes sans détection (à voir avec la cyber).
+
+## Ce qui reste à faire
+
+- **Authentification** (connexion, rôles analyste et administrateur) : pas encore en place. L'API ne doit tourner que sur le réseau de test.
+- **Réglages** (action par type de donnée) lus par le proxy.
+- **Requêtes analysées** : un compteur des requêtes sans détection, pour la page Statistiques.
