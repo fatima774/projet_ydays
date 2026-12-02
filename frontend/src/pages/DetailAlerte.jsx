@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { recupererAlerte } from '../api'
+import SuiviAlerte from '../components/SuiviAlerte'
 import {
   LIBELLES_ACTION,
   LIBELLES_DETECTEUR,
@@ -13,7 +14,7 @@ import './DetailAlerte.css'
 // Ce que l'action a fait de la requête, en une phrase
 const EFFET_ACTION = {
   bloquer: "La requête n'a pas été envoyée au site d'IA.",
-  masquer: "La requête est partie, avec la donnée remplacée par des ****.",
+  masquer: 'La requête est partie, avec la donnée remplacée par des ****.',
   alerter: 'La requête est partie telle quelle. Elle est seulement signalée ici.',
 }
 
@@ -86,9 +87,7 @@ function DetailAlerte() {
       <header className="carte detail-entete">
         <div className="detail-titre">
           <div className="detail-badges">
-            <span className={`badge badge-${alerte.action}`}>
-              {LIBELLES_ACTION[alerte.action]}
-            </span>
+            <span className={`badge badge-${alerte.action}`}>{LIBELLES_ACTION[alerte.action]}</span>
             <span className="discret">{alerte.source.module}</span>
           </div>
           <h1>
@@ -160,30 +159,35 @@ function DetailAlerte() {
           </section>
         </div>
 
-        {/* Les informations techniques */}
-        <aside className="carte detail-infos">
-          <h2>Informations</h2>
-          <dl>
-            <dt>Poste</dt>
-            <dd>{alerte.source.poste}</dd>
-            <dt>Site d'IA</dt>
-            <dd>{alerte.site_ia}</dd>
-            <dt>Type de donnée</dt>
-            <dd>{alerte.type_donnee}</dd>
-            <dt>Catégorie</dt>
-            <dd>{alerte.etiquette ?? '—'}</dd>
-            <dt>Module</dt>
-            <dd>{alerte.source.module}</dd>
-            <dt>Version de la détection</dt>
-            <dd>{alerte.version_modele ?? '—'}</dd>
-            <dt>Temps d'analyse</dt>
-            <dd>{alerte.latence_ms != null ? `${alerte.latence_ms} ms` : '—'}</dd>
-            <dt>Reçue par l'API</dt>
-            <dd>{formaterDateLongue(alerte.recu_le)}</dd>
-            <dt>Identifiant</dt>
-            <dd className="identifiant">{alerte.id}</dd>
-          </dl>
-        </aside>
+        <div className="detail-infos">
+          {/* Changer le statut + historique (carte 17) */}
+          <SuiviAlerte alerte={alerte} onModifiee={setAlerte} />
+
+          {/* Les informations techniques */}
+          <aside className="carte">
+            <h2>Informations</h2>
+            <dl>
+              <dt>Poste</dt>
+              <dd>{alerte.source.poste}</dd>
+              <dt>Site d'IA</dt>
+              <dd>{alerte.site_ia}</dd>
+              <dt>Type de donnée</dt>
+              <dd>{alerte.type_donnee}</dd>
+              <dt>Catégorie</dt>
+              <dd>{alerte.etiquette ?? '—'}</dd>
+              <dt>Module</dt>
+              <dd>{alerte.source.module}</dd>
+              <dt>Version de la détection</dt>
+              <dd>{alerte.version_modele ?? '—'}</dd>
+              <dt>Temps d'analyse</dt>
+              <dd>{alerte.latence_ms != null ? `${alerte.latence_ms} ms` : '—'}</dd>
+              <dt>Reçue par l'API</dt>
+              <dd>{formaterDateLongue(alerte.recu_le)}</dd>
+              <dt>Identifiant</dt>
+              <dd className="identifiant">{alerte.id}</dd>
+            </dl>
+          </aside>
+        </div>
       </div>
     </section>
   )

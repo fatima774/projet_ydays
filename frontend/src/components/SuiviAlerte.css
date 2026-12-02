@@ -1,0 +1,66 @@
+.suivi-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.suivi-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.suivi-champ textarea {
+  padding: 8px 10px;
+  border: 1px solid #c4cddb;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--texte);
+  resize: vertical;
+}
+
+.suivi-champ textarea:focus {
+  outline: 2px solid var(--turquoise);
+  outline-offset: 1px;
+}
+
+.suivi-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Le statut actuel : bouton turquoise, non cliquable mais bien lisible */
+.suivi-boutons .bouton-principal:disabled {
+  opacity: 1;
+}
+
+.suivi-sous-titre {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.suivi .discret {
+  margin: 0;
+}
+
+.suivi-historique {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suivi-commentaire {
+  margin: 4px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--bordure);
+  color: var(--texte-secondaire);
+  overflow-wrap: anywhere;
+}

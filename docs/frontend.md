@@ -18,7 +18,7 @@ L'API doit tourner sur `http://localhost:3000` (voir `docs/api.md`). Pour une au
 |---|---|---|
 | `/` | (redirection) | renvoie vers `/alertes` |
 | `/alertes` | `src/pages/ListeAlertes.jsx` | liste des alertes, filtre décision, recherche, rafraîchie toutes les 10 s |
-| `/alertes/:id` | `src/pages/DetailAlerte.jsx` | détail d'une alerte (clic sur une ligne de la liste) |
+| `/alertes/:id` | `src/pages/DetailAlerte.jsx` | détail d'une alerte (clic sur une ligne de la liste), avec la carte « Suivi » (`src/components/SuiviAlerte.jsx`) pour changer le statut |
 | `/statistiques` | `src/pages/Statistiques.jsx` | chiffres sur 7, 30 ou 90 jours (`GET /stats`), maquette `04-statistiques.pdf` |
 | autre | `src/pages/PageIntrouvable.jsx` | « Page introuvable » |
 
@@ -29,7 +29,7 @@ L'API doit tourner sur `http://localhost:3000` (voir `docs/api.md`). Pour une au
 1. **Les valeurs de l'API ne se traduisent pas.** `bloquer`, `masquer`, `alerter`, `nouveau`, `en_cours`… restent telles quelles dans le code et dans les appels à l'API (elles viennent de `docs/format-evenement.md`). On ne traduit qu'à l'affichage.
 2. **Tous les textes affichés pour ces valeurs sont dans `src/libelles.js`** (`LIBELLES_ACTION`, `LIBELLES_STATUT`, `LIBELLES_DETECTEUR`). Ne pas réécrire « Bloqué » ou « Faux positif » à la main dans une page : importer depuis ce fichier.
 3. **Décisions (action)** : `bloquer` = la requête n'est pas partie, `masquer` = partie avec la donnée remplacée par des `****`, `alerter` = partie telle quelle, seulement signalée. Les événements `laisser` ne sont pas des alertes : l'API ne les renvoie pas dans `GET /alerts`.
-4. **Statuts** : `nouveau` (mis par l'API à la réception), puis `en_cours`, `traite`, `faux_positif`, choisis par l'analyste (`PATCH /alerts/:id`, voir `docs/api.md`). Le proxy ne touche jamais au statut.
+4. **Statuts** : `nouveau` (mis par l'API à la réception), puis `en_cours`, `traite`, `faux_positif`, choisis par l'analyste avec les boutons de la carte « Suivi » (`modifierAlerte` dans `src/api.js` → `PATCH /alerts/:id`). La liste des boutons est `STATUTS_CHOISIS` dans `src/libelles.js`. Chaque changement est gardé dans l'historique (table `historique_statuts`), affiché sous les boutons, le plus récent en haut. Le proxy ne touche jamais au statut.
 5. **La donnée sensible n'est jamais affichée en clair.** On affiche uniquement `extrait_masque` (200 caractères au plus, déjà masqué par le proxy). Il peut être vide quand c'est le modèle qui a repéré la donnée.
 6. **Dates en UTC**, comme dans la base : `formaterDateCourte` (liste) et `formaterDateLongue` (détail) dans `src/libelles.js`. Ne pas convertir en heure locale, sinon la liste et la base ne correspondent plus.
 7. **Score** entre 0 et 1, affiché avec une virgule (`0,95`) via `formaterScore`.

@@ -36,6 +36,15 @@ export function recupererAlerte(id) {
   return appeler(`/alerts/${encodeURIComponent(id)}`)
 }
 
+// Change le statut et/ou le commentaire d'une alerte. Renvoie l'alerte à jour, avec son historique.
+// `changements` : { statut: 'en_cours' | 'traite' | 'faux_positif' | 'nouveau', commentaire: '...' }
+export function modifierAlerte(id, changements) {
+  return appeler(`/alerts/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(changements),
+  })
+}
+
 // Chiffres de la page Statistiques sur les `jours` derniers jours (1 à 90)
 export function recupererStats(jours = 7) {
   return appeler(`/stats?jours=${jours}`)
