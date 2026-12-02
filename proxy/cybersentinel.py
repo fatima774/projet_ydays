@@ -262,21 +262,25 @@ def envoyer_api(evenements: list[dict]) -> None:
     adresse = ctx.options.cs_api.rstrip("/")
     if not adresse:
         return  # --set cs_api= : envoi désactivé, fichier seul
-    corps = json.dumps(evenements, ensure_ascii=False).encode("utf-8")
-    requete = urllib.request.Request(
-        adresse + "/events",
-        data=corps,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with SANS_PROXY.open(requete, timeout=2) as reponse:
-            ctx.log.info(f"[CyberSentinel] API : {len(evenements)} événement(s) envoyé(s) ({reponse.status})")
-    except urllib.error.HTTPError as erreur:  # l'API a répondu, mais refuse (400, 409, 500…)
-        details = erreur.read().decode("utf-8", "ignore")[:300]
-        ctx.log.warn(f"[CyberSentinel] API a refusé ({erreur.code}) : {details}")
-    except (urllib.error.URLError, TimeoutError, OSError) as erreur:  # API éteinte, mauvaise adresse…
-        ctx.log.warn(f"[CyberSentinel] API injoignable ({erreur}) : gardé dans logs/evenements.jsonl")
+    for i in range(0, len(evenements), 50):  # l'API accepte 50 événements max par envoi
+        paquet = evenements[i:i + 50]
+        requete = urllib.request.Request(
+            adresse + "/events",
+            data=json.dumps(paquet, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with SANS_PROXY.open(requete, timeout=2) as reponse:
+                ctx.log.info(f"[CyberSentinel] API : {len(paquet)} événement(s) envoyé(s) ({reponse.status})")
+        except urllib.error.HTTPError as erreur:
+            details = erreur.read().decode("utf-8", "ignore")[:300]
+            ctx.log.warn(f"[CyberSentinel] API a refusé ({erreur.code}) : {details}")
+        except (urllib.error.URLError, TimeoutError, OSError) as erreur:
+            ctx.log.warn(f"[CyberSentinel] API injoignable ({erreur}) : gardé dans logs/evenements.jsonl")
+            return  # inutile d'essayer les paquets suivants
+
+
 # ---------------------------------------------------------------------
 # Hooks mitmproxy
 # ---------------------------------------------------------------------

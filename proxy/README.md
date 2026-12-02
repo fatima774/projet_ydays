@@ -17,6 +17,13 @@ Pour bloquer vraiment les requêtes dont l'action est « bloquer » (réponse 40
 ```
 mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true
 ```
+Les événements sont envoyés à l'API (`POST /events`, par défaut `http://localhost:3000`). Si l'API tourne sur un autre PC :
+
+```
+mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true --set cs_api=http://<IP du PC>:3000
+```
+
+Si l'API ne répond pas, le proxy continue et garde les événements dans `logs/evenements.jsonl`. `--set cs_api=` désactive l'envoi.
 
 ## Documents liés
 
@@ -28,4 +35,4 @@ mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true
 
 **Ajouter ou corriger un site :** modifier `rules/sites_ia.yaml` (pas le code). Au démarrage, l'addon affiche la liste des sites surveillés ; un site sans `chemins` n'est pas surveillé.
 
-**À venir :** envoyer chaque événement à l'API (`POST /events`), contrôler les `pip install` / `npm install` (module 2).
+**À venir :** contrôler les pip install / npm install (module 2), renvoyer à l'API les événements restés dans logs/evenements.jsonl.

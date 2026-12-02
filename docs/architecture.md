@@ -143,7 +143,7 @@ Les 9 étapes :
 5. **Détection.** `detect(texte)` lance les règles M1, puis Presidio (noms), puis le modèle. Résultat : une liste de détections (type, position, score, action, extrait masqué).
 6. **Décision.** L'action la plus forte gagne : `bloquer` > `masquer` > `alerter`. Ici : IBAN → `bloquer`.
 7. **Effet sur la requête.** *Bloquer* : le proxy répond lui-même 403, la requête ne part pas. *Masquer* : la donnée est remplacée par `****` puis la requête part. *Alerter* ou rien trouvé : la requête part telle quelle.
-8. **Événement → SIEM.** L'addon crée un événement par donnée trouvée (jamais la donnée en clair) et l'envoie à `POST /events`. Aujourd'hui, il l'écrit encore dans `logs/evenements.jsonl`.
+8. **Événement → SIEM.** L'addon crée un événement par donnée trouvée (jamais la donnée en clair) et l'envoie à `POST /events`. Si l'API ne répond pas, l'événement reste dans logs/evenements.jsonl et le proxy continue.
 9. **Tableau de bord.** La page des alertes lit `GET /alerts` et affiche la date, le site, le type de donnée, l'action et l'extrait `FR76 **** **** **** **** **** 189`.
 
 ## Trajet d'un paquet (module M2)
