@@ -97,6 +97,17 @@ Les données de la version 1 sont des données de test : on repart d'une base vi
 
 **Docker** : `docker compose down -v` puis `docker compose up --build` (le `-v` efface l'ancienne base).
 
+**Vider et recréer la base v2** (phpMyAdmin → base `cybersentinel` → onglet **SQL**). Les tables sont reliées : il faut les supprimer dans cet ordre, sinon MySQL refuse (`#1451`).
+
+```sql
+DROP TABLE IF EXISTS historique_statuts;
+DROP TABLE IF EXISTS evenements;
+DROP TABLE IF EXISTS postes;
+DROP TABLE IF EXISTS regles;
+```
+
+Puis onglet **Importer** → `backend/db/init.sql`.
+
 Pour remettre des alertes d'exemple : `cd backend` puis `npm run exemples` (API lancée).
 
 ## Tester
