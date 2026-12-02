@@ -2,6 +2,7 @@
 
 Carte #52 (Arno + Nolan). Version 1.0 du 12/11/2026 : réponses de Nolan intégrées, **à relire par Arno** (pull request).
 Version 1.1 du 02/12/2026 (Imad, cartes 25-27) : ajout de l'étage Presidio, valeur `source = "presidio"`.
+Version 1.2 du 02/12/2026 (Nolan, carte S3 · 24) : le modèle passe derrière une option, désactivée par défaut.
 Code : `detection/detect.py`
 
 ## Le principe
@@ -20,7 +21,7 @@ Le proxy ne connaît que `detect(texte)`. Derrière, `detection/detect.py` appel
 
 1. les **règles** d'Aloïs (`rules/m1_detect.py`) ;
 2. **Presidio** (`data/scripts/presidio_detector.py`) : noms de personnes, et en double sécurité e-mail, téléphone, IBAN, NIR, SIRET ;
-3. le **modèle ML** de Data/IA (`data/modele_baseline.joblib`, s'il existe) ;
+3. le **modèle ML** de Data/IA (`data/modele_baseline.joblib`), **si l'option est activée** et que le fichier existe ;
 
 puis fusionne les trois. On peut changer les règles ou le modèle sans toucher au proxy.
 
@@ -120,7 +121,28 @@ Le premier appel charge spaCy (quelques secondes, environ 1 Go de mémoire). **L
 - Toutes les détections des règles sont gardées.
 - Une détection de Presidio est ajoutée si sa zone ne recouvre aucune détection des règles.
 - Une détection du modèle est ajoutée **seulement si ni les règles ni Presidio n'ont trouvé la même catégorie**. Les règles sont plus précises, le modèle sert à attraper ce qu'elles ne voient pas (santé, noms, adresses).
-- Sans fichier `data/modele_baseline.joblib`, `detect()` fonctionne avec les règles seules.
+- Option du modèle désactivée (défaut) ou pas de fichier `data/modele_baseline.joblib` : `detect()` fonctionne avec les règles et Presidio.
+
+## Activer le modèle (option)
+
+Le modèle est **désactivé par défaut** : sans rien changer, le proxy tourne avec les règles et Presidio, même si le fichier du modèle existe.
+
+| Pour… | Comment |
+|---|---|
+| Tout le programme (proxy compris) | variable d'environnement `CYBERSENTINEL_MODELE=1` avant de lancer le programme |
+| Un seul appel | `detect(texte, modele=True)` ou `detect(texte, modele=False)` |
+| Changer le seuil sans toucher au code | `CYBERSENTINEL_SEUIL_MODELE=0.5` (défaut 0,6) |
+
+```powershell
+# PowerShell, pour la session en cours
+$env:CYBERSENTINEL_MODELE = "1"
+mitmweb --set http2=false -s proxy/cybersentinel.py
+```
+
+- Le fichier du modèle n'est pas sur GitHub (`*.joblib` est ignoré) : chacun le crée avec `python data/baseline.py` (scikit-learn et joblib, dans `data/requirements.txt`).
+- Option activée mais fichier absent : `detect()` affiche un avertissement et continue sans le modèle. Il ne plante pas.
+- `prechauffer()` ne charge le modèle que si l'option est activée. `modele_disponible()` dit s'il est chargé.
+- Tests : `tests/test_option_modele.py`.
 
 ## Décision du proxy
 
@@ -152,20 +174,23 @@ if findings:
 ## Performances et tests
 
 ```bash
-python detection/detect.py data/prompts_v1.csv   # règles + Presidio + modèle sur les 150 prompts
-python data/scripts/evaluer_prompts.py           # 5 métriques, avec et sans Presidio (cartes 26-27)
-python data/baseline.py                          # mesure honnête du modèle + réentraînement
+python detection/detect.py data/prompts_v1.csv            # règles + Presidio sur les 150 prompts
+python detection/detect.py data/prompts_v1.csv --modele   # + le modèle
+python data/scripts/evaluer_prompts.py                    # 5 métriques, avec et sans Presidio (cartes 26-27)
+python data/baseline.py                                   # mesure honnête du modèle + réentraînement
+python -m pytest                                          # tous les tests, dont tests/test_option_modele.py
 ```
 
-Baseline TF-IDF + régression logistique, validation croisée 5 plis sur `prompts_v1.csv` (étiqueté selon le guide d'Elias) :
+Attention : `detect.py --modele` sur `prompts_v1.csv` donne des scores trop beaux, car le modèle final est entraîné sur `prompts_v2.csv`, qui contient ces 150 prompts. La mesure honnête est celle de `data/baseline.py`.
 
-| Mesure | Résultat |
-|---|---|
-| Rappel (sensible détecté) | 41 % |
-| Fausses alertes | 5 % (3 pièges sur 55) |
-| Santé | 2/18 |
+Baseline TF-IDF + régression logistique, testée sur les 150 prompts de `prompts_v1.csv` sans les avoir vus (détail : `docs/choix-modele-metriques.md`, § 8) :
 
-150 prompts, c'est trop peu pour un modèle : il servira de point de comparaison. Le jeu sera agrandi aux séances 3-5 (ai4privacy, carte d'Imad).
+| Mesure | Avant (150 prompts, séance 2) | Après (500 prompts, séance 3) |
+|---|---|---|
+| Rappel du modèle seul | 41 % | 89 % |
+| Fausses alertes du modèle seul | 5 % (3 pièges sur 55) | 13 % (7 pièges sur 55) |
+| Santé signalée | 4/18 | 14/18 |
+| Règles M1 v2 + modèle, seuil 0,6 | — | rappel 80 %, fausses alertes 3 % |
 
 ## Réponses de Nolan au brouillon
 

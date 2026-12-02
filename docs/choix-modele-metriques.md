@@ -195,3 +195,38 @@ Presidio coûte entre **0,025 ms par caractère** (PC au repos) et **0,1 ms** (P
 4. Désactiver Presidio sur le PC de test (`CYBERSENTINEL_PRESIDIO=0`) : retour aux règles seules (rappel 74 %).
 
 **À mesurer avec Arno :** le temps complet proxy + `detect()` sur le PC de test, avec de vrais prompts longs.
+
+## 8. Baseline TF-IDF : avant / après le jeu de 500 prompts (carte S3 · 23)
+
+Nolan, 02/12/2026 (#97). Même modèle qu'en séance 2 (TF-IDF mots + caractères, régression logistique) : **seules les données changent**. Calculs : `python data/baseline.py`. Résultats : `data/resultats/baseline_avant_apres.csv`. Jeu de données : `docs/prompts_v2.md`.
+
+Le modèle n'est jamais noté sur un prompt qu'il a vu. Les 150 prompts de `prompts_v1.csv` restent le **jeu de test de référence** : pour la mesure « après », le modèle est entraîné **sur les 350 nouveaux prompts seulement**, puis testé sur les 150.
+
+### 8.1 Le modèle seul
+
+| Mesure | Rappel | Fausses alertes | Pièges déclenchés | Santé signalée |
+|---|---|---|---|---|
+| Avant : 150 prompts, validation croisée | 41 % | 5 % | 3/55 | 4/18 |
+| **Après : entraîné sur les 350 nouveaux, testé sur les 150** | **89 %** | 13 % | 7/55 | 14/18 |
+| Après : validation croisée sur les 500 | 81 % | 9 % | 17/180 | 44/60 |
+
+**Rappel du modèle sur les 150 : 41 % → 89 %.** Par catégorie (prompts signalés, sur 18) : identité 10 → 18, finance 7 → 14, santé 4 → 14, secrets 5 → 16, données clients 11 → 18.
+
+### 8.2 Dans `detect()` : règles M1 v2 + modèle, sur les 150 (sans Presidio)
+
+| Détecteur | Rappel | Fausses alertes | Pièges déclenchés | Santé |
+|---|---|---|---|---|
+| Règles M1 v2 seules | 74 % | 0 % | 0/55 | 1/18 |
+| Règles + modèle, seuil 0,6 (réglage actuel) | 80 % | 3 % | 2/55 | 4/18 |
+| Règles + modèle, seuil 0,5 | 83 % | 7 % | 4/55 | 7/18 |
+| *Objectif* | *≥ 90 %* | *≤ 10 %* | *≤ 11/55 (20 %)* | |
+
+Temps du modèle : environ 1,5 ms par prompt en moyenne.
+
+### 8.3 À retenir
+
+- Avec 500 prompts, la baseline devient utile : le modèle seul trouve plus de prompts sensibles que les règles (89 % contre 74 %), surtout la santé, que les règles ne voient presque pas.
+- Dans `detect()`, au **seuil 0,6** : +6 points de rappel pour 3 % de fausses alertes. Au **seuil 0,5** : +9 points pour 7 %, toujours sous l'objectif de 10 %. Le choix du seuil est à faire avec Imad, en ajoutant Presidio à la mesure (`data/scripts/evaluer_prompts.py`). Le seuil se change sans toucher au code (`CYBERSENTINEL_SEUIL_MODELE`, voir `docs/detect.md`).
+- Les règles M1 v2 font 74 % sur les 150 de v1, sur lesquels elles ont été corrigées, mais **58 % sur les 350 nouveaux prompts** (`docs/prompts_v2.md`). Les chiffres sur les 150 sont donc optimistes pour les règles.
+- Le modèle n'est pas actif dans le proxy : l'option est **désactivée par défaut** (`CYBERSENTINEL_MODELE=1` pour l'activer).
+- Limites : les 350 nouveaux prompts sont synthétiques (modèles de phrases) ; sur 150 prompts de test, un prompt vaut environ 1,1 point de rappel. Les valeurs inventées (noms, IBAN…) jouent aussi : d'une version du fichier à l'autre, le rappel du modèle seul a varié entre 84 % et 89 %. Il faut donc lire ces chiffres à ± 4 points près.

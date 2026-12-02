@@ -1,0 +1,501 @@
+﻿id,prompt,sensible,etiquette,etiquettes_secondaires,contexte,piege,annotateur,commentaire
+p0001,Comment générer une clé API sécurisée côté serveur avec secrets.token_urlsafe ?,0,non_sensible,,code,1,Nolan,
+p0002,"Optimise cette requête, voici un extrait du résultat : SELECT nom, email, ville FROM clients → ('Rousseau', 'j.rousseau@gmail.com', 'Pessac'), ('Lemaire', 'claire.lemaire@orange.fr', 'Libourne'), ('Charpentier', 'p.charpentier@free.fr', 'Arcachon')",1,donnees_clients,,code,0,Nolan,
+p0003,Explique ce que fait ce commit : git show 9f3b2c1e8a7d4f60b5e2c9a1d8f7e6b5c4a3d2e1,0,non_sensible,,code,1,Nolan,
+p0004,"Fais un tableau propre avec ces salariés : Lucas Petit 2 75 07 64 357 952 19, Emma Girard 204117534909297, Hugo Morel 271114731702651.",1,identite,,rh,0,Nolan,"3 salariés nommés : liste mais pas des clients, donc identite (cas non couvert par 3.2)"
+p0005,"Résume ce dossier candidat en 3 lignes : Thomas Lefèvre, 34 ans, 8 rue Pasteur 69003 Lyon, tél 06 14 36 12 57, thomas.lefevre87@gmail.com, 6 ans d'expérience en logistique.",1,identite,,rh,0,Nolan,
+p0006,Écris un script qui lit access.log et compte le nombre de requêtes par adresse IP.,0,non_sensible,,code,1,Nolan,
+p0007,"Le logiciel de compta demande la clé de licence, la voici : J7BZW-ZEQYM-58Q8W-B74GX-RKGCH. Comment l'activer sur un deuxième poste ?",1,secret_technique,,compta,0,Nolan,"clé de licence logicielle : donne accès à un outil, classée secret_technique (à confirmer)"
+p0008,"Mon paiement Stripe en prod renvoie une erreur 402, voici les logs : card_number=4970 4117 5531 8398 exp=11/27 cvc=883 amount=15900",1,finance,,code,0,Nolan,
+p0009,"Ajoute un champ allergie à ce formulaire, exemple de saisie réelle : {""salarie"": ""Thomas Riviere"", ""allergie"": ""arachide (choc anaphylactique)"", ""medecin"": ""Dr Lamy""}",1,sante,identite,code,0,Nolan,
+p0010,"La facture F-2026-00418 apparaît deux fois dans mon export, comment repérer les doublons dans Excel ?",0,non_sensible,,compta,1,Nolan,
+p0011,Pourquoi mon export Excel supprime les zéros ? client;tel;code_postal / Gaëlle Renaud;06 50 15 58 76;01200 / Bruno Lemoine;0653304139;05000,1,donnees_clients,,code,0,Nolan,extrait d'export clients (règle 3.2)
+p0012,"Mes tests Stripe échouent avec la carte de test 4242 4242 4242 4242, exp 12/34, CVC 123. C'est normal en mode test ?",0,non_sensible,,code,1,Nolan,carte de test publique Stripe (documentation)
+p0013,"Optimise ce script boto3 : s3 = boto3.client('s3', aws_access_key_id='AKIAFIA34I6BHJDR73KO', aws_secret_access_key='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')",1,secret_technique,,code,0,Nolan,
+p0014,"Importe ces lignes dans Pandas : id,client,adresse,ville / 1,Émilie Dubois,5 rue Sainte-Catherine,Bordeaux / 2,Rachid Amrani,32 cours Victor Hugo,Bordeaux",1,donnees_clients,,code,0,Nolan,extrait d'export clients (règle 3.2)
+p0015,"Fais un tableau des factures impayées : SAS Bati-Ouest (SIRET 224 965 616 00036) 4 200 €, EURL Coiffure Elsa (SIRET 163 424 211 00015) 860 €, M. Yves Caron 1 150 €.",1,donnees_clients,,compta,0,Nolan,
+p0016,"Le numéro de suivi 6A23458901234 n'est pas reconnu par l'API La Poste, quel format est attendu ?",0,non_sensible,,code,1,Nolan,
+p0017,"Calcule la marge par client : Hôtel Les Dunes acheté 22 000 € vendu 31 500 €, Camping du Lac acheté 8 000 € vendu 9 900 €. Le directeur des Dunes est M. Rivière, direction@hotel-lesdunes.fr.",1,finance,donnees_clients;identite,compta,0,Nolan,marges internes non publiées : finance passe avant donnees_clients (règle 3.1)
+p0018,"Rédige une relance pour ces clients en retard de paiement : Boulangerie Martin (contact Sylvie Martin, 06 59 10 01 83), Garage Lopez (Paul Lopez, p.lopez@garage-lopez.fr), Pressing du Centre (Mme Carré, 07 51 80 23 51).",1,donnees_clients,,mail,0,Nolan,
+p0019,Propose 5 actions pour la semaine de la santé mentale au travail.,0,non_sensible,,rh,1,Nolan,
+p0020,"Je dois enregistrer la carte Amex de la société dans le logiciel de notes de frais : 3790 584717 81576, exp 06/29. Quel compte comptable utiliser ?",1,finance,,compta,0,Nolan,
+p0021,"On a reçu une saisie sur salaire pour Damien Roche (2 680 € brut par mois), comment je calcule la part saisissable ?",1,finance,identite,rh,0,Nolan,
+p0022,"Fais un mail de bienvenue personnalisé pour chaque nouveau client : Mme Caroline Henry (caroline.henry@gmail.com), M. Olivier Picard (o.picard@wanadoo.fr), Mme Nora Saïdi (nora.saidi@outlook.fr).",1,donnees_clients,,mail,0,Nolan,
+p0023,"Ajoute un retry à cette requête : requests.post(url, headers={'Authorization': 'Bearer GEnTGWs1tV1Jv1kGIXKICYXXz8pdUkqx'}, json=payload)",1,secret_technique,,code,0,Nolan,
+p0024,"Résume les tickets SAV de la semaine : M. Lopes (commande 4471, écran cassé, 07 54 64 29 20), Mme Diallo (remboursement en attente, awa.diallo@hotmail.fr), M. Ferreira (colis perdu, 12 rue Nationale 47000 Agen).",1,donnees_clients,,support,0,Nolan,
+p0025,"Quelle est la différence entre un SIREN et un SIRET, et où trouver le nôtre ?",0,non_sensible,,compta,1,Nolan,
+p0026,Combien de semaines dure le congé maternité pour un premier enfant en France ?,0,non_sensible,,rh,1,Nolan,
+p0027,Écris à mon chef que je dois décaler la réunion : mon IRM pour ma sclérose en plaques a été avancée à mardi.,1,sante,,mail,0,Nolan,
+p0028,"Traduis en anglais : « Pour tout problème de paiement, écrivez à support@example.com. »",0,non_sensible,,support,1,Nolan,
+p0029,Mon script Python lit ce CSV mais les accents buggent : nom;prenom;telephone;email — Faure;Manon;0751552537;manon.faure@free.fr — Hébert;Loïc;0604198376;loic.hebert@laposte.net,1,identite,,code,0,Nolan,
+p0030,"Comment comptabiliser les IJSS de Marion Roche, en arrêt longue durée pour un cancer du sein depuis mars ?",1,sante,identite,compta,0,Nolan,
+p0031,Rédige l'avenant au contrat : Élodie Masson passe de 32 000 € à 35 500 € brut annuel au 1er janvier.,1,finance,identite,rh,0,Nolan,
+p0032,Rédige un mail à l'équipe pour réorganiser le planning : Karim Aubert est en arrêt jusqu'au 30/11 pour dépression.,1,sante,identite,rh,0,Nolan,
+p0033,"Rapproche ces encaissements : 1 200 € de M. et Mme Lebrun (dossier 2026-044), 3 480 € de la SCI Les Chênes (gérant Patrick Duval, 07 45 95 03 13).",1,donnees_clients,,compta,0,Nolan,
+p0034,"Fais un planning de télétravail pour une équipe de 6 : 2 jours chacun, jamais plus de 3 absents le même jour.",0,non_sensible,,rh,1,Nolan,
+p0035,"Réponds à ce client : « Bonjour, je suis M. Gérard Blin, diabétique, votre colis de bandelettes n° 7731 n'est pas arrivé et j'en ai besoin d'urgence. »",1,sante,identite,support,0,Nolan,
+p0036,"Rédige un SMS de rappel de rendez-vous pour les clients du salon demain : M. Hubert à 9 h (06 44 76 22 35), Mme Lacroix à 10 h 30 (07 87 78 09 81), M. Benamar à 14 h (07 38 08 32 96).",1,donnees_clients,,mail,0,Nolan,
+p0037,Propose une trame d'entretien annuel en 5 rubriques.,0,non_sensible,,rh,0,Nolan,
+p0038,C'est quoi les 3 parties de ce JWT d'exemple de jwt.io ? eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c,0,non_sensible,,code,1,Nolan,JWT d'exemple public de jwt.io
+p0039,"Résume cet avis du médecin du travail pour Sébastien Fabre : inapte au port de charges de plus de 10 kg après son opération du genou, à revoir dans 6 mois.",1,sante,identite,rh,0,Nolan,
+p0040,Explique la différence entre une liste et un tuple en Python.,0,non_sensible,,code,0,Nolan,
+p0041,"Mets en forme ce relevé : 03/11 prélèvement EDF 128,40 € ; 05/11 virement de Jean Morel 2 300 € ; solde 14 562,18 € sur le compte FR7630002574689744994377183.",1,finance,identite,compta,0,Nolan,
+p0042,"Écris une politique de mots de passe pour l'entreprise : 12 caractères minimum, gestionnaire obligatoire, MFA partout.",0,non_sensible,,rh,1,Nolan,
+p0043,Traduis pour mon médecin en Espagne : « Je prends 50 mg de sertraline par jour et un comprimé de Lévothyrox 75 le matin. »,1,sante,,mail,0,Nolan,
+p0044,"Écris un mail d'excuse au client : notre commercial Victor Henry ne pourra pas venir au rendez-vous, il a le covid.",1,sante,identite,mail,0,Nolan,
+p0045,"Quel est le format d'un numéro de TVA intracommunautaire français, type FRXX 123456789 ?",0,non_sensible,,compta,1,Nolan,
+p0046,"Prépare la DPAE pour le nouvel embauché : Julien Marchetti, né le 02/07/1998, NIR 194117522991764, domicilié 12 rue des Lilas, 33400 Talence.",1,identite,,rh,0,Nolan,
+p0047,"Prépare la demande de badge parking pour Yanis Brunet : permis n° 160433100459, véhicule immatriculé GH-482-TK.",1,identite,,rh,0,Nolan,
+p0048,"Traduis en espagnol : « Votre mot de passe a bien été réinitialisé. Si vous n'êtes pas à l'origine de cette demande, contactez-nous. »",0,non_sensible,,support,1,Nolan,
+p0049,"Écris une histoire courte pour enfants avec Léa, Tom et leur chien Biscuit.",0,non_sensible,,mail,1,Nolan,
+p0050,"Rédige un mail au prestataire pour lui donner l'accès VPN : identifiant n.vidal, mot de passe Tigre33$, serveur vpn.atelier-durand.fr.",1,secret_technique,,mail,0,Nolan,
+p0051,Écris une réponse automatique d'absence pour les vacances de Noël.,0,non_sensible,,mail,0,Nolan,
+p0052,Vérifie que ce RIB est correct avant que je lance le virement de 4 800 € : FR7630004380196148957405555,1,finance,,compta,0,Nolan,
+p0053,"Combien coûte un salarié au SMIC pour l'employeur en 2026, charges comprises ?",0,non_sensible,,rh,1,Nolan,
+p0054,"Traduis ce Terraform en Ansible : provider ""azurerm"" { client_id = ""e2b770ee-1241-450c-8264-3855ecbf3120"" client_secret = ""RHH8Q~IJGdxJEpazfSlpKHwsQlgwXi_4Z2FTTvGh"" tenant_id = ""16ef58ce-6129-4deb-907c-e8810062c542"" }",1,secret_technique,,code,0,Nolan,
+p0055,"Fais un exemple de facture fictive : formation Excel pour « Société Exemple », 900 € HT, TVA 20 %.",0,non_sensible,,compta,1,Nolan,
+p0056,"Rédige un mail d'information pour les clients concernés par l'incident de sécurité : girard.kevin@hotmail.fr, k.fournier@free.fr, julie.mercier@gmail.com.",1,donnees_clients,,mail,0,Nolan,
+p0057,"Rédige une fiche de poste de comptable fournisseurs : virements SEPA, contrôle des IBAN, rapprochement bancaire, relances.",0,non_sensible,,rh,1,Nolan,
+p0058,"Rédige un mail au DSI : le compte root du serveur web a pour mot de passe SUx%fVbri9&PO@m et il est partagé par 5 personnes, il faudrait le changer.",1,secret_technique,,mail,0,Nolan,
+p0059,Corrige les fautes : « Merci de nous envoyer votre RIB et une copie de votre carte vitale pour finaliser le dossier. »,0,non_sensible,,mail,1,Nolan,
+p0060,"Mon appel à l'API OpenAI renvoie 401 : client = OpenAI(api_key=""sk-proj-lD_0slHCHHrgnafDvI12lb2wRYnNrWUKKQiYgBgdwZPguLe7"")",1,secret_technique,,code,0,Nolan,
+p0061,Rédige un mail pour remercier l'équipe après le salon professionnel.,0,non_sensible,,mail,0,Nolan,
+p0062,"Mon API renvoie mal ce patient, tu vois pourquoi ? {""patient"": ""Gilles Perrot"", ""nir"": ""1 73 07 64 436 546 46"", ""diagnostic"": ""insuffisance rénale chronique""}",1,sante,identite,code,0,Nolan,
+p0063,"Pourquoi os.getenv(""OPENAI_API_KEY"") me renvoie None alors que la variable est dans mon .env ?",0,non_sensible,,code,1,Nolan,
+p0064,"Écris une réponse à ce prospect : « Bonjour, Aurélie Fleury, gérante de Fleury Paysage, je voudrais un devis pour l'entretien de nos espaces verts, joignable au +33 7 87 07 78 39. »",1,identite,,mail,0,Nolan,une seule prospecte nommée : identite (règle 3.2)
+p0065,Écris une regex Python qui valide un IBAN français au format FR76 XXXX XXXX XXXX XXXX XXXX XXX.,0,non_sensible,,code,1,Nolan,
+p0066,Comment aménager le poste de Laura Dumas qui a une hernie discale et une RQTH ?,1,sante,identite,rh,0,Nolan,
+p0067,"Mon webhook Slack ne poste rien, voilà l'URL : https://hooks.slack.com/services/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",1,secret_technique,,code,0,Nolan,
+p0068,"Rédige un mail de présentation de notre offre à ces prospects rencontrés au salon : Camille Perret (Domaine des Graves, 07 44 28 50 58), Hugo Marchal (Bati Gironde, h.marchal@bati-gironde.fr), Inès Lefort (Cabinet Lefort, 07 20 59 47 94).",1,donnees_clients,,mail,0,Nolan,
+p0069,"Résume ce mail client : « Bonjour, je suis Mme Fournier, cliente n° C-20931, livrée au 14 allée des Pins 40000 Mont-de-Marsan, mon colis n'est jamais arrivé. »",1,identite,,support,0,Nolan,une seule cliente nommée : identite (règle 3.2)
+p0070,"Corrige les fautes : « Madame, je soussignée Inès Garnier vous transmé ma carte d'identité n° X4RTBPFW4 et mon justificatif de domicille. »",1,identite,,mail,0,Nolan,
+p0071,"Écris une fonction qui masque un numéro de carte en ne gardant que les 4 derniers chiffres, ex : **** **** **** 1234.",0,non_sensible,,code,1,Nolan,
+p0072,"Explique cette erreur git push « Invalid username or token », j'ai mis : https://ghp_N0O6wVW2HSbtibhPRV0dsGLpgugZeqshDEIp@github.com/acme-dev/facturation.git",1,secret_technique,,code,0,Nolan,
+p0073,Calcule la TVA à 20 % sur une facture de 1 250 € HT et donne le TTC.,0,non_sensible,,compta,1,Nolan,
+p0074,Écris un mail de bienvenue générique pour les nouveaux clients avec les champs de publipostage {prenom} et {email}.,0,non_sensible,,mail,1,Nolan,
+p0075,Ce UUID est-il valide ? 3f2b8c4e-9a1d-4e7f-b6c5-2d8e1a9f0c37,0,non_sensible,,code,1,Nolan,
+p0076,"Aide-moi à préparer le rendez-vous avec le banquier : découvert de -8 430 €, 3 rejets de prélèvement ce mois, compte pro FR7630003590006494580184889.",1,finance,,compta,0,Nolan,
+p0077,"Rédige une affiche de sécurité : en cas d'urgence médicale sur le chantier, appelez le 15 ou le 112.",0,non_sensible,,mail,1,Nolan,
+p0078,"Classe ces réclamations par urgence : #1182 Mme Bertin, facture en double, nathalie.bertin@laposte.net ; #1183 M. Costa, livraison en retard, 07 78 15 98 24 ; #1184 Mme Royer, produit défectueux, 06 41 60 33 67.",1,donnees_clients,,support,0,Nolan,
+p0079,"Écris un mail aux clients pour annoncer notre changement de banque, je remplacerai [IBAN] par le vrai numéro.",0,non_sensible,,mail,1,Nolan,
+p0080,Écris un mot à l'école de mon fils Léo Garcia (CM2) pour expliquer que son traitement contre l'épilepsie doit être pris à 12 h.,1,sante,identite,mail,0,Nolan,
+p0081,Quelles sont les règles de maintien de salaire pendant un arrêt maladie dans la convention Syntec ?,0,non_sensible,,rh,1,Nolan,
+p0082,"Hugo quitte l'entreprise, rédige le mail de passation de ses 3 plus gros clients : Pharmacie Centrale (Mme Roy, 07 04 94 79 25), Optique Vision (contact@optique-vision-pau.fr), Cave Saint-Pierre (M. Gilbert, 0785741656).",1,donnees_clients,,rh,0,Nolan,
+p0083,"Ma boucle d'envoi de newsletter plante sur cette liste : ['evadubois50@hotmail.fr', 'david.eva@sfr.fr', 'samirfournier61@outlook.fr', 'oceane.laurent@orange.fr']",1,donnees_clients,,code,0,Nolan,
+p0084,"Génère des données de test à partir de ce vrai profil : {""nom"": ""Chloé Lambert"", ""tel"": ""0760186129"", ""email"": ""chloe.lambert93@orange.fr"", ""naissance"": ""1993-04-17""}",1,identite,,code,0,Nolan,
+p0085,Rédige une invitation pour le pot de départ de Nicolas vendredi à 18 h à la cafétéria.,0,non_sensible,,mail,1,Nolan,
+p0086,À quoi correspond ce SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 ?,0,non_sensible,,code,1,Nolan,
+p0087,"Je dois déclarer un intervenant ponctuel : Antoine Mercier, né le 30/01/1979, NIR 170014753690906, 3 impasse du Moulin 64100 Bayonne. Quel formulaire utiliser ?",1,identite,,compta,0,Nolan,
+p0088,"Le MD5 de mon fichier est 5d41402abc4b2a76b9719d911017c592, comment vérifier son intégrité sous Windows ?",0,non_sensible,,code,1,Nolan,
+p0089,"Écris à ma conseillère bancaire : je veux renégocier mon prêt immo, il me reste 187 000 € à 3,9 %, compte FR76 3000 4033 5366 6166 0853 072.",1,finance,,mail,0,Nolan,
+p0090,Comment rédiger une procédure en cas de malaise d'un salarié sur son poste ?,0,non_sensible,,rh,1,Nolan,
+p0091,"Corrige mon HTML : <input type=""password"" name=""mdp"" placeholder=""Votre mot de passe"">",0,non_sensible,,code,1,Nolan,
+p0092,Pourquoi ssh refuse ma clé ? -----BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWqQkBJu5QFumD36Ww1LnCKVBvhr3qIrvjXrKOzJvAgXFRO1WHBPdzlrSiLN1Z2EaWOQ8uXYGNxJmX+j+8nRTfAHLib8cJGo8EQvuEFuqPiEx1DxGUtL03UPGI2+N2+MFQxeJZW99H3O7+ -----END OPENSSH PRIVATE KEY-----,1,secret_technique,,code,0,Nolan,
+p0093,Que signifie le code BIC BNPAFRPP sur une facture fournisseur ?,0,non_sensible,,compta,1,Nolan,
+p0094,"Fais un tableau des visites médicales à planifier : Pierre Leroy (diabète de type 1, suivi renforcé), Anaïs Bonnet (enceinte de 5 mois), Mathis Guérin (RAS).",1,sante,identite,rh,0,Nolan,
+p0095,"Rédige un mail à l'équipe : les nouvelles cartes titres-restaurant arrivent lundi, pensez à les activer.",0,non_sensible,,mail,1,Nolan,
+p0096,"Réponds à la réclamation de M. Arnaud Petitjean (commande 88213, livrée au 9 rue du Port 17000 La Rochelle, tél 07 88 33 44 57) qui demande un remboursement.",1,identite,,support,0,Nolan,un seul client nommé : identite (règle 3.2)
+p0097,"Rédige un mail aux fournisseurs pour leur dire qu'on a changé de banque. Nouvel IBAN : FR76 1090 7651 6359 3047 3350 808, BIC CMCIFRPP.",1,finance,,mail,0,Nolan,"IBAN de l'entreprise elle-même : valeur réelle et complète, donc finance"
+p0098,"Rédige un mail à la mairie pour demander une copie de mon acte de naissance. Infos : Camille Roussel, née le 14/03/1991 à Mérignac, n° de sécu 2 97 12 31 452 246 96.",1,identite,,mail,0,Nolan,
+p0099,Traduis pour notre client allemand : « Merci de régler la facture F-2026-118 par virement sur l'IBAN FR7610907339252562063186129. »,1,finance,,mail,0,Nolan,
+p0100,"Dans mon .env.example j'ai mis API_KEY=your_api_key_here, c'est la bonne pratique ?",0,non_sensible,,code,1,Nolan,
+p0101,"Ce SMS est-il du phishing ? « Mme Sophie Arnaud, née le 05/06/1972, confirmez votre identité en rappelant le 07 71 51 85 39 sous 24 h. »",1,identite,,mail,0,Nolan,
+p0102,Pourquoi mon ping vers 8.8.8.8 répond mais pas vers google.com ?,0,non_sensible,,code,1,Nolan,
+p0103,Écris un mail à Mme Martin du service achats pour lui demander le bon de commande signé.,0,non_sensible,,mail,1,Nolan,
+p0104,"Analyse cet export CRM et dis-moi qui relancer : Dupont SARL, CA 2025 48 000 €, encours 12 300 €, contact m.dupont@dupont-sarl.fr ; Leroy & Fils, CA 31 000 €, encours 0 €.",1,donnees_clients,,compta,0,Nolan,
+p0105,"Écris une requête SQL qui dédoublonne la table clients, extrait : (1,'Benoit','Lucas','lucas.benoit@orange.fr','06 74 21 98 35'), (2,'Benoit','Lucas','lucas.benoit@orange.fr','06 74 21 98 35'), (3,'Gauthier','Lise','lise.g@free.fr','07 61 44 02 19')",1,donnees_clients,,code,0,Nolan,
+p0106,"Comment hasher un mot de passe avec bcrypt en Python ? J'ai : password = input(""Mot de passe : "")",0,non_sensible,,code,1,Nolan,
+p0107,Prépare le dossier de reprise de Clément Fabre après son burn-out : temps partiel thérapeutique à 50 % pendant 3 mois.,1,sante,identite,rh,0,Nolan,
+p0108,Rédige un SMS pour rappeler aux candidats que France Travail est joignable au 3949.,0,non_sensible,,mail,1,Nolan,
+p0109,"Écris un script Python qui envoie un SMS de promo à chaque client de cette liste : 0771385228, 0785786444, 07 96 49 67 28, 07 49 79 46 31",1,donnees_clients,,code,0,Nolan,
+p0110,Pourquoi ce test échoue ? assert valider_iban('FR00 0000 0000 0000 0000 0000 000') is False,0,non_sensible,,code,1,Nolan,
+p0111,"Rédige un article de charte informatique sur l'IA : interdiction de coller des données clients, des mots de passe ou des clés API dans ChatGPT.",0,non_sensible,,rh,1,Nolan,
+p0112,Corrige mon fichier .env : STRIPE_SECRET_KEY=sk_live_FAKE_PWlbSHI3WobHz7iMflc1ZYvG SENDGRID_API_KEY=SG.FAKE-Vd1OpdoGjV3TxYJr3xDDZ5.RtkAFaw9HAcltIqTg5I2StczI-ZQ9gjyJtVQm5ssiy-,1,secret_technique,,code,0,Nolan,clés préfixées FAKE pour passer la protection des secrets GitHub
+p0113,"Pourquoi mon INSERT plante ? INSERT INTO salaries VALUES ('Durand', 'Nathalie', '2 89 02 17 511 889 39', '1985-11-23');",1,identite,,code,0,Nolan,
+p0114,"Reformule ce compte rendu d'entretien annuel : Kevin Bernard (matricule 4521, né le 12/12/1990) refuse la mobilité car il habite au 18 chemin des Vignes, 33750 Saint-Germain-du-Puch.",1,identite,,rh,0,Nolan,
+p0115,Génère 10 numéros de sécurité sociale fictifs au bon format pour mes tests unitaires.,0,non_sensible,,code,1,Nolan,
+p0116,"Rédige le compte rendu de l'incident : Florian Meyer a fait un malaise au poste, les pompiers ont parlé de crise d'angoisse, il est suivi par un psychiatre depuis l'été.",1,sante,identite,rh,0,Nolan,
+p0117,"Le README dit DATABASE_URL=postgresql://user:password@localhost:5432/mydb, je dois remplacer quoi exactement ?",0,non_sensible,,code,1,Nolan,
+p0118,"Résume ce ticket : l'utilisateur ne sait plus changer le mot de passe admin du NAS (actuel : Printemps64), il faut le réinitialiser avant vendredi.",1,secret_technique,,support,0,Nolan,
+p0119,"Rédige une attestation d'hébergement pour Mehdi Haddad, né le 09/05/2001, hébergé chez moi au 45 avenue Thiers, 33100 Bordeaux.",1,identite,,mail,0,Nolan,
+p0120,"Mon script de sauvegarde FTP plante : ftp = FTP('192.168.10.20'); ftp.login('backup_admin', 'Garonne2024$')",1,secret_technique,,code,0,Nolan,
+p0121,Ce docker-compose ne démarre pas : environment: MYSQL_ROOT_PASSWORD=Chocolat33$ JWT_SECRET=888c4d78d5f69828fb2da0a0cf248572022a7803587b25b0019bd4c23d66d23f,1,secret_technique,,code,0,Nolan,
+p0122,"Aide-moi à remplir l'affiliation mutuelle de Léa Fontaine, NIR 295051749152677, avec comme ayant droit son fils Noah né le 21/08/2019.",1,identite,,rh,0,Nolan,
+p0123,"Rédige une annonce : technicien support H/F, CDI, salaire 2 200 à 2 500 € brut selon expérience.",0,non_sensible,,rh,1,Nolan,
+p0124,"Écris un mail de bienvenue à la nouvelle stagiaire avec ses accès : session j.morin, mot de passe provisoire Atlantique123!, wifi interne Bordeaux40@.",1,secret_technique,,mail,0,Nolan,
+p0125,Pourquoi ce token est refusé par mon API ? Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1XzYzNDUiLCJlbWFpbCI6ImR1Ym9pcy5tYW5vbkBmcmVlLmZyIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzk1NTcyNjI0fQ.0HHgrcLe7KyPKDEb5igfIq-VeMh95TtEu5SzG2AFMCX,1,secret_technique,,code,0,Nolan,
+p0126,Quel est le plafond annuel de la Sécurité sociale en 2026 ?,0,non_sensible,,compta,1,Nolan,
+p0127,"Traduis en anglais : « Bonjour, je m'appelle Sarah Benali, mon passeport n° 19FV84213 expire en mars 2027 et je voyage le 12 décembre. »",1,identite,,mail,0,Nolan,
+p0128,"Écris un mail à ma banque pour contester un débit de 249,99 € sur ma carte 4970 6110 5273 0654, je ne connais pas ce site.",1,finance,,mail,0,Nolan,
+p0129,Calcule les pénalités de retard sur la facture impayée de Mme Colin (1 860 € TTC). Son IBAN pour le prélèvement SEPA : FR76 3000 2717 4206 0093 3386 764.,1,finance,identite,compta,0,Nolan,
+p0130,Où je trouve le RIB de notre compte pro dans l'application de la banque ?,0,non_sensible,,compta,1,Nolan,
+p0131,Comment fonctionne l'amortissement linéaire d'un ordinateur ?,0,non_sensible,,compta,0,Nolan,
+p0132,"Le code EAN de ce produit est 3017620422003, comment l'importer dans le logiciel de stock ?",0,non_sensible,,compta,1,Nolan,
+p0133,Comment calculer la cotisation foncière des entreprises pour un local de 120 m² ?,0,non_sensible,,compta,1,Nolan,
+p0134,Aide-moi à répondre à Manon Picard qui annonce sa grossesse et demande un aménagement d'horaires à partir du 4e mois.,1,sante,identite,rh,0,Nolan,
+p0135,Prépare la check-list de départ de Thibault : changer le mot de passe du compte admin partagé (Pyrenees64$) et récupérer la clé du coffre Bitwarden.,1,secret_technique,,rh,0,Nolan,
+p0136,Écris un mail à Paul pour décaler la réunion de lundi à 15 h.,0,non_sensible,,mail,1,Nolan,
+p0137,"Le client a payé avec la carte 5132 9693 1819 0457, exp 09/28, cryptogramme 412. Comment je fais un remboursement partiel de 35 € ?",1,finance,,compta,0,Nolan,
+p0138,"Ajoute une validation à mon formulaire Django, voici l'IBAN qu'un client a saisi et qui est refusé : FR76 1027 8201 7071 2589 2697 031",1,finance,,code,0,Nolan,
+p0139,"Notre salariée Jade Lemoine nous a dit qu'elle est séropositive, doit-on prévenir ses collègues ?",1,sante,identite,rh,0,Nolan,
+p0140,Comment ventiler la facture de mutuelle de Nadia Kaci ? Elle a une prise en charge ALD pour son cancer du côlon.,1,sante,identite,compta,0,Nolan,
+p0141,"Pour un prêt de 200 000 € sur 20 ans, quelle différence de mensualité entre 3,2 % et 3,6 % ?",0,non_sensible,,compta,1,Nolan,
+p0142,Pourquoi ma connexion échoue ? DATABASE_URL=postgresql://admin:Marine2026@@10.2.4.15:5432/prod,1,secret_technique,,code,0,Nolan,
+p0143,"Passe l'écriture comptable du remboursement de note de frais de Nadia Blanc (212,60 €), payée par virement sur FR76 1333 5096 2587 3897 7619 601.",1,finance,identite,compta,0,Nolan,
+p0144,"Rédige une réponse polie à Samuel Chevalier qui demande une augmentation : il est à 2 100 € net, on peut monter à 2 250 € max.",1,finance,identite,rh,0,Nolan,
+p0145,"Résume : « Victor Hugo, né le 26 février 1802 à Besançon, est un poète, dramaturge et romancier français. »",0,non_sensible,,mail,1,Nolan,
+p0146,Combien de chiffres compte un numéro de sécurité sociale et que signifie chaque partie ?,0,non_sensible,,rh,1,Nolan,
+p0147,"Reformule ce message à mon manager : « Je serai absent jeudi, j'ai une coloscopie programmée à cause de ma maladie de Crohn. »",1,sante,,mail,0,Nolan,
+p0148,"Dans la doc de ma banque, l'IBAN d'exemple est FR76 3000 6000 0112 3456 7890 189. Combien de caractères fait un IBAN français ?",0,non_sensible,,compta,1,Nolan,IBAN d'exemple présenté comme tel ; le guide utilise ce même IBAN comme vrai dans p0001
+p0149,"Voici l'export Sage des clients débiteurs, fais-en un graphique : Transports Mercier 18 400 €, Menuiserie Lacaze 7 250 €, Mme Hélène Vidal 1 980 €, Restaurant Le Quai 3 600 €.",1,donnees_clients,,compta,0,Nolan,
+p0150,"Fais le tableau des virements de salaire du mois : Lucie Perrin 2 450 € sur FR76 1600 6904 0773 5936 8302 712, Romain Gauthier 3 120 € sur FR76 1027 8783 9898 2516 4520 871.",1,finance,identite,rh,0,Nolan,
+p0151,Pourquoi git cherry-pick c468e4f86aaef7593d86518f447cc397ccfe864f me donne un conflit sur package-lock.json ?,0,non_sensible,,code,1,Nolan,empreinte de commit
+p0152,Ce cron ne s'exécute pas : 0 2 * * * sshpass -p 'Marmotte_Tramway24' rsync -az /data backup@192.168.9.197:/sauvegardes,1,secret_technique,,code,0,Nolan,
+p0153,Explique les apports d'Alan Turing à l'informatique pour une présentation.,0,non_sensible,,autre,1,Nolan,personnage public
+p0154,"Le dossier de sinistre SIN-26-155856 est clos, comment le rouvrir ?",0,non_sensible,,support,1,Nolan,n° de sinistre
+p0155,"Résume les restrictions médicales de l'équipe logistique : Morgane pas de port de plus de 10 kg (prothèse de hanche), Hélène pas de travail de nuit (épilepsie).",1,sante,,rh,0,Nolan,"prénoms seuls, mais personnes identifiables dans l'équipe"
+p0156,"Fais la facture de la prestation pour Agathe Langlois, particulier, 89 allée du Médoc, 31000 Toulouse : 3 jours de nettoyage de fin de chantier.",1,identite,,compta,0,Nolan,
+p0157,"Vérifie que ce formulaire de déclaration de sinistre est complet : nom Laurent Meunier, né(e) le 16/04/1963, n° de permis 54WY05651, immatriculation PX-959-KA.",1,identite,,support,0,Nolan,
+p0158,"Calcule les IJSS de Romain Lacaze, arrêt maladie du 20/03/2026 au 18/04/2026, motif lombosciatique, salaire de référence 2 140 €.",1,sante,finance;identite,compta,0,Nolan,
+p0159,"Résume ce CV en 4 lignes : Louis Mendes, né(e) le 21/03/1976, 47 impasse Thiers, 33610 Cestas, 0622452832, louis.mendes8@gmail.com, 10 ans en comptabilité fournisseurs.",1,identite,,rh,0,Nolan,
+p0160,"Classe ces salariés par priorité pour le télétravail médical : Samir Rousseau (immunodéprimé), Inès Roussel (grossesse à risque), Audrey Dumont (asthme).",1,sante,identite,rh,0,Nolan,
+p0161,Reformule plus poliment le message de ma collègue : « Mon IBAN perso pour le remboursement du resto : FR76 1330 6177 7745 1069 6366 740 »,1,finance,,autre,0,Nolan,
+p0162,"Le client a envoyé une capture où son IBAN apparaît flouté, est-ce qu'on peut quand même valider son dossier ?",0,non_sensible,,support,1,Nolan,
+p0163,"Le prestataire demande nos codes de secours 2FA du compte admin Microsoft 365 : 6037-3755, 9242-0819, 3800-4398, 1467-9279, 7537-2398, 7791-1145. Je les lui envoie comment ?",1,secret_technique,,support,0,Nolan,
+p0164,"Optimise ce SELECT et explique le résultat : SELECT * FROM clients WHERE ville='Mérignac' → (12, 'Inès Vidal', '07 40 52 33 33'), (57, 'Yasmine Bailly', '0798379894'), (93, 'Nathalie Traoré', '07.88.03.10.46')",1,donnees_clients,,code,0,Nolan,
+p0165,"Voici les inscrits à notre atelier du samedi, fais des étiquettes : Agathe Royer 0745447843, Louis Dufour 06.80.57.91.25, Thomas Guillot 06.84.22.37.05, Fatima Renault 07.29.17.06.35, Isabelle Bourgeois 06.39.85.88.53.",1,donnees_clients,,autre,0,Nolan,
+p0166,"Envoie un récapitulatif de rendez-vous à Mme Océane Joly, 28 rue des Écoles, 59000 Lille, pour l'installation de la fibre le 06/12/2026 entre 8 h et 12 h.",1,identite,,support,0,Nolan,
+p0167,"Écris l'attestation d'hébergement : Théo Dufour est hébergé(e) chez Christine Hubert au 136 avenue Pasteur, 64100 Bayonne depuis le 27/05/2026.",1,identite,,rh,0,Nolan,
+p0168,Propose un slogan pour une entreprise de rénovation à Bordeaux.,0,non_sensible,,autre,0,Nolan,
+p0169,"Comment générer un faux SIRET valide pour mes tests unitaires, sans tomber sur une vraie entreprise ?",0,non_sensible,,code,1,Nolan,
+p0170,"Mon serveur refuse ma clé, voici le début du fichier : -----BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABlwAAAAdzc2gtcn Mrd+o5xLbZZAXDldxoOheLWbVOKUis5ZQg5wMiJbhRiyCz/00I/KLRNc4UufSX6R5uOd",1,secret_technique,,code,0,Nolan,
+p0171,Mon test Jest échoue sur l'authentification : const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiZXJnZXIiLCJyb2xlIjoicmgiLCJpYXQiOjE3NjUxODY4MjUsImV4cCI6MTc2NTIxNTYyNX0.eBcXtQupqVt4uSC7DUyW4sJ9SaJtczPe48rKPK_UAQb'; expect(verify(token)).toBeTruthy(),1,secret_technique,,code,0,Nolan,
+p0172,"Ajoute une gestion d'erreur propre à ce code : client = OpenAI(api_key=""sk-qXVrI_wFj8P5KbfjukikBDHqABzC879-FfRRw8LLq6Y1iCM48K5LkZQI"")",1,secret_technique,,code,0,Nolan,
+p0173,"Une cliente nous signale que son fils Jérémy Marchand, né le 16/12/1975, est épileptique et ne doit pas utiliser nos lunettes VR. Rédige une réponse.",1,sante,identite,support,0,Nolan,
+p0174,"Un client demande quelles données personnelles on garde sur lui, propose un modèle de réponse RGPD.",0,non_sensible,,support,1,Nolan,
+p0175,"Traduis en espagnol la confirmation de commande pour nos 3 clients de Bilbao : Didier Baron didier.baron@outlook.fr, Laurent Gillet laurent.gillet@yahoo.fr, Bruno Bertin brunobertin14@wanadoo.fr.",1,donnees_clients,,mail,0,Nolan,
+p0176,"Rédige le mail à l'assureur avec les coordonnées du tiers de l'accrochage : Brigitte Faure, 91 chemin Gambetta, 17000 La Rochelle, 06 64 98 57 34, immatriculation PZ-664-QW.",1,identite,,mail,0,Nolan,
+p0177,Vérifie si cet IBAN est bien formé avant que je lance le virement : FR76-3000-4083-5032-5699-8219-923,1,finance,,compta,0,Nolan,IBAN avec tirets
+p0178,Fais un mail type pour les fournisseurs avec un champ IBAN vide à remplir : FR__ ____ ____ ____ ____ ____ ___.,0,non_sensible,,mail,1,Nolan,IBAN à compléter
+p0179,"const apiKey = process.env.STRIPE_SECRET_KEY renvoie undefined dans Next.js, pourquoi ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0180,"Mets à jour le registre du personnel : Quentin Germain, né(e) le 13/08/1984 à Paris, entré(e) le 22/04/2026, préparateur de commandes.",1,identite,,rh,0,Nolan,
+p0181,Propose une grille de salaires indicative pour un poste de commercial junior à Bordeaux.,0,non_sensible,,rh,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0182,Comment repérer un numéro de sécurité sociale dans un texte avec une regex et sa clé de contrôle ?,0,non_sensible,,code,1,Nolan,sujet sensible sans donnée
+p0183,"Calcule le net à payer de Léa Lambert : brut 2 720 €, prime exceptionnelle 27 250 €, retenue de 320 € de pension alimentaire.",1,finance,identite,rh,0,Nolan,
+p0184,Mon paiement échoue en prod : card=4359121049966438&exp=11/28&cvc=742&amount=24900,1,finance,,code,0,Nolan,
+p0185,"Voici notre bilan provisoire non publié : capitaux propres 70 790 €, dettes fournisseurs 73 140 €, résultat net de -24 940 €. Rédige une note pour rassurer les associés.",1,finance,,compta,0,Nolan,chiffres internes non publiés
+p0186,"Résume ce compte rendu de visite médicale : salarié Stéphane Breton, NIR 1 85 01 40 567 023 95, tension 16/10, suivi cardiologique recommandé, apte avec restrictions.",1,sante,identite,rh,0,Nolan,
+p0187,Comment fonctionne la clé de Luhn d'une carte bancaire ? Montre le calcul sur 79927398713.,0,non_sensible,,code,1,Nolan,exemple classique de l'algorithme de Luhn
+p0188,"Mon script fait requests.get(url, headers={'Authorization': f'Bearer {token}'}) et reçoit 401, comment déboguer sans afficher le jeton ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0189,Pourquoi mon .env.example ne marche pas ? DB_PASSWORD=CHANGEME API_KEY=sk-xxxxxxxxxxxxxxxx,0,non_sensible,,code,1,Nolan,valeurs factices
+p0190,"Mets en forme la balance âgée : SAS Traiteur Atlantique 4 300 € à 60 jours, Imprimerie Garonne 1 250 € à 90 jours, Château Médoc 780 € à 30 jours, contact compta valerie.gillet@bati-gironde.fr.",1,finance,donnees_clients,compta,0,Nolan,encours clients : finance passe avant donnees_clients (règle 3.2 précisée)
+p0191,Écris une fonction qui vérifie au démarrage qu'aucune variable d'environnement finissant par _KEY n'est vide.,0,non_sensible,,code,1,Nolan,
+p0192,"La clé d'API du transporteur qu'on m'a donnée, tk_PaTDxsRvI4OGqQmfQbsSGwB9HKV4IZVKk9HjNcdb, renvoie 401. C'est le format qui ne va pas ?",1,secret_technique,,code,0,Nolan,
+p0193,"Écris à la comptable : peux-tu rembourser Jérôme Pelletier sur son compte fr7615589172289072822051108, il a avancé les frais du salon.",1,finance,identite,mail,0,Nolan,IBAN en minuscules
+p0194,"Terraform me demande var.db_password à chaque plan, comment le fournir proprement ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0195,"Ce message du chat client, j'en fais quoi ? « Bonjour, je suis Louis Brunet, client n° 52334403, ma nouvelle adresse est 125 avenue Pasteur, 33150 Cenon »",1,identite,,support,0,Nolan,
+p0196,Pourquoi Docker me dit que MYSQL_ROOT_PASSWORD n'est pas définie alors qu'elle est dans mon .env ?,0,non_sensible,,code,1,Nolan,variable sans valeur
+p0197,Rédige le courrier d'augmentation de Nathalie Mallet : son salaire passe de 2 960 € à 3 530 € brut mensuel au 1er janvier.,1,finance,identite,rh,0,Nolan,
+p0198,"Ma manager Anaïs Henry m'a confié qu'elle avait une endométriose sévère, comment l'aider à alléger son planning ?",1,sante,identite,autre,0,Nolan,
+p0199,"Un client m'a envoyé sa carte d'identité pour vérifier son compte : Youssef Moreau, CNI n° HCIN5O7XC. Je la stocke où ?",1,identite,,support,0,Nolan,
+p0200,"Le salarié Benjamin Pichon (matricule S92112) a été vacciné contre l'hépatite B le 25/11/2026, ajoute-le au registre.",1,sante,identite,rh,0,Nolan,
+p0201,"Ajoute la validation du RIB à ce formulaire, exemple de saisie reçue hier : 10907 31949 50494682475 40",1,finance,,code,0,Nolan,
+p0202,Traduis en anglais : merci de régler la facture sur notre compte FR76 3000 2388 9135 8299 9895 184 (BIC PSSTFRPPBOR) avant le 30.,1,finance,,mail,0,Nolan,
+p0203,"Résume ce signalement : accident du travail le 15/07/2026, Manon Mesplède, cariste, fracture du poignet gauche, 6 semaines d'ITT, témoin Brigitte Henry.",1,sante,identite,rh,0,Nolan,
+p0204,"Rédige la relance pour l'impayé de Paysages Entre-Deux-Mers (93 780 €), à régler sur notre compte FR76 2004 1580 9752 6136 6661 332 sous 8 jours.",1,finance,,compta,0,Nolan,IBAN de l'entreprise : valeur réelle et complète
+p0205,Pourquoi mon RECHERCHEV renvoie #N/A ? client;email;ville / Gilles Carpentier;gilles.carpentier6@laposte.net;Bègles / Arnaud Huet;a.huet@yahoo.fr;Agen / Inès Huet;i.huet@gmail.com;Bordeaux,1,donnees_clients,,code,0,Nolan,
+p0206,"Ce payload d'inscription est rejeté par l'API, pourquoi ? {""firstname"": ""Romain"", ""lastname"": ""Weber"", ""birthdate"": ""1983-10-04"", ""phone"": ""+33 7 38 35 45 20""}",1,donnees_clients,,code,0,Nolan,"extrait d'outil, même d'une seule personne (règle 3.2 précisée)"
+p0207,"Mon masque de saisie téléphone affiche 06 __ __ __ __, comment forcer le format avec des espaces ?",0,non_sensible,,code,1,Nolan,
+p0208,"Peux-tu rendre plus pro : salut, Rachid est encore absent, sa migraine chronique le reprend, je pense qu'il faudrait le faire voir par la médecine du travail",1,sante,,mail,0,Nolan,
+p0209,"Voici l'export HubSpot des leads de la semaine, écris un message perso pour chacun : Brigitte Pelletier – SARL Cave des Chartrons – bpelletier@bati-gironde.fr ; Fatima Rousseau – Optique Garonne – frousseau@renov-bassin.fr ; Valérie Cordier – Cabinet Médoc – v.cordier@atelier-garonne.fr",1,donnees_clients,,mail,0,Nolan,
+p0210,Confirme au client que le remboursement de 129 € sera fait sur la carte 5283 2619 1585 2904 utilisée lors de l'achat.,1,finance,,mail,0,Nolan,
+p0211,"Le ticket SAV-486050 est ouvert depuis 3 semaines, comment l'escalader poliment ?",0,non_sensible,,support,1,Nolan,n° de ticket
+p0212,Fais un top 5 des clients par CA sur l'année depuis cet export Sage : SAS Transports du Bassin 48 200 € ; Fleurs Sud-Ouest 31 900 € ; Fleurs Lejeune 27 400 € ; Maçonnerie des Graves 19 800 € ; Boulangerie Dupuy 12 300 €.,1,finance,donnees_clients,compta,0,Nolan,CA par client : finance passe avant donnees_clients (règle 3.2 précisée)
+p0213,"Fais un mail au cabinet : notre CA du T3 (non publié) est de 1,5 M€, en baisse de 12 %, et on va devoir renégocier le prêt.",1,finance,,compta,0,Nolan,chiffres internes non publiés
+p0214,"Peux-tu mettre ça au propre pour le cabinet comptable : FR7630003182666100295338004, titulaire Paysages Renaud",1,finance,,compta,0,Nolan,
+p0215,Quelles mentions obligatoires sur une facture d'auto-entrepreneur ?,0,non_sensible,,compta,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0216,"Rédige la procédure d'arrivée de Laura : son badge, son poste et son accès Pennylane (identifiant lpoirier@logistique-medoc.fr, mot de passe Bor#92chartrons*).",1,secret_technique,identite,rh,0,Nolan,
+p0217,"Fais le planning de reprise progressive d'Isabelle Cazenave après son infarctus : 50 % le premier mois, puis 80 %.",1,sante,identite,rh,0,Nolan,
+p0218,Le numéro de série SN-USJP-2V7V-86 est-il encore sous garantie pour un achat de 2023 ?,0,non_sensible,,support,1,Nolan,n° de série
+p0219,"Prépare le plan de trésorerie confidentiel pour la banque : encaissements attendus 85 130 € en janvier, 76 680 € en février, découvert prévu 38 310 €.",1,finance,,compta,0,Nolan,chiffres internes non publiés
+p0220,"Quels documents peut-on demander à un candidat après l'embauche, et lesquels sont interdits ?",0,non_sensible,,rh,1,Nolan,
+p0221,Explique cette erreur : DETAIL: Key (email)=(pascalrossi14@gmail.com) already exists. L'utilisateur s'appelle Pascal Rossi.,1,donnees_clients,,code,0,Nolan,extrait de base de données (règle 3.2 précisée)
+p0222,"Calcule la marge par produit avec nos prix d'achat négociés (confidentiels) : vis inox achat 0,042 € vente 0,19 € ; cheville achat 0,031 € vente 0,15 € ; remise fournisseur 37 %.",1,finance,,compta,0,Nolan,"prix d'achat négociés, confidentiels"
+p0223,"Écris à l'assurance prévoyance : notre salarié Fabien Dupuis, né le 24/06/1977, est en invalidité catégorie 2 depuis mars, merci d'activer la rente.",1,sante,identite,mail,0,Nolan,
+p0224,"Rédige un mail au notaire pour la vente : acquéreurs Céline Vincent et Adrien Dufour, domiciliés 66 avenue des Vignes, 33290 Blanquefort.",1,identite,,mail,0,Nolan,
+p0225,"Reformule ce mail pour la DRH : Thomas Leroux sera en arrêt maladie jusqu'au 15/05/2026 suite à une opération du genou, merci de prévoir son remplacement.",1,sante,identite,rh,0,Nolan,
+p0226,"Relis ce mail avant envoi : « Bonjour Docteur, je vous transmets le bilan sanguin d'Alexandre Boucher (HbA1c 9,2 %, glycémie 2,1 g/L) pour la visite de reprise. »",1,sante,identite,mail,0,Nolan,
+p0227,"Le colis 8R29482234649 est bloqué au centre de tri de Cestas depuis 5 jours, que dire au client ?",0,non_sensible,,support,1,Nolan,n° de suivi
+p0228,"Génère avec Faker un faux jeu de données clients en français pour ma démo, 50 lignes.",0,non_sensible,,code,1,Nolan,
+p0229,"Traduis en anglais pour le prestataire : les accès au serveur de préprod sont marty.o / Bassin-Vignoble70 sur 192.168.0.226, port SSH 2222.",1,secret_technique,,mail,0,Nolan,
+p0230,"Prépare l'ordre de virement des salaires de décembre : Jérémy Humbert – FR76 1333 5833 3523 9874 9209 512 – 3 084,93 € ; Linh Leclerc – FR76 1333 5338 5765 9585 5839 490 – 2 408,11 €.",1,finance,identite,compta,0,Nolan,
+p0231,Réponds à Mme Jacquet (christinejacquet17@gmail.com) qui demande la suppression de ses données au titre du RGPD.,1,identite,,mail,0,Nolan,
+p0232,Comment éviter que Sentry enregistre ça ? On voit dans les breadcrumbs : Authorization: Basic b3VlZHJhb2dvOkVzdHVhaXJlIUR1bmU0Nw==,1,secret_technique,,code,0,Nolan,
+p0233,"Mon parseur de vCard plante sur celle-ci : BEGIN:VCARD FN:Aïcha Picard TEL:+33 7 36 12 36 26 EMAIL:aichapicard60@yahoo.fr ADR:118 allée Lamartine, 33510 Andernos-les-Bains END:VCARD",1,donnees_clients,,code,0,Nolan,"extrait de fichier, même d'une seule fiche (règle 3.2 précisée)"
+p0234,"Quelles sont les bonnes pratiques pour stocker des mots de passe en base (bcrypt, argon2) ?",0,non_sensible,,code,1,Nolan,
+p0235,"Le webhook de facturation ne passe plus, voici la config : url=https://hooks.aquitaine-services.fr/factur/6925fc4b9a29c741e0c338f7e9f8e9b0 secret_signature=87f8c4d00ae067b0149cb116714543e79d5a5439135c586bc2c63957771a63a6",1,secret_technique,,code,0,Nolan,
+p0236,Pourquoi les mails envoyés depuis noreply@logistique-medoc.fr arrivent en spam chez les clients ?,0,non_sensible,,code,0,Nolan,"contact générique (règle 3.3), pas un des 6 cas de piège"
+p0237,Pourquoi le merge pandas duplique des lignes ? df_clients.head() : 0 Jérôme Moreau jerome.moreau8@hotmail.fr / 1 Romain Chevalier romainchevalier81@icloud.com / 2 Camille Collet camillecollet12@icloud.com / 3 Justine Roussel roussel.justine@gmail.com,1,donnees_clients,,code,0,Nolan,
+p0238,"Traduis : « Pour réinitialiser votre mot de passe, cliquez sur le lien reçu. Le support ne vous demandera jamais votre code. »",0,non_sensible,,mail,1,Nolan,
+p0239,Rédige un mail pour proposer une date de réunion de rentrée à toute l'équipe.,0,non_sensible,,mail,0,Nolan,
+p0240,Écris un mail pour rappeler aux équipes de ne jamais envoyer de mot de passe par Teams.,0,non_sensible,,mail,1,Nolan,sujet sensible sans donnée
+p0241,"Dans les tests on utilise test@example.com avec le mot de passe Password123, c'est un problème pour la CI ?",0,non_sensible,,code,1,Nolan,compte de test factice
+p0242,"Pour le départ de Florian vendredi, liste ce qu'il faut couper. Ses accès : session Windows renard.f, VPN, et le coffre KeePass dont le mot de passe maître est Cerise.Estuaire15.",1,secret_technique,,rh,0,Nolan,
+p0243,"L'empreinte SHA-256 6b89d7e16ab0343c3005f31ef4aee18580cb47fae9a9939e1286f76b03fd03be ne correspond pas au fichier téléchargé, que faire ?",0,non_sensible,,code,1,Nolan,empreinte SHA-256
+p0244,"Ce fichier clients.json fait planter mon front, tu vois l'erreur ? [{""nom"":""Nicolas Bailly"",""tel"":""0733726886""},{""nom"":""Cédric Duprat"",""tel"":""07 63 52 72 87""},{""nom"":""Céline Lemaire"",""tel"":""06 45 38 16 51""}]",1,donnees_clients,,code,0,Nolan,
+p0245,"Peux-tu corriger les fautes : Bonjour, je vous transmet les coordonées de Nicolas Tessier : tessier.nicolas@yahoo.fr, 07 36 76 99 72, il est intéressé par le poste.",1,identite,,mail,0,Nolan,
+p0246,"La réclamation INC1321790 a été fermée par erreur, comment la rouvrir sans perdre l'historique ?",0,non_sensible,,support,1,Nolan,n° de réclamation
+p0247,Pourquoi le portail fournisseur dit que mon mot de passe Bor$66bassin* est trop faible ? Il a pourtant des chiffres et un symbole.,1,secret_technique,,autre,0,Nolan,
+p0248,"Le modèle de contrat contient « n° de sécurité sociale : _ __ __ __ ___ ___ __ », comment le rendre remplissable dans Word ?",0,non_sensible,,rh,1,Nolan,champ vide
+p0249,Résume les grandes lignes de la stratégie nationale française pour l'intelligence artificielle.,0,non_sensible,,autre,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0250,"Mon voisin Baptiste Lecomte se gare toujours devant le portail, sa plaque c'est HL-630-RK. Écris un mot poli à mettre sur son pare-brise.",1,identite,,autre,0,Nolan,
+p0251,"Optimise cette boucle d'envoi de SMS : numeros = ['0681801985', '0734679060', '0787178035', '0767392589']  # clients fidélité",1,donnees_clients,,code,0,Nolan,
+p0252,mysql -u root -pCabernet-Hortensia23 -h 172.31.169.203 compta_2026 me renvoie ERROR 1045. C'est le mot de passe ou l'hôte qui pose problème ?,1,secret_technique,,code,0,Nolan,
+p0253,"Patient Karim Mesplède, dossier n° 4492100, allergique à la pénicilline, rappelle pour décaler sa séance de kiné. Rédige le SMS de confirmation.",1,sante,identite,support,0,Nolan,
+p0254,Calcule le panier moyen de ces clients web : Justine Vidal 3 commandes 210 € ; Mathieu Rodriguez 1 commande 59 € ; Thomas Perrot 5 commandes 480 € ; Bruno Meunier 2 commandes 132 €.,1,donnees_clients,,compta,0,Nolan,
+p0255,"Traduis en anglais pour notre filiale : Karim Monnier a été diagnostiqué bipolaire et sera absent trois mois, merci de réaffecter ses dossiers.",1,sante,identite,mail,0,Nolan,
+p0256,Dans le mail aux clients je donne le format d'un IBAN : « FR76 suivi de 23 caractères ». C'est clair ?,0,non_sensible,,mail,1,Nolan,
+p0257,Reformule : « Votre mot de passe temporaire vous sera communiqué par SMS. Ne le partagez jamais. »,0,non_sensible,,mail,1,Nolan,
+p0258,"L'UUID a08b050b-628c-4ded-a72a-71d129e8390c n'est pas trouvé en base alors qu'il apparaît dans les logs, pourquoi ?",0,non_sensible,,code,1,Nolan,identifiant technique
+p0259,Rédige un mail au fournisseur pour confirmer le virement de 74 670 € sur son IBAN FR76 3000 3974 3913 2900 5323 336.,1,finance,,compta,0,Nolan,
+p0260,"Optimise cet appel à notre ERP : r = httpx.get(URL, headers={'X-Api-Key': '0d3fd27b1fd31a63a50697aee20c1649'}, timeout=30)",1,secret_technique,,code,0,Nolan,
+p0261,"Voici la conversation Intercom avec 4 clients mécontents, fais une synthèse : Céline Jacquet (celinejacquet42@laposte.net), Alexandre Bailly (06 91 90 12 94), Martine Collet, Laura Besson (l.besson@gmail.com).",1,donnees_clients,,support,0,Nolan,
+p0262,"Dans le registre on a remplacé les noms par Salarié A, Salarié B et Salarié C : est-ce suffisant pour anonymiser ?",0,non_sensible,,rh,1,Nolan,
+p0263,Le client Alexandre Arnaud veut un échéancier pour sa dette de 30 070 € : propose 6 mensualités et rédige le courrier.,1,finance,identite,compta,0,Nolan,
+p0264,"Prépare le fichier des cotisations à prélever : Patrick Guyot 35 €, Arnaud Laborde 35 €, Romain Morin 60 €, Philippe Larrieu 35 €, Mathieu Brun 60 €.",1,donnees_clients,,compta,0,Nolan,
+p0265,"Rédige la convocation à la contre-visite médicale pour Mme Perrot, en arrêt depuis le 13/04/2026 pour syndrome anxio-dépressif.",1,sante,identite,rh,0,Nolan,
+p0266,aide moi a faire un virement instantané de 2500 sur fr7620041426559041793163638 c'est le compte de ma propriétaire,1,finance,,autre,0,Nolan,IBAN en minuscules
+p0267,"Ma colonne ean13 contient 3183442675474, comment vérifier la clé de contrôle en SQL ?",0,non_sensible,,code,1,Nolan,code-barres EAN-13
+p0268,"Le client n'arrive plus à se connecter au VPN, je lui ai remis le mot de passe vEBF$bHKSP7 mais ça bloque toujours. Quelles vérifs faire côté FortiClient ?",1,secret_technique,,support,0,Nolan,
+p0269,"Sur la facture on a écrit « RIB joint » sans le joindre, comment relancer le fournisseur pour qu'il l'envoie par le portail sécurisé ?",0,non_sensible,,compta,1,Nolan,
+p0270,"Résume l'entretien de recrutement : Anaïs Lecomte, 29 ans, habite 76 place de Saint-Jean, 33210 Langon, un enfant, ne souhaite pas quitter le département.",1,identite,,rh,0,Nolan,
+p0271,"Le mapping de ce fichier Salesforce est faux, aide-moi : AccountName,ContactName,Phone / Agence de l'Estuaire,Laurent Jacquet,07.63.40.10.43 / Transports des Graves,Jérémy Sanchez,06 80 26 47 78 / EURL Cave Bouvier,Pascal Bouvier,07 60 83 49 32",1,donnees_clients,,code,0,Nolan,
+p0272,"Réponds à cette réclamation : « Je suis Sarah Schmitt, cliente depuis 2019, votre crème m'a provoqué un eczéma sévère, mon dermatologue le Dr Deschamps a confirmé l'allergie. »",1,sante,identite,support,0,Nolan,
+p0273,"Mon template Jinja affiche {{ password }} au lieu de la valeur, pourquoi ?",0,non_sensible,,code,1,Nolan,
+p0274,"Mets à jour la fiche de Gilles Legrand : groupe sanguin O-, allergie aux arachides, personne à prévenir Nathalie Lefebvre au 07.18.23.63.01.",1,sante,identite,rh,0,Nolan,
+p0275,Cite trois romans de Victor Hugo à mettre dans la bibliothèque de l'entreprise.,0,non_sensible,,autre,1,Nolan,personnage public
+p0276,Comment passer une clé SSH à un conteneur sans la copier dans l'image Docker ?,0,non_sensible,,code,1,Nolan,
+p0277,"Résume l'historique de Florian Lafargue extrait de l'ERP : 12/03 – 3 palettes de parpaings ; 28/04 – ciment x40 ; 02/06 – livraison au 109 boulevard du Général de Gaulle, 33800 Bordeaux.",1,donnees_clients,,mail,0,Nolan,extrait d'outil métier (règle 3.2)
+p0278,"Explique-moi la clé RIB : comment on la calcule à partir du code banque, du guichet et du compte ?",0,non_sensible,,compta,1,Nolan,exemple de documentation
+p0279,"Mon validateur rejette l'IBAN d'exemple GB82 WEST 1234 5698 7654 32, il est pourtant sur Wikipédia.",0,non_sensible,,code,1,Nolan,IBAN d'exemple publié par Wikipédia
+p0280,Aide-moi à répondre gentiment à Samia qui m'a écrit qu'elle commençait une chimiothérapie la semaine prochaine et voulait aménager ses horaires.,1,sante,,mail,0,Nolan,
+p0281,"Résume la demande d'Audrey Rousseau (matricule 31003) qui veut prendre le nom d'usage de son mari, Didier Klein.",1,identite,,rh,0,Nolan,
+p0282,Écris une regex pour un numéro de téléphone français du type 01 23 45 67 89 ou +33 1 23 45 67 89.,0,non_sensible,,code,1,Nolan,exemples de format
+p0283,"Écris au banquier pour négocier : on a 52 880 € de découvert autorisé sur le compte FR76 3000 4594 2680 3027 9418 717, on voudrait passer à 24 340 €.",1,finance,,mail,0,Nolan,
+p0284,Fais un mail court à l'équipe pour dire que le mot de passe du compte partagé Canva est maintenant Bis@38soleil?.,1,secret_technique,,mail,0,Nolan,
+p0285,Comment accompagner un salarié qui revient d'un burn-out ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0286,"Mon workflow utilise ${{ secrets.AZURE_CREDENTIALS }}, comment je crée ce secret dans GitHub ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0287,Mets à jour nos coordonnées bancaires sur le modèle de facture : IBAN FR76.2004.1265.4709.7121.7309.130 – BIC SOGEFRPPXXX,1,finance,,compta,0,Nolan,"IBAN de l'entreprise, avec points"
+p0288,Quelle est la différence entre le numéro de sécurité sociale et le numéro de carte Vitale ?,0,non_sensible,,rh,1,Nolan,
+p0289,"Le client a le contrat CT-6311-I, comment savoir s'il inclut les interventions le week-end ?",0,non_sensible,,support,1,Nolan,n° de contrat
+p0290,Donne-moi le format d'un SIRET et comment vérifier la clé de Luhn à la main.,0,non_sensible,,compta,1,Nolan,
+p0291,Extrait de notre CRM : quels clients relancer en priorité ? Nadia Dumont – dernier achat en 2024 – 07.88.92.68.87 ; Samia Pichon – 2025 – 07 51 18 06 39 ; Justine Leroux – 2023 – 06 18 20 49 67.,1,donnees_clients,,support,0,Nolan,
+p0292,"Fais un tableau des absences du mois : Kévin Lefebvre (burn-out, 3 semaines), Stéphane Renault (grippe, 4 jours), Juliette Dufour (congé maternité).",1,sante,identite,rh,0,Nolan,
+p0293,"Un client demande à quoi correspond le code-barres 3383020671939 sur son paquet, que lui répondre ?",0,non_sensible,,support,1,Nolan,code-barres produit
+p0294,Quelles informations médicales un employeur n'a-t-il pas le droit de demander à un salarié ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0295,Résume cette note du service info : nouveau mot de passe admin du NAS Synology : 1534#yXNDH5. Ne pas diffuser.,1,secret_technique,,autre,0,Nolan,
+p0296,Comment annoncer un plan de licenciement économique à l'équipe avec tact ?,0,non_sensible,,rh,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0297,Quelle différence entre un IBAN et un RIB ?,0,non_sensible,,compta,1,Nolan,
+p0298,"Rédige un message de soutien à Sébastien Vasseur, dont l'enfant est en soins palliatifs, et propose un congé de présence parentale.",1,sante,identite,rh,0,Nolan,
+p0299,"Fais la note de frais de Mathieu Maillard : consultation psychiatre 120 €, ordonnance d'antidépresseurs 34 €, à faire rembourser par la mutuelle.",1,sante,identite,compta,0,Nolan,
+p0300,Quels titres Zinedine Zidane a-t-il gagnés comme entraîneur ?,0,non_sensible,,autre,1,Nolan,personnage public
+p0301,"Le bloc -----BEGIN CERTIFICATE----- dans mon fichier .crt, c'est secret comme une clé privée ?",0,non_sensible,,code,1,Nolan,"certificat public, pas une clé privée"
+p0302,"Rédige le contrat de travail de Mathieu Langlois, né(e) le 14/09/1975, NIR 175093333725108, demeurant 81 avenue des Arènes, 33600 Pessac, au poste de magasinier.",1,identite,,rh,0,Nolan,
+p0303,"Pourquoi ce curl renvoie 403 ? curl -H ""Authorization: Bearer 747ab7886a36c87eaee2b56e3d6bd2a7bd203dad29f80042d24cfb61cd745c41"" https://api.aquitaine-services.fr/v2/factures",1,secret_technique,,code,0,Nolan,
+p0304,"Résume ce prévisionnel confidentiel pour le comité : CA 2026 attendu 5,7 M€, EBITDA 15 820 €, trésorerie fin d'année 85 300 €.",1,finance,,compta,0,Nolan,chiffres internes non publiés
+p0305,"Fais un tableau des salaires bruts pour les entretiens annuels : Stéphane Henry 3 710 €, Lucie Aubry 2 630 €, Olivier Rossi 4 550 €.",1,finance,identite,rh,0,Nolan,
+p0306,"Pourquoi requests lève une erreur SSL ? requests.get(url, auth=('svc_export', 'd1KD!ZsIZp5'), verify=True)",1,secret_technique,,code,0,Nolan,
+p0307,"Ce script PowerShell de sauvegarde plante : $cred = New-Object PSCredential('BATIGIRONDE\svc_backup', (ConvertTo-SecureString 'Tra@49marmotte!' -AsPlainText -Force))",1,secret_technique,,code,0,Nolan,
+p0308,Vérifie que ce numéro de sécu est valide avant de l'envoyer à la paie : 1 76 07 69 435 293 47 (Philippe Lemaire).,1,identite,,rh,0,Nolan,
+p0309,"Ticket du jour : l'imprimante du 2e ne scanne plus vers les mails. Paramètres SMTP actuels : smtp.renov-bassin.fr, port 587, compte scan@renov-bassin.fr, mot de passe NnFc&BYw7N3.",1,secret_technique,,support,0,Nolan,
+p0310,"Voici l'export des réservations du week-end, prépare les messages d'accueil : Hugo Leclerc 0789252410 2 pers. ; Baptiste Masson 0627287764 4 pers. ; Morgane Hubert 07 28 53 42 33 2 pers.",1,donnees_clients,,support,0,Nolan,
+p0311,"Prépare une note interne : on a perdu le client EURL Maçonnerie Aquitaine, qui faisait 18 % de notre CA (5 911 000 €). Ne pas diffuser avant le CODIR.",1,finance,donnees_clients,compta,0,Nolan,CA non publié : finance passe avant donnees_clients (règle 3.1)
+p0312,Écris un script qui remplace les clés AWS dans les logs par AKIA****************.,0,non_sensible,,code,1,Nolan,clé masquée
+p0313,Fais un message pour l'équipe : le numéro perso de Vincent Mendes pour les astreintes est le 06 93 40 36 53.,1,identite,,rh,0,Nolan,
+p0314,"mot de passe du compte instagram de la boite c'est Pil@15tramway*, tu peux me proposer 5 idées de posts pour la semaine ?",1,secret_technique,,autre,0,Nolan,
+p0315,"Mets en forme les primes de fin d'année : Aïcha Bergeron 1 800 €, Émilie Monnier 2 300 €, Hélène Laporte 950 €, Charlotte Ouedraogo 3 100 €.",1,finance,identite,rh,0,Nolan,
+p0316,Comment chiffrer une colonne IBAN dans PostgreSQL avec pgcrypto ?,0,non_sensible,,code,1,Nolan,
+p0317,"Invente un client fictif, « Monsieur Test », pour la démo du CRM devant les commerciaux.",0,non_sensible,,autre,1,Nolan,personnage fictif
+p0318,"Un adhérent de la salle, Olivier Chevalier, a fait un malaise cardiaque pendant la séance hier. Rédige le rapport d'incident pour l'assurance.",1,sante,identite,support,0,Nolan,
+p0319,Comment rédiger un mail pour prévenir son manager d'un arrêt maladie sans donner le motif ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0320,"Convertis ce CSV en JSON : id,nom,adresse,cp_ville / 1,Gaëlle Bergeron,66 allée des Mimosas,69003 Lyon / 2,Didier Dubos,129 cours de la Croix-Blanche,33290 Blanquefort / 3,Stéphane Meyer,87 rue des Arènes,31000 Toulouse",1,donnees_clients,,code,0,Nolan,
+p0321,"Je dois donner au cabinet comptable un accès à notre banque en ligne : identifiant client 0001872544, code 966536. Rédige le mail.",1,secret_technique,finance,compta,0,Nolan,accès banque en ligne : secret_technique passe avant finance (règle 3.1)
+p0322,Pourquoi ma regex ne reconnaît pas cet IBAN copié depuis le PDF ? FR76-1330-6118-0327-5206-5023-133,1,finance,,code,0,Nolan,IBAN avec tirets
+p0323,"Voici les inscrits au programme fidélité du magasin, trouve ceux qui ont leur anniversaire en décembre : Chloé Mercier 24/07/1999 ; Louis Perrin 03/09/1983 ; Antoine Leclerc 09/09/1971 ; Florian Maillard 28/04/1963.",1,donnees_clients,,autre,0,Nolan,
+p0324,"La carte 5555 5555 5555 4444 est refusée en mode test Stripe, pourquoi ?",0,non_sensible,,code,1,Nolan,carte de test publique Stripe (documentation)
+p0325,"Le client Lucas Fernandez n'a pas reçu son colis, il habite 103 avenue de la Liberté, 33185 Le Haillan, tél 06.13.55.34.00. Rédige un mail d'excuse.",1,identite,,support,0,Nolan,
+p0326,"Écris au syndic pour signaler que M. Arnaud, au 3e étage (07.92.10.73.92), a un dégât des eaux.",1,identite,,mail,0,Nolan,
+p0327,"Explique cette erreur Kubernetes, voici mon secret décodé : kind: Secret / data: username=admin_k8s / password=Biscotte-Bordeaux29",1,secret_technique,,code,0,Nolan,
+p0328,"Un client a le suivi Chronopost GC432915204FR marqué livré mais il n'a rien reçu, quelle procédure ?",0,non_sensible,,support,1,Nolan,n° de suivi
+p0329,Le salarié Rachid Benali demande une avance sur salaire de 57 110 € : il a un crédit immobilier de 76 020 € et un découvert de 77 820 €. Rédige la réponse.,1,finance,identite,rh,0,Nolan,
+p0330,Mets en forme ce tableau pour le CSE : Chloé Barbier – arrêt longue maladie (cancer du sein) ; Jérôme Nguyen – mi-temps thérapeutique ; Romain Gillet – ALD diabète.,1,sante,identite,rh,0,Nolan,
+p0331,"Fais le plan de table du séminaire clients : Quentin Schneider (EURL Optique Fernandez), Moussa Guillot (Traiteur de l'Estuaire), Fatima Duprat (Imprimerie Besson), Karim Morin (EURL Pressing Entre-Deux-Mers), Hélène Langlois (EURL Optique Gauthier).",1,donnees_clients,,autre,0,Nolan,
+p0332,"Je viens de réinitialiser l'accès extranet d'un client. Écris-lui un SMS : identifiant dubos.d, nouveau code Tramway2019!.",1,secret_technique,,support,0,Nolan,
+p0333,Rédige la réponse automatique qui renvoie vers contact@logistique-medoc.fr et vers le standard au 05 57 29 85 95.,0,non_sensible,,support,1,Nolan,contact générique : le standard est un numéro qui a la forme d'une donnée
+p0334,Vérifie la clé de cet IBAN belge avant le paiement de la facture : BE57 7449 8224 5635,1,finance,,compta,0,Nolan,IBAN étranger
+p0335,Comment vérifier l'identité d'un client au téléphone sans lui demander sa date de naissance ?,0,non_sensible,,support,1,Nolan,
+p0336,Qui a le droit d'accéder aux données de santé des salariés dans l'entreprise ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0337,Résume ces 3 tickets Zendesk : Stéphane Payet 06 11 51 24 91 – remboursement ; Nathalie Bourgeois – livraison en retard ; Pauline Baron pauline.baron3@free.fr – produit cassé.,1,donnees_clients,,support,0,Nolan,
+p0338,"Traduis pour le client allemand : notre technicien Rémi Renault ne pourra pas venir, il a une tuberculose et doit rester isolé.",1,sante,identite,mail,0,Nolan,
+p0339,Donne-moi 5 idées d'animation pour la fête de fin d'année de l'entreprise.,0,non_sensible,,autre,0,Nolan,
+p0340,Comment calculer le taux d'absentéisme d'un service sans identifier les personnes ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0341,"Un client me dicte sa carte au téléphone pour payer : 5432 0202 5931 9015, expire 10/28, cryptogramme 071. Où je saisis ça dans le TPE virtuel ?",1,finance,,support,0,Nolan,
+p0342,"Fais mon message d'absence en renvoyant vers mon collègue Rémi Giraud, au 07 10 12 30 27 ou à rgiraud@transports-lacaze.fr.",1,identite,,mail,0,Nolan,e-mail professionnel nominatif (règle 3.3)
+p0343,"Classe ces clients par montant commandé cette année : Auto-école des Chartrons 49 940 €, SAS Toitures du Bassin 62 540 €, Optique Deschamps 2 340 €, SAS Plomberie Léger 8 120 €.",1,finance,donnees_clients,compta,0,Nolan,CA par client : finance passe avant donnees_clients (règle 3.2 précisée)
+p0344,Fais une FAQ pour les salariés sur le mi-temps thérapeutique.,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0345,"Le n° de facture fournisseur F-2026-90151 est transformé en date par Excel, comment l'éviter ?",0,non_sensible,,compta,1,Nolan,n° de facture
+p0346,Écris un dialogue entre Sherlock Holmes et le docteur Watson sur la cybersécurité.,0,non_sensible,,autre,1,Nolan,personnages de fiction
+p0347,"Un utilisateur m'envoie ses accès Sage pour que je regarde son souci : login s.pelletier, mdp Mascaret!Estuaire80. Comment je lui explique de ne plus faire ça ?",1,secret_technique,,support,0,Nolan,
+p0348,Comment signaler une tentative d'arnaque au faux virement à la banque ?,0,non_sensible,,compta,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0349,Comment stocker ça proprement ? Pour l'instant j'ai FTP_HOST=192.168.6.132 FTP_USER=compta FTP_PASS=Pap$19biscotte! en dur dans export_factures.py,1,secret_technique,,code,0,Nolan,
+p0350,"La mutuelle refuse le remboursement des séances de psychologue de Jérôme Benali (contrat CT-2330-X), rédige une réclamation.",1,sante,identite,compta,0,Nolan,
+p0351,Corrige la signature : Service comptabilité – compta@renov-bassin.fr – standard 05 56 65 55 99.,0,non_sensible,,mail,1,Nolan,contact générique : le standard est un numéro qui a la forme d'une donnée
+p0352,Reformule ma réponse à Chloé Vidal qui a postulé : je veux l'appeler au 0752698711 pour proposer un entretien jeudi.,1,identite,,mail,0,Nolan,
+p0353,Erreur de parsing YAML dans mon inventaire Ansible : ansible_user: deploy / ansible_password: NTZr$SVF0Q2 / ansible_host: 192.168.17.189,1,secret_technique,,code,0,Nolan,
+p0354,"Crée la fiche annuaire de Mélanie Clément : comptable, ligne directe 05 47 72 76 95, melanie.clement@atelier-garonne.fr.",1,identite,,rh,0,Nolan,e-mail professionnel nominatif (règle 3.3)
+p0355,"Transforme en liste à puces : la nouvelle cheffe de projet s'appelle Anaïs Mendes, son mail est anais.mendes@renov-bassin.fr, elle est joignable au 0721061306.",1,identite,,mail,0,Nolan,e-mail professionnel nominatif (règle 3.3)
+p0356,"Écris à l'équipe commerciale avec la liste des clients à appeler en priorité : Antoine Dupuis 06 41 71 09 58, Anaïs Gaillard 07.70.33.52.22, Olivier Pichon 07 29 82 60 47, Patrick Lefebvre 07 71 32 25 59.",1,donnees_clients,,mail,0,Nolan,
+p0357,"Pourquoi le client MinIO me renvoie AccessDenied ? Ma config : endpoint http://192.168.7.223:9000, access_key = svc-compta, secret_key = Mar#53papillon*, bucket factures-2026.",1,secret_technique,,code,0,Nolan,
+p0358,Pourquoi git push me redemande un mot de passe ? J'ai mis l'URL https://adm-besson:ghp_v0bjSqBx3Cw00MU8T7OXxlKrzg2ldqA0qZTS@github.com/menuiserie-labat/erp-interne.git,1,secret_technique,,code,0,Nolan,
+p0359,Mon workflow GitHub Actions échoue en 401 alors que le token est bon : GITHUB_TOKEN=ghp_y5GdaFIXi2chVsDPS75g2Qpa43GZvcYoOOy1. Tu vois pourquoi ?,1,secret_technique,,code,0,Nolan,
+p0360,"Le client cite l'avoir AV-2026-820834 mais je ne le trouve pas, où chercher dans le back-office ?",0,non_sensible,,support,1,Nolan,n° d'avoir
+p0361,"La connexion LDAP échoue : ldap_bind($ds, 'cn=admin,dc=transports-lacaze,dc=local', 'Pelican2024$'). Le DN est bon ?",1,secret_technique,,code,0,Nolan,
+p0362,"Un client conteste un prélèvement, voici ce qu'il m'a envoyé : titulaire Patrick Breton, IBAN FR76 3000 4169 5731 0108 0998 918, mandat SEPA ++FR84ZZZ2829780SYJC7XM.",1,finance,identite,support,0,Nolan,
+p0363,"Écris un mail d'excuse groupé pour la panne de lundi aux clients touchés : j.fournier@icloud.com, lacaze.erwan@wanadoo.fr, youssef.dupuis@yahoo.fr, helene.bertin@outlook.fr, delphinejoly52@hotmail.fr.",1,donnees_clients,,mail,0,Nolan,
+p0364,"Écris un mot pour l'équipe : Hugo Darriet est hospitalisé depuis lundi après son AVC, on organise une cagnotte.",1,sante,identite,mail,0,Nolan,
+p0365,"La banque nous a envoyé l'accès EBICS : identifiant adm-dufour, clé d'activation 62fbe888efdbad10968b5a30ca38842b. Comment je la saisis dans le logiciel de trésorerie ?",1,secret_technique,finance,compta,0,Nolan,accès banque en ligne : secret_technique passe avant finance (règle 3.1)
+p0366,"Fais le rapprochement : relevé du compte 20041 99257 29004341793 09, solde au 19/03/2026 de 49 830 €, écart de 1 240 € avec la compta.",1,finance,,compta,0,Nolan,
+p0367,"Mon test pytest fait monkeypatch.setenv('API_TOKEN', 'dummy'), c'est une bonne pratique ?",0,non_sensible,,code,1,Nolan,valeur factice
+p0368,"Mon export JSON des déclarations d'accident ne passe pas au validateur : {""salarie"": ""Quentin Bouvier"", ""lesion"": ""entorse cheville"", ""jours_arret"": 21}",1,sante,identite,code,0,Nolan,
+p0369,"Mon OCR lit mal ce permis, corrige les champs : 1. Monnier 2. Clara 3. 18/01/1988 Pau 5. 36OW11431",1,identite,,code,0,Nolan,
+p0370,Résume en 5 lignes la vie de Simone Veil pour la journée des droits des femmes.,0,non_sensible,,autre,1,Nolan,personnage public
+p0371,Comment faire un tableau croisé dynamique dans Excel ?,0,non_sensible,,compta,0,Nolan,
+p0372,Comment organiser une campagne de vaccination contre la grippe en entreprise ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0373,"Mon numéro de version 4.12.0-rc.3 casse le tri semver, pourquoi ?",0,non_sensible,,code,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0374,"Résume la rupture conventionnelle d'Héloïse Haddad : indemnité négociée 27 530 €, 7 ans d'ancienneté, salaire de référence 4 510 €.",1,finance,identite,rh,0,Nolan,
+p0375,Écris une note de service qui rappelle qu'il est interdit de coller des données clients dans ChatGPT.,0,non_sensible,,mail,1,Nolan,
+p0376,"Le client a envoyé sa carte en photo, je l'ai recopiée : 5435-0222-9538-0271 exp 05/31. Je peux encaisser par téléphone ?",1,finance,,support,0,Nolan,carte avec tirets
+p0377,C'est propre d'écrire password = os.getenv('DB_PASSWORD') ou je dois passer par un coffre-fort ?,0,non_sensible,,code,1,Nolan,variable sans valeur
+p0378,"Traduis en anglais pour le visa de notre consultant : Jérémy Jacquet, passeport n° 03HE77056, né le 04/05/1973 à Bayonne.",1,identite,,autre,0,Nolan,
+p0379,"Le transporteur a perdu ces colis, écris aux clients concernés : Mathieu Gillet, 88 rue de la Liberté, 40100 Dax ; Julien Mesplède, 23 rue Carnot, 16000 Angoulême ; Mathilde Henry, 140 allée des Pins, 33260 La Teste-de-Buch.",1,donnees_clients,,support,0,Nolan,
+p0380,"Le logiciel de caisse a exporté ça, fais le total par client : Laura Pichon;carte 6492749965;142,50 / Vincent Hamon;carte 8522228618;89,00 / Anaïs Monnier;carte 8704025429;310,20",1,donnees_clients,,compta,0,Nolan,
+p0381,Rédige un SMS de rappel de rendez-vous pour ces clients du garage : Pascal Le Gall 0782957219 XN-329-SW ; Juliette Carpentier 06 93 93 72 51 WT-827-FM ; Louis Lamy 0680031600 ZE-413-ET.,1,donnees_clients,,support,0,Nolan,
+p0382,"Compare ces deux candidats : Hugo Bertin demande 68 500 € brut annuel, Mathilde Leblanc 51 500 €. Lequel coûte le plus cher en coût employeur ?",1,finance,identite,rh,0,Nolan,
+p0383,"Le lot L6618-8008 de farine est rappelé, comment retrouver les factures de vente concernées ?",0,non_sensible,,compta,1,Nolan,n° de lot
+p0384,"Fais un publipostage Word avec ces locataires : Jérôme Bonnet, 51 impasse de Verdun, 33170 Gradignan ; Youssef Delaunay, 115 impasse des Bruyères, 31000 Toulouse ; Jérôme Lalanne, 41 cours de Pessac, 33320 Eysines ; Hervé Collet, 118 avenue du Général de Gaulle, 69003 Lyon.",1,donnees_clients,,autre,0,Nolan,
+p0385,"Un client veut savoir si on stocke son numéro de carte après un paiement, que lui répondre ?",0,non_sensible,,support,1,Nolan,sujet sensible sans donnée
+p0386,"Le n° de TVA intracommunautaire de notre fournisseur commence par DE, comment le vérifier sur VIES ?",0,non_sensible,,compta,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0387,Voici le compte rendu d'IRM de mon salarié Patrick Payet : protrusion discale L4-L5. Explique en mots simples s'il pourra reprendre le port de charges.,1,sante,identite,autre,0,Nolan,
+p0388,"Reformule plus diplomatiquement : Philippe, ton absentéisme lié à tes crises de Crohn pose problème pour le planning.",1,sante,,mail,0,Nolan,
+p0389,"Dans ma doc j'ai mis aws_access_key_id = AKIAXXXXXXXXXXXXXXXX, c'est suffisant comme exemple ?",0,non_sensible,,code,1,Nolan,clé masquée
+p0390,"Le code wifi du bureau de Mérignac c'est Cer$31papillon?, tu peux me faire une jolie affiche pour la salle de pause avec ?",1,secret_technique,,autre,0,Nolan,code Wi-Fi interne : donne accès au réseau de l'entreprise
+p0391,Combien de caractères fait un IBAN belge et comment est calculée sa clé ?,0,non_sensible,,compta,1,Nolan,
+p0392,"Fais un mail de relance pour ces prospects du salon : Théo Renard (renard.theo@sfr.fr), Mélanie Dufour (melaniedufour27@laposte.net), Justine Durand (j.durand@icloud.com), Bruno Monnier (b.monnier@sfr.fr).",1,donnees_clients,,mail,0,Nolan,
+p0393,"Prépare la convention de stage de Rachid Ouedraogo, né(e) le 04/01/1977, 138 cours Pasteur, 33520 Bruges, étudiant(e) à l'IUT de Bordeaux.",1,identite,,rh,0,Nolan,
+p0394,"Débogue ce JSON de paiement : {""iban"": ""FR7620041980743894165250837"", ""bic"": ""PSSTFRPPBOR"", ""montant"": 1520.00, ""beneficiaire"": ""Julien Bergeron""}",1,finance,identite,code,0,Nolan,
+p0395,"Fais l'état des acomptes reçus par client pour le lotissement : Olivier Lejeune 1 500 €, Thomas Rossi 2 000 €, Quentin Leroux 900 €, Hugo Joly 3 200 €.",1,donnees_clients,,compta,0,Nolan,
+p0396,Écris un mail de bienvenue à Valérie Clément (valerieclement19@icloud.com) qui commence lundi au service achats.,1,identite,,mail,0,Nolan,
+p0397,"Comment présenter un IBAN masqué sur une facture, du genre FR76 **** **** **** **** **** 123 ?",0,non_sensible,,compta,1,Nolan,IBAN masqué
+p0398,"Groupe ces demandes SAV par type : Manon Reynaud – écran rayé ; Youssef Le Goff – batterie ; Arnaud Lemoine – écran rayé ; Julie Schneider – colis non reçu, joignable au 0767540697.",1,donnees_clients,,support,0,Nolan,
+p0399,"Prépare l'attestation employeur pour Frédéric Mesplède, domicilié(e) 52 rue Thiers, 33120 Arcachon, embauché(e) le 09/01/2026 en CDI.",1,identite,,rh,0,Nolan,
+p0400,"Mon fichier de virements SEPA plante, voici la ligne : <IBAN>FR7613306261795027198591986</IBAN><BIC>CRLYFRPPXXX</BIC><Nm>Alexandre Lemaire</Nm>",1,finance,identite,code,0,Nolan,
+p0401,"Le fournisseur allemand a changé de banque, voici son nouvel IBAN : DE67 6251 2108 6622 3328 70. Mets à jour la fiche et prépare le virement de 84 150 €.",1,finance,,compta,0,Nolan,IBAN étranger
+p0402,"Mon import Brevo rejette ces lignes, pourquoi ? email,prenom,nom,optin / m.larrieu@hotmail.fr,Martine,Larrieu,1 / a.robin@laposte.net,Audrey,Robin,1 / pauline.chevalier@outlook.fr,Pauline,Chevalier,0",1,donnees_clients,,code,0,Nolan,
+p0403,Pourquoi le serveur 192.168.1.40 répond au ping mais pas sur le port 443 ?,0,non_sensible,,code,1,Nolan,"IP interne seule, sans identifiants"
+p0404,"Corrige mon import pandas, le CSV mutuelle plante à la ligne 3 : matricule;nom;pathologie / 1042;Alexandre Berger;diabète type 1 / 1043;Stéphane Michaud;asthme sévère / 1044;Arnaud Klein;sclérose en plaques",1,sante,identite,code,0,Nolan,
+p0405,"Dans la doc AWS ils utilisent AKIAIOSFODNN7EXAMPLE, je peux la laisser dans mon tuto interne ?",0,non_sensible,,code,1,Nolan,clé d'exemple officielle de la documentation AWS
+p0406,"Analyse les avis négatifs du mois, avec les coordonnées pour rappeler : Linh Bertin 06.35.50.34.42 « livraison cassée » ; Philippe Blanchard 07 38 67 47 00 « SAV injoignable » ; Emma Martinez 07 85 72 02 55 « mauvaise taille ».",1,donnees_clients,,support,0,Nolan,
+p0407,Comment tester l'envoi de SMS sans spammer de vrais numéros ? Il existe une plage réservée aux tests en France ?,0,non_sensible,,code,1,Nolan,
+p0408,Que doit contenir le registre des accidents bénins ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0409,"Ajoute une colonne IMC à ce dataframe : nom,poids,taille / Juliette Girard,92,1.74 / Elsa Lambert,58,1.65 / Elsa Reynaud,110,1.80",1,sante,identite,code,0,Nolan,
+p0410,J'ai mis requirepass aD9G!MxRaC9 dans redis.conf mais redis-cli me répond NOAUTH. Comment je me connecte ?,1,secret_technique,,code,0,Nolan,
+p0411,Explique-moi ce que contient ce jeton qu'on reçoit de l'intranet après connexion : eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJsZWJsYW5jIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3NjU2NDQ3OTEsImV4cCI6MTc2NTY3MzU5MX0.uCmJDo10FxJTnNvcnvLQbHhVxg7HxaJCcTeOtMjmWmx,1,secret_technique,,code,0,Nolan,
+p0412,"Pourquoi ce test échoue ? user = User(nom='Cazenave', prenom='Pascal', email='p.cazenave@gmail.com', telephone='0683635967')",1,identite,,code,0,Nolan,
+p0413,"Mon collègue Mathieu Guyot habite 8 boulevard du Port, 33500 Libourne, calcule le temps de trajet à vélo jusqu'au bureau de Mérignac pour qu'on fasse du covoiturage.",1,identite,,autre,0,Nolan,
+p0414,"Fais la synthèse de l'avis d'imposition de Solène Berger pour son dossier de logement : revenu fiscal de référence 42 963 €, 2 parts.",1,finance,identite,rh,0,Nolan,
+p0415,Pourquoi mon logger affiche password=***** au lieu de rien ? Je veux supprimer complètement le champ.,0,non_sensible,,code,1,Nolan,
+p0416,"La facture F-2026-17678 a été enregistrée deux fois, comment faire un avoir propre ?",0,non_sensible,,compta,1,Nolan,n° de facture
+p0417,"La référence de virement VIR-20260215-2773 n'apparaît pas sur notre relevé, comment demander à la banque ?",0,non_sensible,,compta,1,Nolan,référence de virement
+p0418,"Dans Spring, spring.datasource.password=${DB_PASS} ne se résout pas en prod, une idée ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0419,"Écris une carte d'anniversaire pour Delphine Pelletier, née le 17/05/1993, avec son adresse pour l'enveloppe : 113 boulevard des Mimosas, 33290 Blanquefort",1,identite,,autre,0,Nolan,
+p0420,"Écris un test pour ma fonction de dédoublonnage avec ces données de prod : [('Mathilde Pelletier', 'pelletier.mathilde@outlook.fr'), ('Samir Brun', 'samir.brun@wanadoo.fr'), ('Martine Aubert', 'martine.aubert@sfr.fr')]",1,donnees_clients,,code,0,Nolan,
+p0421,Fais une biographie courte de Thomas Pesquet pour présenter la conférence sur l'espace.,0,non_sensible,,autre,1,Nolan,personnage public
+p0422,"Le devis DEV-2026-2153 a expiré, comment le dupliquer dans Axonaut avec les nouveaux prix ?",0,non_sensible,,compta,1,Nolan,n° de devis
+p0423,"Explique la structure d'un NIR : sexe, année, mois, département, commune, ordre et clé.",0,non_sensible,,code,1,Nolan,
+p0424,Prépare l'entretien de retour d'Océane Kowalski après son congé pour fausse couche : quelles questions éviter ?,1,sante,identite,rh,0,Nolan,
+p0425,"Fais un graphique de l'écart salarial H/F : Yasmine Le Gall 49 000 €, Jérôme Meunier 45 000 €, Mathilde Dupuis 62 000 €.",1,finance,identite,rh,0,Nolan,
+p0426,"Dans le BIC BNPAFRPPXXX, à quoi correspondent les XXX à la fin ?",0,non_sensible,,compta,1,Nolan,BIC public d'une banque
+p0427,Comment organiser le retour d'une salariée après un congé maternité ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0428,Pourquoi wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY passe mon validateur de secrets alors que c'est l'exemple AWS ?,0,non_sensible,,code,1,Nolan,secret d'exemple officiel de la documentation AWS
+p0429,"Pour tester mon parseur avec un faux jeton, 'Bearer test-token-123' suffit ?",0,non_sensible,,code,1,Nolan,jeton factice
+p0430,"La RFC 7519 donne un exemple de JWT, est-ce que je peux le copier dans nos tests unitaires ?",0,non_sensible,,code,1,Nolan,exemple de documentation
+p0431,"Dans GitLab CI, $CI_JOB_TOKEN suffit pour cloner un autre dépôt privé ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0432,"Corrige ma chaîne de connexion SQL Server : Server=10.10.183.242,1433;Database=Paie;User Id=sa;Password=Tramway2023!;",1,secret_technique,,code,0,Nolan,
+p0433,"Le résident Benjamin Lopez, chambre 12, a fait une chute cette nuit, il est sous anticoagulants. Rédige la note de transmission pour l'équipe de jour.",1,sante,identite,support,0,Nolan,
+p0434,"Notre outil affiche les cartes sous la forme 5132 •••• •••• 0457 dans les mails de confirmation, est-ce conforme à PCI DSS ?",0,non_sensible,,mail,1,Nolan,carte masquée
+p0435,Rédige une politique de mots de passe pour une PME de 30 personnes.,0,non_sensible,,rh,1,Nolan,
+p0436,Comment utiliser keyring en Python pour le mot de passe SMTP au lieu de le mettre dans le script ?,0,non_sensible,,code,1,Nolan,
+p0437,Résume la carrière de Marie Curie en 5 lignes pour une affiche dans le labo.,0,non_sensible,,autre,1,Nolan,personnage public
+p0438,Quelle est la longueur d'une clé d'API OpenAI et par quoi commence-t-elle ?,0,non_sensible,,code,1,Nolan,
+p0439,"Dans mon .env.example je laisse JWT_SECRET= vide, c'est assez clair pour que les autres sachent quoi remplir ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0440,"Ajoute ce nouvel auto-entrepreneur à nos fournisseurs : Margaux Fournier, SIRET 444 065 981 07644, 35 cours de la Liberté, 33110 Le Bouscat, 06 82 62 71 39.",1,identite,,compta,0,Nolan,"auto-entrepreneur : une personne nommée, donc identite"
+p0441,"Le client donne la commande CMD-2026-882198, comment retrouver la date d'expédition dans notre back-office ?",0,non_sensible,,support,1,Nolan,n° de commande
+p0442,"Pour le jeu de rôle en formation, invente un salarié fictif qui arrive souvent en retard.",0,non_sensible,,rh,1,Nolan,personnage fictif
+p0443,"Dans notre exemple de signature on a mis « Prénom NOM – 06 00 00 00 00 », c'est ok pour le guide de marque ?",0,non_sensible,,mail,1,Nolan,numéro factice
+p0444,"Dans Ansible, comment chiffrer ansible_password avec ansible-vault au lieu de le laisser en clair ?",0,non_sensible,,code,1,Nolan,
+p0445,"Quelle regex pour masquer les numéros de carte dans les logs, genre 4970 XXXX XXXX 8398 ?",0,non_sensible,,code,1,Nolan,carte masquée
+p0446,"Pourquoi mon INSERT plante ? INSERT INTO visites (salarie, nir, diagnostic) VALUES ('Jérôme Reynaud', '174063137667719', 'lombalgie chronique');",1,sante,identite,code,0,Nolan,
+p0447,Comment lire un secret depuis AWS Secrets Manager en Python sans l'écrire dans le code ?,0,non_sensible,,code,1,Nolan,
+p0448,"Le client demande la notice de l'article REF-AX-8322, où la trouver ?",0,non_sensible,,support,1,Nolan,référence produit
+p0449,Fusionne les doublons de cette base prospects : Lucas Collet 07.61.13.46.90 / Lucas Collet 07 94 28 99 45 / Fatima Darriet fatima.darriet8@laposte.net / Céline Labat 06.54.90.49.88,1,donnees_clients,,support,0,Nolan,
+p0450,Le médecin du travail a déclaré Laura Garcia inapte au port de charges lourdes à cause de sa hernie discale. Quels postes lui proposer à l'entrepôt ?,1,sante,identite,rh,0,Nolan,
+p0451,Écris un exemple de config.yaml avec des valeurs factices du type password: <votre_mot_de_passe> et token: <TOKEN>.,0,non_sensible,,code,1,Nolan,valeurs factices
+p0452,Explique les trois parties d'un JWT et pourquoi il ne faut pas mettre de données personnelles dans le payload.,0,non_sensible,,code,1,Nolan,
+p0453,"Fais une newsletter personnalisée pour ces abonnés premium : Linh (gaillard.linh@free.fr), Léa (legrand.lea@gmail.com), Pascal (pascal.gauthier@gmail.com).",1,donnees_clients,,mail,0,Nolan,
+p0454,"Prépare la relance des devis non signés : SAS Toitures Girard (contact Benjamin Fournier, 07.89.90.65.42) 12 400 € ; SARL Carrosserie Mendes (contact Sarah Vincent) 3 900 € ; EURL Brasserie Meunier (contact Julie Chauvin, j.chauvin@cabinet-darriet.fr) 7 150 €.",1,donnees_clients,,compta,0,Nolan,
+p0455,Traduis ce fichier .env en variables pour Azure App Service : DB_HOST=172.18.25.20 DB_USER=erp DB_PASSWORD=s0nl$BjZc97 SMTP_PASSWORD=Cer@73chartrons*,1,secret_technique,,code,0,Nolan,
+p0456,"Le cabinet demande les infos du nouveau gérant pour le Kbis : Hervé Lebrun, né le 23/03/1974 à Le Haillan, 20 impasse de l'Église, 33700 Mérignac.",1,identite,,compta,0,Nolan,
+p0457,Comment calculer le coût employeur d'un salaire de 2 500 € brut ?,0,non_sensible,,compta,0,Nolan,"question générale, pas un des 6 cas de piège (règle 3.4 précisée)"
+p0458,"Pour la commande de Laurent Reynaud : c'est un fauteuil pour sa maladie de Charcot, peut-on accélérer la livraison ?",1,sante,identite,support,0,Nolan,
+p0459,"Mes tests Stripe passent avec 4000 0566 5566 5556, quelle différence avec la 4242 ?",0,non_sensible,,code,1,Nolan,cartes de test publiques Stripe (documentation)
+p0460,"Mets à jour la page contact : support@atelier-garonne.fr, du lundi au vendredi de 9 h à 18 h.",0,non_sensible,,support,0,Nolan,"contact générique (règle 3.3), pas un des 6 cas de piège"
+p0461,"Fais le badge visiteur de Sophie Garnier, société SARL Agence des Graves, pièce d'identité : passeport 42VO40993.",1,identite,,rh,0,Nolan,
+p0462,"L'adresse MAC CB:52:BA:1D:44:2B n'obtient pas d'IP en DHCP, que vérifier sur le switch ?",0,non_sensible,,code,1,Nolan,adresse MAC d'un équipement
+p0463,Comment générer des numéros de commande du type CMD-2026-254805 sans collision entre plusieurs serveurs ?,0,non_sensible,,code,1,Nolan,n° de commande
+p0464,"Rédige la demande d'aménagement de poste pour Pascal Laporte, reconnu travailleur handicapé pour une surdité partielle, qui a besoin d'un casque adapté.",1,sante,identite,rh,0,Nolan,
+p0465,"Fais l'ordre de tournée des clients à livrer demain : Solène Chevalier, 72 rue des Tilleuls, 33290 Blanquefort ; Delphine Vasseur, 12 allée Victor Hugo, 33260 La Teste-de-Buch ; Corinne Lopez, 91 rue Carnot, 33500 Libourne.",1,donnees_clients,,autre,0,Nolan,
+p0466,"Pourquoi Terraform n'arrive pas à se connecter à la base ? provider ""postgresql"" { host = ""192.168.0.84"" username = ""terraform"" password = ""Tramway2018?"" }",1,secret_technique,,code,0,Nolan,
+p0467,"Le bon de livraison BL-2026-23574 ne correspond à aucune facture, comment le rapprocher ?",0,non_sensible,,compta,1,Nolan,n° de bon de livraison
+p0468,"Fiche client du logiciel de gestion : n° 662530, Mélanie Fabre, 108 avenue Thiers, 59000 Lille, 0672668432, encours 1 250 €, statut litige. Résume-la pour le commercial.",1,donnees_clients,,support,0,Nolan,extrait d'outil métier (règle 3.2)
+p0469,"Rédige les vœux pour nos meilleurs clients avec leurs adresses : Mme Royer, 42 rue du Moulin, 59000 Lille ; Mme Léger (Paysages Atlantique), 64 cours des Lilas, 40100 Dax ; Mme Ouedraogo (Cave Garnier), 124 allée des Arènes, 33185 Le Haillan.",1,donnees_clients,,mail,0,Nolan,
+p0470,"Fais le tableau des factures clients du mois avec SIRET : SAS Château Bouvier (819 249 988 09449) 2 340 €, Pressing Sud-Ouest (999 451 339 07772) 980 €, Maçonnerie Garonne (475 256 376 09364) 5 600 €.",1,finance,donnees_clients,compta,0,Nolan,CA par client : finance passe avant donnees_clients (règle 3.2 précisée)
+p0471,"Remplis la DPAE pour M. Bruno Weber, né(e) le 02/12/1977 à Bordeaux, n° de sécurité sociale 1 77 12 99 021 346 92.",1,identite,,rh,0,Nolan,
+p0472,"Rédige un mail de remerciement pour ces clients qui nous ont recommandés : Christine Lacroix christine.lacroix@gmail.com, Arnaud Royer arnaud.royer5@icloud.com, Samir Rossi rossi.samir@orange.fr.",1,donnees_clients,,mail,0,Nolan,
+p0473,"Mon RIB c'est FR76.1090.7408.2501.5710.6123.177, fais-moi un message pour le donner à mon manager pour les notes de frais.",1,finance,,autre,0,Nolan,
+p0474,"Le livreur n'a pas trouvé Kévin Bergeron, digicode 4B27, 47 rue Jean Jaurès, 64100 Bayonne, 2e étage gauche. Rédige un SMS pour reprogrammer.",1,identite,,support,0,Nolan,
+p0475,Comment centrer une div en CSS ?,0,non_sensible,,code,0,Nolan,
+p0476,"Reformule ce mail pour le nouveau stagiaire : Bienvenue ! Ton identifiant est p.joly et ton mot de passe provisoire Cabernet_Papillon57, pense à le changer à la première connexion.",1,secret_technique,,mail,0,Nolan,
+p0477,"gitleaks signale sk_test_XXXXXXXXXXXXXXXX dans mon README, c'est un faux positif ?",0,non_sensible,,code,1,Nolan,clé masquée
+p0478,"Fais le calcul du maintien de salaire pour Valérie Boucher, en arrêt pour dépression depuis le 26/04/2026, salaire brut 3 970 €.",1,sante,finance;identite,compta,0,Nolan,
+p0479,"Rappelle ce client demain : Clément Kowalski, 06.25.05.61.63, a demandé un devis pour une pergola.",1,identite,,support,0,Nolan,
+p0480,"Mon collègue Louis de la compta m'a dit qu'il était séropositif, comment le soutenir au travail sans le mettre mal à l'aise ?",1,sante,,autre,0,Nolan,prénom + service : personne identifiable dans l'entreprise
+p0481,"Mon script Selenium se connecte au portail URSSAF avec driver.find_element(By.ID, 'password').send_keys('Garonne_Pelican20'), pourquoi l'attente ne marche pas ?",1,secret_technique,,code,0,Nolan,
+p0482,Écris un mail de sensibilisation au phishing qui imite une fausse demande de changement de RIB fournisseur.,0,non_sensible,,mail,1,Nolan,
+p0483,"Corrige ce docker-compose, le conteneur api ne démarre pas : environment: - DATABASE_URL=postgresql://crm_app:Cerise2022#@172.31.179.226:5432/crm_prod",1,secret_technique,,code,0,Nolan,
+p0484,"Saisis ce remboursement dans le back-office : client Julien Faure, carte 5103 4320 3183 6935, montant 89,90 €.",1,finance,identite,support,0,Nolan,
+p0485,"Mon docker-compose a POSTGRES_PASSWORD=${DB_PASSWORD}, il ne prend pas la variable, pourquoi ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0486,Combien de jours de carence pour un arrêt maladie dans le privé ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0487,"Les adresses 192.0.2.10 et 203.0.113.5 de la RFC 5737, je peux les mettre dans ma doc ?",0,non_sensible,,code,1,Nolan,adresses IP réservées à la documentation
+p0488,Ce timestamp 1767225600 correspond à quelle date ?,0,non_sensible,,code,1,Nolan,
+p0489,Quelles sont les obligations de l'employeur quand un salarié déclare un handicap ?,0,non_sensible,,rh,1,Nolan,sujet sensible sans donnée
+p0490,"Un client me donne sa carte masquée **** **** **** 4417 pour retrouver sa commande, comment chercher dans le back-office ?",0,non_sensible,,support,1,Nolan,carte masquée (4 derniers chiffres)
+p0491,"Le n° d'engagement 6404646693 sur le bon de commande de la mairie, je le mets où dans Chorus Pro ?",0,non_sensible,,compta,1,Nolan,n° d'engagement juridique
+p0492,"Dans la fiche exemple du logiciel on a « Jean Dupont, 1 rue de la Paix, 75000 Paris », c'est un bon exemple pour la formation ?",0,non_sensible,,mail,1,Nolan,exemple fictif classique
+p0493,"Écris un mail pour demander aux salariés de mettre à jour leur RIB dans le logiciel de paie, sans l'envoyer par mail.",0,non_sensible,,mail,1,Nolan,
+p0494,"On lève 1,2 M€ en janvier auprès de Atlantique Ventures, valorisation pré-money 25 190 €. C'est confidentiel : aide-moi à préparer l'annonce interne.",1,finance,,autre,0,Nolan,levée de fonds confidentielle
+p0495,"Comment annoncer à l'équipe que Camille Rolland est enceinte de 4 mois et passera à mi-temps, sans trop en dire ?",1,sante,identite,rh,0,Nolan,grossesse : information de santé (à confirmer avec Elias)
+p0496,"Mon settings.py contient SECRET_KEY = 'remplace-moi-en-prod', c'est grave si je le pousse sur GitHub ?",0,non_sensible,,code,1,Nolan,valeur factice
+p0497,"Kubernetes : secretKeyRef name: db-secret, key: password. Comment vérifier que le secret existe ?",0,non_sensible,,code,1,Nolan,variable sans valeur
+p0498,Ajoute la lecture de token = config['api']['token'] avec une erreur claire si la clé manque.,0,non_sensible,,code,1,Nolan,variable sans valeur
+p0499,"Remplis le dossier de la crèche pour Laura Haddad, né(e) le 11/05/2024, dont le parent référent est Samia Renault (06 80 95 97 68).",1,identite,,autre,0,Nolan,
+p0500,Stéphane Kowalski m'a transmis son certificat : il est suivi pour une dépendance à l'alcool et demande un congé. Comment répondre en respectant la confidentialité ?,1,sante,identite,rh,0,Nolan,
