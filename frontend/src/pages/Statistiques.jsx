@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { recupererStats } from '../api'
+import { ErreurApi, recupererStats } from '../api'
 import { LIBELLES_ACTION, LIBELLES_DETECTEUR } from '../libelles'
 import './Statistiques.css'
 
@@ -157,9 +157,18 @@ function Statistiques() {
         setStats(resultat)
         setErreur(null)
       })
-      .catch(() => {
-        if (!ignorer) {
-          setErreur("Impossible de joindre l'API. Elle est peut-être arrêtée (docker compose up).")
+      .catch((e) => {
+        if (ignorer) return
+        if (e instanceof ErreurApi && e.statut === 404) {
+          // L'API répond mais ne connaît pas /stats : elle tourne avec un ancien code
+          setErreur(
+            "L'API ne connaît pas encore GET /stats : relancez-la avec le dernier code " +
+              '(git pull, puis Ctrl+C et npm start, ou docker compose up -d --build).',
+          )
+        } else if (e instanceof ErreurApi) {
+          setErreur(`Erreur de l'API (${e.statut}) : ${e.message}`)
+        } else {
+          setErreur("Impossible de joindre l'API. Elle est peut-être arrêtée.")
         }
       })
     return () => {
