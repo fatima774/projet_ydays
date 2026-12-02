@@ -5,6 +5,14 @@ Tout tourne sur **un seul PC Windows**.
 
 Démo réussie le 02/12/2026 (séance 3), sur le PC de Fati, avec XAMPP à la place de Docker.
 
+**L'alerte arrive dans la liste** (première ligne, poste DESKTOP-ONN0C9A) :
+
+![Alerte IBAN reçue dans la liste des alertes](demo-alerte.png)
+
+**Clic sur la ligne : le détail de l'alerte**, avec l'IBAN masqué :
+
+![Détail de l'alerte IBAN](demo-detail.png)
+
 ## Ce qu'il faut sur le PC
 
 - **Git** et le dépôt cloné
