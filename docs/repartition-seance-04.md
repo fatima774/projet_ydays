@@ -23,7 +23,7 @@ Ce qu'on veut en fin de séance :
 | --- | --- | --- |
 | ★ | Mettre sa branche à jour avec `main` avant de coder (`git pull origin main`) | Le projet démarre chez chacun, tests verts |
 | ★ | **Une PR = une revue GitHub par une autre filière**, avec les tests (onglet *Checks*) au vert. Personne ne fusionne sa propre PR | Toutes les PR fusionnées dans la journée ont une revue « Approve » |
-| ★ | Les commits sont faits **à son nom** (pas de PR qui regroupe le travail d'un autre sans le dire) | Chacun a au moins un commit dans la journée |
+| ★ | Chacun pousse son travail **depuis son propre compte GitHub**, pour que tout le monde soit visible dans l'historique | Chacun a au moins un commit dans la journée |
 
 Binômes de relecture proposés (une autre filière relit) :
 
@@ -78,7 +78,7 @@ Binôme : Arno.
 | | Tâche | Terminée quand… |
 | --- | --- | --- |
 | ★ | Routes `GET /reglages` et `PUT /reglages` dans l'API (action par type de donnée, stockée en base) + tests dans `backend/test/` + `docs/api.md` | `npm test` vert avec les nouveaux tests |
-| ★ | Fermer la carte #94 (`GET /stats`, faite dans la PR #130), et pousser ses commits **à son nom** (#24) | Carte fermée, au moins un commit de Yarkin dans `main` |
+| ★ | Pousser ses commits depuis son propre compte GitHub, pour que son travail soit visible (ferme #24 de la séance 2) | Au moins un commit de Yarkin dans `main` |
 
 Binôme : Fati. Le proxy lira ces réglages en séance 5 (Cyber).
 
