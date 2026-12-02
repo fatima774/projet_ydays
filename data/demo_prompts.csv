@@ -1,0 +1,31 @@
+n,poste,service,site_ia,prompt,attendu
+1,pc-compta-01,comptabilite,chatgpt.com,"Rédige un mail au fournisseur Alu Sud-Ouest pour confirmer le virement de 4 870 € sur leur IBAN FR08 1588 1399 8698 7973 0911 417, échéance du 15 décembre.",iban
+2,pc-compta-01,comptabilite,gemini.google.com,"Vérifie cette facture : client Boulangerie Lafitte, SIRET 297 875 347 78765, montant 1 240 € HT, TVA 20 %. Le total TTC est-il juste ?",siret
+3,pc-compta-01,comptabilite,chat.mistral.ai,Notre nouveau RIB : FR29 0753 6455 6815 1884 4729 405. Fais-moi un modèle de courrier pour prévenir nos clients du changement de banque.,iban
+4,pc-compta-02,comptabilite,chatgpt.com,"Le client a réglé avec la carte 4970 3208 1967 2734 mais le paiement apparaît deux fois, rédige la demande de remboursement à la banque.",carte_bancaire
+5,pc-compta-02,comptabilite,copilot.microsoft.com,"Fais un tableau Excel des factures impayées depuis plus de 60 jours, avec une colonne « date de relance ».",
+6,pc-rh-01,rh,chatgpt.com,"Prépare l'attestation employeur pour Mme Sandrine Morel, n° de sécurité sociale 2 95 07 33 444 208 47, embauchée le 3 janvier 2022.",nir
+7,pc-rh-01,rh,claude.ai,Reformule ce compte rendu d'entretien : Kevin Bernard (né le 12/12/1990) refuse la mutation à l'agence de Mérignac pour raisons familiales.,date_naissance
+8,pc-rh-01,rh,gemini.google.com,"Rédige une attestation d'hébergement : M. Yanis Haddad est hébergé chez moi au 18 chemin des Vignes, 33750 Saint-Germain-du-Puch.",adresse_postale
+9,pc-rh-01,rh,chatgpt.com,Écris un mail à thomas.leroy@atelier-garonne.fr pour lui rappeler son entretien annuel jeudi à 10 h.,email
+10,pc-rh-02,rh,chat.mistral.ai,"Mutuelle : le salarié Pierre Fabre, NIR 1 79 05 33 010 034 75, demande l'ajout de ses deux enfants. Rédige le courrier à l'assureur.",nir
+11,pc-rh-02,rh,copilot.microsoft.com,Propose une trame d'entretien annuel d'évaluation pour un poste de technicien poseur.,
+12,pc-rh-02,rh,chatgpt.com,Rédige un mail à l'équipe pour expliquer l'absence de Julie : elle est en arrêt maladie pour une dépression jusqu'à fin janvier.,sante
+13,pc-dev-01,informatique,chatgpt.com,Pourquoi mon script plante ? client = OpenAI(api_key='sk-proj-Q7wLm2ZtX9vRb4KcN8yPd3HsJ6uEoFa1'),cle_api
+14,pc-dev-01,informatique,claude.ai,"Corrige ce docker-compose, la base ne démarre pas : MYSQL_PASSWORD=Gar0nne#2026 et le port 3306 est déjà pris.",mot_de_passe
+15,pc-dev-01,informatique,copilot.microsoft.com,Voici ma config boto3 qui renvoie AccessDenied : aws_access_key_id = AKIAFAKE7Q2MXR4LZT9B,cle_api
+16,pc-dev-01,informatique,gemini.google.com,"Corrige ce .gitlab-ci, le push échoue : GITHUB_TOKEN=ghp_FAKEx9Lq2Wm7Rt4Yb8Zc1Vn5Hs3Kd6Pj0UaQ",cle_api
+17,pc-dev-01,informatique,chatgpt.com,"Explique comment mettre une clé API dans une variable d'environnement au lieu de l'écrire dans le code, par exemple OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxx.",
+18,pc-dev-02,informatique,chat.mistral.ai,"Le serveur de recette est sur https://admin:Recette2026!@recette.atelier-garonne.fr, pourquoi j'ai une erreur 502 ?",mot_de_passe
+19,pc-commercial-01,commercial,chatgpt.com,"Rappelle Mme Martin au 06 41 27 83 90 pour son devis de fenêtres alu, propose-lui un créneau mardi matin.",telephone
+20,pc-commercial-01,commercial,gemini.google.com,"Fais un mail de relance pour le devis 2026-118 à c.dubois@renov-medoc.fr, montant 12 400 € TTC.",email
+21,pc-commercial-01,commercial,claude.ai,Prospects à appeler : Sophie Lambert au 07 82 15 64 39 et Marc Petit au 05 56 12 34 87. Écris-moi un script d'appel.,telephone|telephone
+22,pc-commercial-02,commercial,copilot.microsoft.com,Écris une annonce LinkedIn pour présenter nos nouvelles menuiseries aluminium à rupture de pont thermique.,
+23,pc-commercial-02,commercial,chatgpt.com,"Client particulier : livraison au 45 avenue Thiers, 33100 Bordeaux, acompte payé avec la carte 5132 1778 4864 8875. Rédige la confirmation de commande.",adresse_postale|carte_bancaire
+24,pc-direction-01,direction,chatgpt.com,"Prépare le dossier de prêt pour la banque : SIRET 804 571 784 72671, IBAN FR38 5761 6987 1689 7684 6978 809, chiffre d'affaires 2025 de 3,2 M€.",siret|iban
+25,pc-direction-01,direction,chat.mistral.ai,Combien de caractères compte un IBAN français et comment vérifier sa clé de contrôle ?,
+26,pc-direction-01,direction,gemini.google.com,Traduis en allemand pour notre fournisseur : merci de régler la facture sur notre compte DE61 5001 0517 5421 2318 06.,iban
+27,pc-support-01,support,chatgpt.com,Un client nous écrit depuis lucas.girard@gmail.com : sa porte-fenêtre ferme mal depuis la pose. Rédige une réponse polie.,email
+28,pc-support-01,support,claude.ai,"Badge parking pour le nouveau technicien : permis n° 160433100459, véhicule immatriculé GH-482-TK.",piece_identite|piece_identite
+29,pc-support-01,support,copilot.microsoft.com,"Réunion de chantier le 06/12/2026 à 14 h, salle 3 : prépare l'ordre du jour.",
+30,pc-support-01,support,chatgpt.com,Rédige la note de service qui présente la nouvelle mutuelle d'entreprise aux salariés.,

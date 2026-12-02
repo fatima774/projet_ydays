@@ -78,6 +78,27 @@ Puis, sur le PC de test :
 2. Ouvrir http://mitm.it et installer le certificat mitmproxy.
 3. Coller un faux IBAN dans ChatGPT : l'alerte s'affiche dans le terminal et l'événement est écrit dans `logs/evenements.jsonl`.
 
+## Tests
+
+Ils tournent automatiquement sur chaque pull request (onglet *Actions*, `.github/workflows/tests.yml`). Une PR rouge ne se fusionne pas. En local, depuis la racine :
+
+```bash
+pip install pyyaml pytest
+python rules/m1_detect.py --test      # exemples des règles M1
+python -m pytest                      # detect() (+ Presidio s'il est installé)
+cd backend && npm test                # API
+```
+
+## Remplir le tableau de bord sans le proxy
+
+Pour tester les écrans ou répéter la démo, avec l'API lancée (`docker compose up`) :
+
+```bash
+python scripts/rejouer_demo.py            # 30 prompts de démo → POST /events
+python scripts/rejouer_demo.py --essai    # affiche les événements sans les envoyer
+python scripts/rejouer_demo.py --etaler 7 # dates réparties sur 7 jours (page statistiques)
+```
+
 ## Cadre d'utilisation
 
 Le proxy lit le contenu des messages. Il ne tourne **que sur des PC de test**, avec **de fausses données**. Aucun trafic réel d'une personne n'est intercepté. Voir `docs/README.md`.
