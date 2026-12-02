@@ -41,7 +41,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from mitmproxy import ctx, http
+from mitmproxy import ctx, http, tls
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHIER_EVENEMENTS = RACINE / "logs" / "evenements.jsonl"
@@ -194,6 +194,19 @@ def charger_sites(fichier: Path = FICHIER_SITES) -> list[dict]:
 
 
 SITES = charger_sites()
+
+
+def charger_domaines_ia(fichier: Path = FICHIER_SITES) -> list[str]:
+    """Tous les domaines du YAML, même ceux des sites dont le chemin n'est pas encore trouvé :
+    ce sont les seules connexions que le proxy ouvre (voir tls_clienthello)."""
+    import yaml
+
+    with open(fichier, encoding="utf-8") as flux:
+        config = yaml.safe_load(flux)
+    return sorted({d for site in config.get("sites", []) for d in site.get("domaines", [])})
+
+
+DOMAINES_IA = charger_domaines_ia()
 
 
 def domaine_ok(hote: str, domaine: str) -> bool:
@@ -502,10 +515,26 @@ def load(loader) -> None:
         "cs_masquer", bool, True,
         "Remplacer les données « masquer » (et « bloquer » si cs_bloquer=false) par [IBAN], [EMAIL]… avant l'envoi",
     )
+    loader.add_option(
+        "cs_seulement_ia", bool, True,
+        "Ne déchiffrer que le trafic vers les IA de sites_ia.yaml (le reste passe sans être lu) ; "
+        "false = tout déchiffrer, pour capturer un nouveau site dans mitmweb",
+    )
     ctx.log.info(
         f"[CyberSentinel] {len(SITES)} site(s) surveillé(s) d'après {FICHIER_SITES.name} : "
         + ", ".join(s["id"] for s in SITES)
     )
+
+
+def tls_clienthello(data: tls.ClientHelloData) -> None:
+    """RGPD et fiabilité : une connexion HTTPS vers un site qui n'est pas une IA n'est pas
+    déchiffrée, elle passe telle quelle (banque, messagerie, mises à jour…). Le certificat
+    de mitmproxy ne sert donc que pour les IA."""
+    if not ctx.options.cs_seulement_ia:
+        return
+    hote = data.client_hello.sni or (data.context.server.address or ("",))[0] or ""
+    if not any(domaine_ok(hote.lower(), d) for d in DOMAINES_IA):
+        data.ignore_connection = True
 
 
 def running() -> None:

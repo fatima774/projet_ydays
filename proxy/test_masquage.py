@@ -158,5 +158,27 @@ verifier("Gemini : même taille, autres champs intacts",
          len(decode) == len(message) and f.request.urlencoded_form["ofs"] == "3")
 verifier("Gemini : événement « masquer »", actions() == ["masquer"], str(actions()))
 
+# --- Tous les navigateurs : seul le trafic des IA est déchiffré ----------------
+import types  # noqa: E402
+
+
+def poignee(sni):
+    """Début de connexion HTTPS (ClientHello) vers `sni`."""
+    return types.SimpleNamespace(client_hello=types.SimpleNamespace(sni=sni), ignore_connection=False,
+                                 context=types.SimpleNamespace(server=types.SimpleNamespace(address=(sni, 443))))
+
+
+TCTX.configure(TCTX.options, cs_seulement_ia=True)
+for hote, ouvert in [("chatgpt.com", True), ("ab.chatgpt.com", True), ("geminiweb-pa.clients6.google.com", True),
+                     ("chat.deepseek.com", True), ("www.labanquepostale.fr", False), ("mail.google.com", False),
+                     ("faux-chatgpt.com", False)]:
+    d = poignee(hote)
+    cs.tls_clienthello(d)
+    verifier(f"{hote} : {'déchiffré' if ouvert else 'passe sans être lu'}", d.ignore_connection == (not ouvert))
+TCTX.configure(TCTX.options, cs_seulement_ia=False)
+d = poignee("www.labanquepostale.fr")
+cs.tls_clienthello(d)
+verifier("cs_seulement_ia=false : tout est déchiffré (captures)", d.ignore_connection is False)
+
 print(f"\n{echecs} échec(s)")
 sys.exit(1 if echecs else 0)

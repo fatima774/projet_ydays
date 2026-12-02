@@ -27,6 +27,8 @@ mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true --set 
 
 Si l'API ne répond pas, le proxy continue et garde les événements dans `logs/evenements.jsonl`. Ils sont renvoyés automatiquement dès que l'API répond (à la requête suivante ou au redémarrage du proxy), sans doublon : l'id de chaque événement enregistré par l'API est noté dans `logs/envoyes.txt` (ceux qu'elle refuse comme invalides, dans `logs/refuses.txt`). Supprimer `envoyes.txt` n'est pas grave : l'API répond 409 pour ceux qu'elle a déjà, et ils ne sont pas dupliqués. `--set cs_api=` désactive l'envoi. Tests : `python proxy/test_renvoi.py`.
 
+**Seulement les IA (`cs_seulement_ia`, activé par défaut) :** une connexion HTTPS vers un site qui n'est pas dans `rules/sites_ia.yaml` n'est pas déchiffrée, elle passe telle quelle. Pour capturer un nouveau site dans mitmweb : `--set cs_seulement_ia=false`. Installer l'agent sur un poste (tous les navigateurs) : `docs/installation-poste.md`.
+
 ## Documents liés
 
 - `docs/captures-sites-ia.md` : où passe le prompt sur chaque site.
