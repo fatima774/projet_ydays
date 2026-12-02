@@ -1,0 +1,50 @@
+# Paquets PyPI connus, utilisés par M2-03 (nom proche d'un paquet connu).
+# Liste de départ : une quarantaine de noms, dont la plupart ont été vérifiés
+# sur pypi.org. À remplacer par le top 1000 de PyPI quand pypistats.org
+# sera accessible (voir rules/m2.yaml).
+requests
+urllib3
+certifi
+idna
+charset-normalizer
+setuptools
+pip
+wheel
+six
+packaging
+typing-extensions
+python-dateutil
+pytz
+colorama
+jellyfish
+numpy
+pandas
+scipy
+matplotlib
+scikit-learn
+tensorflow
+torch
+flask
+django
+fastapi
+pydantic
+sqlalchemy
+werkzeug
+jinja2
+markupsafe
+click
+pytest
+boto3
+botocore
+pillow
+cryptography
+pyyaml
+lxml
+beautifulsoup4
+aiohttp
+httpx
+redis
+celery
+tqdm
+rich
+attrs
