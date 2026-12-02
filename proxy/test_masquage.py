@@ -121,5 +121,42 @@ f = passer(requete("/api/chat", corps, "application/json", hote="chat.mistral.ai
 verifier("Mistral : e-mail masqué", json.loads(f.request.get_text())["messageInput"][0]["text"] == "écris à [EMAIL]",
          f.request.get_text())
 
+# --- #80 : autres IA ------------------------------------------------------
+
+# 9. Copilot (champ_json, champ « content »)
+corps = json.dumps({"content": f"Vire 200 € sur {IBAN}", "type": "text"}).encode()
+f = passer(requete("/pe/api/artifacts/encodeArtifactUnauthenticated", corps, "application/json", hote="copilot.microsoft.com"))
+verifier("Copilot : IBAN masqué", json.loads(f.request.get_text())["content"] == "Vire 200 € sur [IBAN]", f.request.get_text())
+verifier("Copilot : événement « masquer »", actions() == ["masquer"], str(actions()))
+
+
+def pb_texte(numero: int, texte: bytes) -> bytes:
+    """Champ protobuf de type texte : clé, longueur (< 128), octets."""
+    return bytes([numero << 3 | 2, len(texte)]) + texte
+
+
+# 10. Claude (protobuf brut) : remplacement à longueur égale
+prompt = f"Rédige un mail avec l'IBAN {IBAN}".encode()
+corps = pb_texte(1, b"0f3c9a7e-uuid-conversation") + pb_texte(2, b"6d1e-uuid-message") + pb_texte(3, prompt)
+f = passer(requete("/claudeai-rpc/anthropic.claude.v1.ConversationService/PerformAction", corps, "application/proto", hote="claude.ai"))
+nouveau = f.request.raw_content
+verifier("Claude : IBAN absent du protobuf", IBAN.encode() not in nouveau, repr(nouveau))
+verifier("Claude : même taille, protobuf toujours valide", len(nouveau) == len(corps) and nouveau[:-len(prompt)] == corps[:-len(prompt)])
+verifier("Claude : [IBAN]*** à la place", b"l'IBAN [IBAN]****" in nouveau, repr(nouveau))
+verifier("Claude : événement « masquer »", actions() == ["masquer"], str(actions()))
+
+# 11. Gemini (protobuf en base64 dans reqN___data__)
+import base64  # noqa: E402
+
+interieur = pb_texte(1, f"IBAN du client : {IBAN}".encode())
+message = bytes([0x12, len(interieur) + 4, 0x08, 0x01, 0x4A, len(interieur)]) + interieur
+corps = urllib.parse.urlencode({"count": "1", "ofs": "3", "req0___data__": base64.b64encode(message).decode()}).encode()
+f = passer(requete("/v1/processSession?VER=8&RID=123", corps, "application/x-www-form-urlencoded", hote="geminiweb-pa.clients6.google.com"))
+decode = base64.b64decode(f.request.urlencoded_form["req0___data__"])
+verifier("Gemini : IBAN absent après décodage", IBAN.encode() not in decode and b"[IBAN]" in decode, repr(decode))
+verifier("Gemini : même taille, autres champs intacts",
+         len(decode) == len(message) and f.request.urlencoded_form["ofs"] == "3")
+verifier("Gemini : événement « masquer »", actions() == ["masquer"], str(actions()))
+
 print(f"\n{echecs} échec(s)")
 sys.exit(1 if echecs else 0)

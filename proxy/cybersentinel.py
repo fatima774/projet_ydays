@@ -287,8 +287,61 @@ def reecrire_requete(flow: http.HTTPFlow, site: dict, remplacements: dict[str, s
         if nouveau != texte:
             flow.request.text = nouveau
         return all(v not in nouveau for v in remplacements)
-    # protobuf / base64 (Claude, Gemini) : changer la longueur du texte casserait le message
+    if methode == "textes_lisibles":
+        # protobuf (Claude) : remplacement à longueur égale, les longueurs du message restent justes
+        brut = flow.request.raw_content or b""
+        nouveau = remplacer_binaire(brut, remplacements)
+        if nouveau != brut:
+            flow.request.content = nouveau
+        return all(v.encode("utf-8") not in nouveau for v in remplacements)
+    if methode == "base64_textes" and flow.request.urlencoded_form:
+        # WebChannel (Gemini) : on décode chaque reqN___data__, on remplace à longueur égale, on réencode
+        champs, ok = [], True
+        for cle, valeur in flow.request.urlencoded_form.items(multi=True):
+            if cle.startswith("req") and cle.endswith("___data__"):
+                nouvelle = _remplacer_base64(valeur, remplacements)
+                if nouvelle is None:
+                    ok = False  # base64 inhabituel : on ne touche pas à ce champ
+                else:
+                    valeur = nouvelle
+            champs.append((cle, valeur))
+        flow.request.urlencoded_form = champs
+        return ok and all(
+            v.encode("utf-8") not in base64.b64decode(val + "==")
+            for cle, val in champs if cle.startswith("req") and cle.endswith("___data__")
+            for v in remplacements
+        )
     return False
+
+
+def meme_longueur(valeur: str, etiquette_: str) -> bytes:
+    """Remplaçant de même taille en octets que la donnée (protobuf : la longueur est écrite
+    devant chaque texte). Ex. IBAN de 33 octets -> « [IBAN]*************************** »."""
+    taille = len(valeur.encode("utf-8"))
+    debut = etiquette_.encode("utf-8")
+    return (debut + b"*" * taille)[:taille] if len(debut) <= taille else b"*" * taille
+
+
+def remplacer_binaire(brut: bytes, remplacements: dict[str, str]) -> bytes:
+    for valeur in sorted(remplacements, key=len, reverse=True):
+        brut = brut.replace(valeur.encode("utf-8"), meme_longueur(valeur, remplacements[valeur]))
+    return brut
+
+
+def _remplacer_base64(valeur: str, remplacements: dict[str, str]):
+    """Renvoie le champ base64 avec les données remplacées, ou None si on ne sait pas le réécrire
+    à l'identique (alphabet ou remplissage inhabituel)."""
+    try:
+        brut = base64.b64decode(valeur + "==", validate=False)
+    except ValueError:
+        return None
+    if base64.b64encode(brut).decode().rstrip("=") != valeur.rstrip("="):
+        return None  # pas du base64 standard : réencoder changerait autre chose
+    nouveau = remplacer_binaire(brut, remplacements)
+    if nouveau == brut:
+        return valeur
+    encode = base64.b64encode(nouveau).decode()
+    return encode if valeur.endswith("=") else encode.rstrip("=")
 
 
 # ---------------------------------------------------------------------
