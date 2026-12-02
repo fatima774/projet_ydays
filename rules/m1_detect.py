@@ -61,7 +61,7 @@ def luhn_ok(number: str) -> bool:
 
 
 def valid_iban(value: str) -> bool:
-    iban = re.sub(r"\s", "", value).upper()
+    iban = re.sub(r"[\s.-]", "", value).upper()
     if not 15 <= len(iban) <= 34 or not iban[2:4].isdigit():
         return False
     rearranged = iban[4:] + iban[:4]
@@ -79,7 +79,7 @@ def valid_card(value: str) -> bool:
 
 
 def valid_nir(value: str) -> bool:
-    nir = re.sub(r"[\s.]", "", value).upper()
+    nir = re.sub(r"[\s.-]", "", value).upper()
     if len(nir) != 15:
         return False
     body, key = nir[:13], nir[13:]
@@ -104,8 +104,12 @@ def shannon_entropy(value: str) -> float:
     return -sum(c / n * math.log2(c / n) for c in counts.values())
 
 
+# Valeurs « à remplacer » des docs et tutoriels : YOUR_API_KEY, <token>, ${TOKEN}, xxxx…
+_SECRET_PLACEHOLDER = re.compile(r"your|votre|_here|_ici|xxxx|changeme|example|<|>|\{|\}", re.I)
+
+
 def valid_secret(value: str) -> bool:
-    return shannon_entropy(value) >= 3.0
+    return shannon_entropy(value) >= 3.0 and not _SECRET_PLACEHOLDER.search(value)
 
 
 _PLACEHOLDER = re.compile(r"^(?:[*x•.\-_]+|<.*>?|\{\{.*|\$\{?.*|%.*%|\[.*\]?)$", re.I)
@@ -130,6 +134,25 @@ VALIDATIONS = {
     "entropie": valid_secret,
     "mot_de_passe": valid_password,
 }
+
+
+def _normalise(value: str) -> str:
+    return re.sub(r"[^0-9A-Za-z]", "", value).upper()
+
+
+def is_exception(value: str, rule: dict) -> bool:
+    """Vrai si la valeur est un exemple public connu (doc, carte de test…) : on l'ignore.
+
+    exceptions        valeurs comparées sans espaces/tirets/points ni casse ; une
+                      exception longue (>= 20 caractères) peut aussi être contenue
+                      dans la valeur (ex. la charge utile du JWT de jwt.io)
+    exceptions_motif  regex cherchées dans la valeur (ex. domaine example.com)
+    """
+    norm = _normalise(value)
+    for exc in rule.get("_exceptions", ()):
+        if norm == exc or (len(exc) >= 20 and exc in norm):
+            return True
+    return any(rx.search(value) for rx in rule.get("_exceptions_motif", ()))
 
 
 # ---------------------------------------------------------------------
@@ -162,8 +185,14 @@ def load_rules(path: str | Path = RULES_FILE) -> tuple[dict, ...]:
             validation = motif.get("validation", rule.get("validation", "aucune"))
             if validation not in VALIDATIONS:
                 raise ValueError(f"Règle {rule['id']} : validation inconnue « {validation} »")
-            compiled.append((motif["nom"], re.compile(motif["regex"], flags), VALIDATIONS[validation]))
+            groupe = motif.get("groupe", rule.get("groupe"))
+            regex = re.compile(motif["regex"], flags)
+            if groupe and groupe not in regex.groupindex:
+                raise ValueError(f"Règle {rule['id']} / {motif['nom']} : groupe « {groupe} » absent de la regex")
+            compiled.append((motif["nom"], regex, VALIDATIONS[validation], groupe))
         rule["_motifs"] = compiled
+        rule["_exceptions"] = tuple(_normalise(str(e)) for e in rule.get("exceptions", []))
+        rule["_exceptions_motif"] = tuple(re.compile(e, re.IGNORECASE) for e in rule.get("exceptions_motif", []))
         rules.append(rule)
     rules.sort(key=lambda r: r["_rang"])
     return tuple(rules)
@@ -183,14 +212,15 @@ def detect(texte: str, path: str | Path = RULES_FILE) -> list[dict]:
     found: list[dict] = []
     taken: list[tuple[int, int]] = []
     for rule in load_rules(path):
-        groupe = rule.get("groupe")
-        for nom, regex, validate in rule["_motifs"]:
+        for nom, regex, validate, groupe in rule["_motifs"]:
             for m in regex.finditer(texte):
                 start, end = m.span(groupe) if groupe else m.span()
                 value = m.group(groupe) if groupe else m.group()
+                if start < 0:
+                    continue  # groupe facultatif non trouvé
                 if any(start < t_end and end > t_start for t_start, t_end in taken):
                     continue
-                if not validate(value):
+                if not validate(value) or is_exception(value, rule):
                     continue
                 taken.append((start, end))
                 masquage = rule.get("masquage", {})

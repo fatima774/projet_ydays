@@ -8,3 +8,4 @@ pyyaml
 jupyter
 huggingface_hub
 pyarrow
+pytest

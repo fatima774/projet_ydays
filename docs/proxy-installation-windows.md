@@ -99,7 +99,7 @@ Depuis le dossier du dépôt :
 mitmweb --set http2=false -s proxy/addon.py
 ```
 
-Puis envoyer dans ChatGPT un faux IBAN, par exemple : `TESTCYBER FR76 3000 6000 0112 3456 7890 189`.
+Puis envoyer dans ChatGPT un faux IBAN, par exemple : `TESTCYBER FR78 1009 6180 0409 4909 3295 718`.
 L'alerte doit s'afficher dans le PowerShell.
 
 **Constat :** sur ChatGPT sans compte, l'addon **ne détecte rien**. Il lit le corps brut (`get_text`),
@@ -108,8 +108,8 @@ Testé hors ligne avec les mêmes regex :
 
 | Texte analysé | Résultat |
 |---|---|
-| corps encodé `prompt=...FR76+3000+6000...` | aucune détection |
-| prompt décodé `...FR76 3000 6000...` | IBAN, e-mail, téléphone détectés |
+| corps encodé `prompt=...FR78+1009+6180...` | aucune détection |
+| prompt décodé `...FR78 1009 6180...` | IBAN, e-mail, téléphone détectés |
 
 **Correction proposée (pour Fati)** : décoder le formulaire avant d'analyser, dans `request()` :
 
