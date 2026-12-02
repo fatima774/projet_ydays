@@ -5,6 +5,9 @@ But : faire passer Firefox par mitmproxy pour lire en clair ce qu'on envoie à C
 
 > ⚠️ Le certificat de mitmproxy permet de lire **tout** le trafic HTTPS du navigateur qui l'accepte.
 > On l'installe **uniquement dans Firefox** (jamais dans Windows), et on le retire à la fin (voir « Nettoyage »).
+>
+> Cette page = installation à la main pour les tests, Firefox seul. Pour un poste surveillé (tous les navigateurs),
+> utiliser `scripts/installer-poste.ps1` (`docs/installation-poste.md`) : l'agent n'y déchiffre que le trafic des IA.
 
 ## 1. Installer mitmproxy
 

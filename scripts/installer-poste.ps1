@@ -1,30 +1,35 @@
-﻿<#
+﻿﻿<#
 .SYNOPSIS
     CyberSentinel · installe l'agent (le proxy) sur un poste Windows (carte Livraison · 02, #114).
 
 .DESCRIPTION
+    Couvre TOUS les navigateurs (Chrome, Edge, Firefox, Brave, Opera…) :
     1. installe mitmproxy s'il manque (winget) ;
-    2. génère le certificat de mitmproxy ;
-    3. règle Firefox (et seulement Firefox) par une stratégie d'entreprise
-       (policies.json) : proxy 127.0.0.1:8080 + certificat de mitmproxy.
-       Windows et les autres navigateurs ne sont pas touchés ;
-    4. lance l'agent (mitmdump + proxy/cybersentinel.py) qui envoie les alertes
-       au serveur, et le relance à chaque ouverture de session.
+    2. lance l'agent (mitmdump + proxy/cybersentinel.py) qui envoie les alertes au serveur,
+       et le relance à chaque ouverture de session ;
+    3. met le certificat de mitmproxy dans le magasin Windows (Chrome, Edge…) ;
+    4. règle le proxy de Windows sur l'agent (127.0.0.1:8080), sauf pour localhost et le serveur ;
+    5. dit à Firefox de suivre ces réglages Windows (policies.json).
 
-    Tout est réversible avec -Desinstaller.
+    L'agent ne déchiffre QUE le trafic vers les IA de rules/sites_ia.yaml : banque, messagerie,
+    mises à jour… passent sans être lus (option cs_seulement_ia de l'addon).
+
+    En entreprise, ces réglages (proxy, certificat) sont poussés par GPO ou Intune ; ce script
+    fait la même chose sur un poste seul (démo, VM).
+
+    Tout est réversible avec -Desinstaller (les anciens réglages sont sauvegardés).
 
 .PARAMETER Serveur
     Adresse de l'API CyberSentinel, ex. http://192.168.1.20:3000
 
 .PARAMETER Bloquer
-    Bloquer (403) les requêtes qui contiennent une donnée « bloquer » (IBAN, carte…)
-    au lieu de les masquer.
+    Bloquer (403) les requêtes qui contiennent une donnée « bloquer » (IBAN, carte…) au lieu de les masquer.
 
 .PARAMETER Desinstaller
-    Arrête l'agent et remet Firefox comme avant.
+    Arrête l'agent et remet le poste comme avant.
 
 .PARAMETER Lancer
-    Lance seulement l'agent (utilisé au démarrage de la session, pas besoin d'être administrateur).
+    Lance seulement l'agent (utilisé à l'ouverture de session, pas besoin d'être administrateur).
 
 .EXAMPLE
     # PowerShell en administrateur, à la racine du dépôt :
@@ -42,12 +47,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$Racine      = Split-Path -Parent $PSScriptRoot                 # racine du dépôt
-$Addon       = Join-Path $Racine "proxy\cybersentinel.py"
-$Logs        = Join-Path $Racine "logs"
-$Certificat  = Join-Path $env:USERPROFILE ".mitmproxy\mitmproxy-ca-cert.pem"
-$Raccourci   = Join-Path ([Environment]::GetFolderPath("Startup")) "CyberSentinel agent.lnk"
-$Marque      = "CyberSentinel"                                  # pour reconnaître ce que l'on a ajouté
+$Racine       = Split-Path -Parent $PSScriptRoot                 # racine du dépôt
+$Addon        = Join-Path $Racine "proxy\cybersentinel.py"
+$Logs         = Join-Path $Racine "logs"
+$CertCer      = Join-Path $env:USERPROFILE ".mitmproxy\mitmproxy-ca-cert.cer"
+$Raccourci    = Join-Path ([Environment]::GetFolderPath("Startup")) "CyberSentinel agent.lnk"
+$DossierCS    = Join-Path $env:LOCALAPPDATA "CyberSentinel"
+$Sauvegarde   = Join-Path $DossierCS "reglages-avant-installation.json"
+$CleProxy     = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+$Marque       = "CyberSentinel"                                  # pour reconnaître ce que l'on a ajouté
 
 function Etape($texte)  { Write-Host "`n== $texte" -ForegroundColor Cyan }
 function Ok($texte)     { Write-Host "   OK  $texte" -ForegroundColor Green }
@@ -80,6 +88,10 @@ function Write-Utf8SansBom($chemin, $texte) {
     [IO.File]::WriteAllText($chemin, $texte, (New-Object Text.UTF8Encoding $false))
 }
 
+function Test-Agent {
+    return [bool](Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue)
+}
+
 function Stop-Agent {
     $processus = Get-CimInstance Win32_Process -Filter "Name = 'mitmdump.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.CommandLine -like "*cybersentinel.py*" }
@@ -91,6 +103,8 @@ function Start-Agent {
     $mitmdump = Get-Mitmdump
     if (-not $mitmdump) { throw "mitmdump introuvable : lancer d'abord l'installation (sans -Lancer)." }
     $null = Stop-Agent  # jamais deux agents sur le port 8080
+    Start-Sleep -Milliseconds 500
+    if (Test-Agent) { throw "le port 8080 est déjà pris (mitmweb ouvert ?) : le fermer puis relancer." }
     New-Item -ItemType Directory -Force -Path $Logs | Out-Null
     $arguments = @("--listen-host", "127.0.0.1", "--set", "http2=false",
                    "-s", "`"$Addon`"", "--set", "cs_api=$Serveur")
@@ -98,44 +112,88 @@ function Start-Agent {
     $env:PYTHONIOENCODING = "utf-8"  # les « » et accents du journal, même redirigé dans un fichier
     Start-Process -FilePath $mitmdump -ArgumentList $arguments -WorkingDirectory $Racine -WindowStyle Hidden `
         -RedirectStandardOutput (Join-Path $Logs "agent.log") -RedirectStandardError (Join-Path $Logs "agent-erreurs.log")
-    Start-Sleep -Seconds 3
-    if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) {
+    for ($i = 0; $i -lt 20 -and -not (Test-Agent); $i++) { Start-Sleep -Milliseconds 500 }
+    if (Test-Agent) {
         Ok "agent lancé sur 127.0.0.1:8080, alertes envoyées à $Serveur (journal : logs\agent.log)"
+        return $true
+    }
+    Alerte "l'agent ne répond pas sur le port 8080 : voir logs\agent-erreurs.log"
+    return $false
+}
+
+# Prévenir Chrome, Edge… que le proxy de Windows a changé (sinon ils attendent un redémarrage)
+function Update-ReglagesInternet {
+    if (-not ("CS.WinInet" -as [type])) {
+        Add-Type -Namespace CS -Name WinInet -MemberDefinition @"
+[DllImport("wininet.dll", SetLastError = true)]
+public static extern bool InternetSetOption(System.IntPtr hInternet, int dwOption, System.IntPtr lpBuffer, int dwBufferLength);
+"@
+    }
+    $null = [CS.WinInet]::InternetSetOption([IntPtr]::Zero, 39, [IntPtr]::Zero, 0)  # SETTINGS_CHANGED
+    $null = [CS.WinInet]::InternetSetOption([IntPtr]::Zero, 37, [IntPtr]::Zero, 0)  # REFRESH
+}
+
+function Get-ValeurProxy($nom) {
+    $valeur = (Get-ItemProperty -Path $CleProxy -Name $nom -ErrorAction SilentlyContinue).$nom
+    return $valeur
+}
+
+function Set-ValeurProxy($nom, $valeur, $type) {
+    if ($null -eq $valeur) {
+        Remove-ItemProperty -Path $CleProxy -Name $nom -ErrorAction SilentlyContinue
     } else {
-        Alerte "l'agent ne répond pas sur le port 8080 : voir logs\agent-erreurs.log"
+        Set-ItemProperty -Path $CleProxy -Name $nom -Value $valeur -Type $type
     }
 }
 
 # ---------------------------------------------------------------------
-# -Lancer : démarrage de session (raccourci du dossier Démarrage)
+# -Lancer : ouverture de session (raccourci du dossier Démarrage)
 # ---------------------------------------------------------------------
 if ($Lancer) {
-    Start-Agent
+    $null = Start-Agent
     exit 0
 }
 
 if (-not (Test-Admin)) {
-    Write-Host "Ce script modifie la configuration de Firefox pour tous les utilisateurs :" -ForegroundColor Red
+    Write-Host "Ce script installe un certificat pour tout le poste :" -ForegroundColor Red
     Write-Host "ouvrir PowerShell en administrateur (clic droit > Exécuter en tant qu'administrateur)." -ForegroundColor Red
     exit 1
 }
 
-$Firefox = Get-DossierFirefox
-$Distribution = if ($Firefox) { Join-Path $Firefox "distribution" } else { $null }
-$Politiques = if ($Distribution) { Join-Path $Distribution "policies.json" } else { $null }
-$Sauvegarde = if ($Politiques) { "$Politiques.avant-cybersentinel" } else { $null }
+$Firefox    = Get-DossierFirefox
+$Politiques = if ($Firefox) { Join-Path $Firefox "distribution\policies.json" } else { $null }
+$PolAvant   = if ($Politiques) { "$Politiques.avant-cybersentinel" } else { $null }
 
 # ---------------------------------------------------------------------
 # -Desinstaller : tout remettre comme avant
 # ---------------------------------------------------------------------
 if ($Desinstaller) {
-    Etape "Arrêt de l'agent"
+    Etape "Proxy de Windows (en premier : Internet remarche tout de suite)"
+    if (Test-Path $Sauvegarde) {
+        $avant = Get-Content $Sauvegarde -Raw | ConvertFrom-Json
+        Set-ValeurProxy "ProxyEnable"   $avant.ProxyEnable   DWord
+        Set-ValeurProxy "ProxyServer"   $avant.ProxyServer   String
+        Set-ValeurProxy "ProxyOverride" $avant.ProxyOverride String
+        Set-ValeurProxy "AutoConfigURL" $avant.AutoConfigURL String
+        Ok "réglages d'avant l'installation remis"
+    } else {
+        Set-ValeurProxy "ProxyEnable" 0 DWord
+        Alerte "pas de sauvegarde trouvée : proxy de Windows simplement désactivé"
+    }
+    Update-ReglagesInternet
+
+    Etape "Agent"
     Ok "$(Stop-Agent) agent(s) arrêté(s)"
-    if (Test-Path $Raccourci) { Remove-Item $Raccourci; Ok "lancement au démarrage supprimé" }
+    if (Test-Path $Raccourci) { Remove-Item $Raccourci; Ok "lancement à l'ouverture de session supprimé" }
+
+    Etape "Certificat de mitmproxy"
+    $certificats = Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -like "*mitmproxy*" }
+    foreach ($c in $certificats) { Remove-Item -Path "Cert:\LocalMachine\Root\$($c.Thumbprint)" }
+    Ok "$(@($certificats).Count) certificat(s) retiré(s) du magasin Windows"
 
     Etape "Firefox"
-    if ($Politiques -and (Test-Path $Sauvegarde)) {
-        Move-Item -Force $Sauvegarde $Politiques
+    if ($PolAvant -and (Test-Path $PolAvant)) {
+        Move-Item -Force $PolAvant $Politiques
         Ok "policies.json d'origine remis en place"
     } elseif ($Politiques -and (Test-Path $Politiques) -and ((Get-Content $Politiques -Raw) -match $Marque)) {
         Remove-Item $Politiques
@@ -143,8 +201,9 @@ if ($Desinstaller) {
     } else {
         Ok "rien à retirer"
     }
-    Alerte "redémarrer Firefox. Si « mitmproxy » est encore dans Paramètres > Certificats > Autorités, le supprimer."
-    Write-Host "`nmitmproxy reste installé (le retirer : winget uninstall mitmproxy.mitmproxy)."
+
+    if (Test-Path $Sauvegarde) { Remove-Item $Sauvegarde }
+    Write-Host "`nTerminé : redémarrer les navigateurs. mitmproxy reste installé (le retirer : winget uninstall mitmproxy.mitmproxy)." -ForegroundColor Green
     exit 0
 }
 
@@ -153,7 +212,7 @@ if ($Desinstaller) {
 # ---------------------------------------------------------------------
 Write-Host "CyberSentinel · installation de l'agent sur $env:COMPUTERNAME" -ForegroundColor Cyan
 if (-not (Test-Path $Addon)) { throw "proxy\cybersentinel.py introuvable : lancer le script depuis le dépôt projet_ydays." }
-if (-not $Firefox) { throw "Firefox introuvable (Program Files). L'installer d'abord : winget install Mozilla.Firefox" }
+$HoteServeur = ([Uri]$Serveur).Host
 
 Etape "1/5 mitmproxy"
 if (Get-Mitmdump) {
@@ -167,47 +226,15 @@ if (Get-Mitmdump) {
     Ok "installé : $(Get-Mitmdump)"
 }
 
-Etape "2/5 Certificat de mitmproxy"
-if (-not (Test-Path $Certificat)) {
-    # mitmproxy crée son certificat au premier lancement
-    $p = Start-Process -FilePath (Get-Mitmdump) -ArgumentList @("--listen-port", "18080") -WindowStyle Hidden -PassThru
-    for ($i = 0; $i -lt 30 -and -not (Test-Path $Certificat); $i++) { Start-Sleep -Milliseconds 500 }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-}
-if (-not (Test-Path $Certificat)) { throw "certificat non créé : $Certificat" }
-Ok $Certificat
-
-Etape "3/5 Firefox : proxy + certificat (stratégie policies.json, Firefox seulement)"
-New-Item -ItemType Directory -Force -Path $Distribution | Out-Null
-$config = [pscustomobject]@{ policies = [pscustomobject]@{} }
-if (Test-Path $Politiques) {
-    $existant = Get-Content $Politiques -Raw
-    if ($existant -notmatch $Marque -and -not (Test-Path $Sauvegarde)) {
-        Copy-Item $Politiques $Sauvegarde
-        Ok "policies.json existant sauvegardé (remis en place par -Desinstaller)"
-    }
-    $config = $existant | ConvertFrom-Json
-    if (-not $config.policies) { $config | Add-Member -Force policies ([pscustomobject]@{}) }
-}
-$config.policies | Add-Member -Force Proxy ([pscustomobject]@{
-    Mode = "manual"; HTTPProxy = "127.0.0.1:8080"; UseHTTPProxyForAllProtocols = $true
-    Passthrough = "localhost, 127.0.0.1"; Locked = $false
-})
-$config.policies | Add-Member -Force Certificates ([pscustomobject]@{ Install = @($Certificat) })
-$config | Add-Member -Force _installe_par "$Marque (scripts/installer-poste.ps1) : retirer avec -Desinstaller"
-Write-Utf8SansBom $Politiques ($config | ConvertTo-Json -Depth 10)
-Ok "$Politiques"
-if (Get-Process firefox -ErrorAction SilentlyContinue) { Alerte "Firefox est ouvert : le fermer puis le rouvrir pour appliquer le réglage." }
-
-Etape "4/5 Serveur CyberSentinel"
+Etape "2/5 Agent (lancé AVANT de régler le proxy, pour ne jamais couper Internet)"
 try {
     $sante = Invoke-RestMethod -Uri "$($Serveur.TrimEnd('/'))/health" -TimeoutSec 3
-    Ok "$Serveur répond ($($sante.statut), base : $($sante.base))"
+    Ok "serveur $Serveur joignable ($($sante.statut), base : $($sante.base))"
 } catch {
     Alerte "$Serveur ne répond pas pour l'instant : les alertes seront gardées dans logs\evenements.jsonl et envoyées quand il répondra."
 }
-
-Etape "5/5 Agent"
+if (-not (Start-Agent)) { throw "agent non lancé : rien n'a été modifié sur le poste." }
+if (-not (Test-Path $CertCer)) { throw "certificat de mitmproxy introuvable : $CertCer" }
 $coquille = New-Object -ComObject WScript.Shell
 $lien = $coquille.CreateShortcut($Raccourci)
 $lien.TargetPath = "powershell.exe"
@@ -216,8 +243,55 @@ if ($Bloquer) { $options += " -Bloquer" }
 $lien.Arguments = $options
 $lien.WorkingDirectory = $Racine
 $lien.Save()
-Ok "relancé à chaque ouverture de session ($Raccourci)"
-Start-Agent
+Ok "relancé à chaque ouverture de session"
 
-Write-Host "`nTerminé. Test : rouvrir Firefox, coller un IBAN dans ChatGPT ; l'alerte apparaît sur le serveur." -ForegroundColor Green
-Write-Host "Désinstaller : powershell -ExecutionPolicy Bypass -File scripts\installer-poste.ps1 -Desinstaller"
+Etape "3/5 Certificat de mitmproxy dans Windows (Chrome, Edge…)"
+$cert = Import-Certificate -FilePath $CertCer -CertStoreLocation Cert:\LocalMachine\Root
+Ok "$($cert.Subject) ($($cert.Thumbprint))"
+
+Etape "4/5 Proxy de Windows -> agent (127.0.0.1:8080)"
+New-Item -ItemType Directory -Force -Path $DossierCS | Out-Null
+if (-not (Test-Path $Sauvegarde)) {
+    # une seule sauvegarde : relancer l'installation n'écrase pas les vrais réglages d'origine
+    @{
+        ProxyEnable   = Get-ValeurProxy "ProxyEnable"
+        ProxyServer   = Get-ValeurProxy "ProxyServer"
+        ProxyOverride = Get-ValeurProxy "ProxyOverride"
+        AutoConfigURL = Get-ValeurProxy "AutoConfigURL"
+    } | ConvertTo-Json | Set-Content -Path $Sauvegarde -Encoding UTF8
+    Ok "anciens réglages sauvegardés ($Sauvegarde)"
+}
+$exceptions = @("localhost", "127.0.0.1", "<local>")
+if ($HoteServeur -and $exceptions -notcontains $HoteServeur) { $exceptions = @($HoteServeur) + $exceptions }
+Set-ValeurProxy "ProxyServer"   "127.0.0.1:8080" String
+Set-ValeurProxy "ProxyOverride" ($exceptions -join ";") String
+Set-ValeurProxy "AutoConfigURL" $null String   # un script PAC passerait avant le proxy
+Set-ValeurProxy "ProxyEnable"   1 DWord
+Update-ReglagesInternet
+Ok "proxy réglé, sauf pour : $($exceptions -join ', ')"
+
+Etape "5/5 Firefox : suivre le proxy et les certificats de Windows"
+if (-not $Firefox) {
+    Ok "Firefox n'est pas installé : rien à faire"
+} else {
+    New-Item -ItemType Directory -Force -Path (Split-Path $Politiques) | Out-Null
+    $config = [pscustomobject]@{ policies = [pscustomobject]@{} }
+    if (Test-Path $Politiques) {
+        $existant = Get-Content $Politiques -Raw
+        if ($existant -notmatch $Marque -and -not (Test-Path $PolAvant)) {
+            Copy-Item $Politiques $PolAvant
+            Ok "policies.json existant sauvegardé"
+        }
+        $config = $existant | ConvertFrom-Json
+        if (-not $config.policies) { $config | Add-Member -Force policies ([pscustomobject]@{}) }
+    }
+    $config.policies | Add-Member -Force Proxy ([pscustomobject]@{ Mode = "system"; Locked = $false })
+    $config.policies | Add-Member -Force Certificates ([pscustomobject]@{ ImportEnterpriseRoots = $true })
+    $config | Add-Member -Force _installe_par "$Marque (scripts/installer-poste.ps1) : retirer avec -Desinstaller"
+    Write-Utf8SansBom $Politiques ($config | ConvertTo-Json -Depth 10)
+    Ok $Politiques
+}
+
+Write-Host "`nTerminé. Redémarrer les navigateurs, puis coller un IBAN dans ChatGPT (Chrome, Edge ou Firefox) :" -ForegroundColor Green
+Write-Host "il est remplacé par [IBAN] et l'alerte apparaît sur le serveur." -ForegroundColor Green
+Write-Host "Si Internet ne marche plus (agent arrêté) : relancer avec -Lancer, ou désinstaller avec -Desinstaller."
