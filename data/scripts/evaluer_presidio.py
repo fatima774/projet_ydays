@@ -15,6 +15,7 @@ Correspondance par CHEVAUCHEMENT de positions (pas d'égalité stricte) :
 Usage :
   python data/scripts/evaluer_presidio.py
   python data/scripts/evaluer_presidio.py --seuil 0.5
+  python data/scripts/evaluer_presidio.py --natif     # sans les reconnaisseurs FR (avant carte 25)
 """
 
 import argparse
@@ -51,9 +52,13 @@ CORRESPONDANCE = {
     "IDCARDNUM": None,
     "PASSPORTNUM": None,
     "DRIVERLICENSENUM": None,
-    "SOCIALNUM": None,
+    "SOCIALNUM": "FR_NIR",
     "TAXNUM": None,
 }
+
+
+# Reconnaisseurs FR (carte 25) comptés comme leur équivalent natif pour le score « typé »
+EQUIVALENTS = {"FR_PHONE": "PHONE_NUMBER", "FR_IBAN": "IBAN_CODE"}
 
 
 def chevauche(a_debut, a_fin, b_debut, b_fin) -> bool:
@@ -72,13 +77,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seuil", type=float, default=0.0, help="score minimum Presidio")
     parser.add_argument("--limite", type=int, default=None, help="n'évaluer que N exemples")
+    parser.add_argument("--natif", action="store_true", help="Presidio sans les reconnaisseurs FR")
     args = parser.parse_args()
 
     with FICHIER_ECHANTILLON.open(encoding="utf-8") as f:
         exemples = [json.loads(l) for l in f][: args.limite]
 
     print("Chargement de Presidio...")
-    analyzer = creer_analyzer()
+    analyzer = creer_analyzer(reconnaisseurs_fr=not args.natif)
     analyser(analyzer, "Échauffement du modèle.")  # exclut le 1er appel "à froid" des mesures
 
     # Compteurs par label AI4Privacy
@@ -91,7 +97,7 @@ def main():
     for i, ex in enumerate(exemples, 1):
         texte, gold = ex["texte"], ex["annotations"]
         preds, duree = analyser(analyzer, texte)
-        preds = [p for p in preds if p["score"] >= args.seuil]
+        preds = [{**p, "type": EQUIVALENTS.get(p["type"], p["type"])} for p in preds if p["score"] >= args.seuil]
         durees.append(duree)
 
         # Rappel : chaque donnée annotée est-elle trouvée ?
@@ -162,7 +168,7 @@ def main():
     p95 = durees_triees[int(0.95 * (len(durees_triees) - 1))]
 
     pd.set_option("display.width", 140)
-    print(f"\n=== Presidio natif (fr) sur {len(exemples)} exemples AI4Privacy — seuil {args.seuil} ===\n")
+    print(f"\n=== Presidio {'natif' if args.natif else 'avec reconnaisseurs FR'} (fr) sur {len(exemples)} exemples AI4Privacy — seuil {args.seuil} ===\n")
     print("Par label AI4Privacy (RAPPEL = part des données trouvées) :")
     print(df_label.to_string(index=False))
     print("\nPar type Presidio (PRÉCISION = part des détections justes) :")
@@ -177,8 +183,9 @@ def main():
 
     # ---- Sauvegarde ----
     DOSSIER_RESULTATS.mkdir(parents=True, exist_ok=True)
-    df_label.to_csv(DOSSIER_RESULTATS / "ai4privacy_par_label.csv", index=False, encoding="utf-8-sig")
-    df_type.to_csv(DOSSIER_RESULTATS / "ai4privacy_par_type.csv", index=False, encoding="utf-8-sig")
+    suffixe = "" if args.natif else "_fr"
+    df_label.to_csv(DOSSIER_RESULTATS / f"ai4privacy_par_label{suffixe}.csv", index=False, encoding="utf-8-sig")
+    df_type.to_csv(DOSSIER_RESULTATS / f"ai4privacy_par_type{suffixe}.csv", index=False, encoding="utf-8-sig")
     with (DOSSIER_SORTIE / "erreurs.json").open("w", encoding="utf-8") as f:
         json.dump({"oublis": oublis, "faux_positifs": faux_positifs}, f, ensure_ascii=False, indent=1)
     print(f"\nRésultats enregistrés dans {DOSSIER_RESULTATS} et {DOSSIER_SORTIE}")

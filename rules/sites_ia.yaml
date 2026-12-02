@@ -15,9 +15,14 @@
 #                 base64_textes    -> décoder en base64 les champs reqN___data__,
 #                                     puis morceaux de texte lisibles
 #                 corps_entier     -> secours : tout le corps (format non confirmé)
+#   extraction_secours  (optionnel) méthode utilisée si « extraction » ne
+#               trouve rien (ex. ChatGPT connecté, pas encore capturé)
 #   priorite    1 = démo / à couvrir d'abord, 2 = ensuite, 3 = plus tard
 #   statut      confirmé (capture du 12/11/2026) | documenté (doc officielle)
 #               | à confirmer | chemin à trouver
+#
+#   Le proxy (proxy/cybersentinel.py) lit ce fichier au démarrage : un site
+#   sans chemin n'est pas surveillé. Ajouter un site = l'ajouter ici.
 #
 # Captures : Arno, 12/11/2026, Firefox 152, mitmproxy 12.3.1
 # (--set http2=false), prompt de test « TESTCYBER bonjour ».
@@ -33,10 +38,11 @@ sites:
   - id: chatgpt
     nom: ChatGPT (OpenAI)
     domaines: [chatgpt.com, chat.openai.com]
-    chemins: ["/unauth-mweb/conversation/updates"]
+    chemins: ["/unauth-mweb/conversation/updates", "/backend-api/"]
     format: form
     extraction: champ_form
     champ_prompt: prompt
+    extraction_secours: corps_entier   # mode connecté (/backend-api/) pas encore capturé
     priorite: 1
     statut: confirmé (sans compte)
     a_verifier:
@@ -92,7 +98,7 @@ sites:
   - id: copilot
     nom: Microsoft Copilot
     domaines: [turbo.microsoft.com, copilot.microsoft.com, copilot.cloud.microsoft, m365.cloud.microsoft]
-    chemins: ["/pe/api/artifacts/encodeArtifactUnauthenticated"]
+    chemins: ["/pe/api/artifacts/"]   # capture : .../encodeArtifactUnauthenticated
     format: json
     extraction: champ_json
     champ_prompt: content

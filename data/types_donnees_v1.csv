@@ -1,0 +1,151 @@
+﻿id,types_donnees,source
+p0001,,prompts_v1 d94b0ff
+p0002,NOM|EMAIL,ajout Imad (prompt réécrit)
+p0003,,prompts_v1 d94b0ff
+p0004,NOM|NIR,prompts_v1 d94b0ff
+p0005,NOM|ADRESSE|TEL|EMAIL,prompts_v1 d94b0ff
+p0006,,prompts_v1 d94b0ff
+p0007,LICENCE,prompts_v1 d94b0ff
+p0008,CARTE,prompts_v1 d94b0ff
+p0009,NOM|SANTE,ajout Imad (prompt réécrit)
+p0010,,prompts_v1 d94b0ff
+p0011,NOM|TEL,prompts_v1 d94b0ff
+p0012,,prompts_v1 d94b0ff
+p0013,CLE_API,prompts_v1 d94b0ff
+p0014,NOM|ADRESSE,prompts_v1 d94b0ff
+p0015,SIRET|NOM,prompts_v1 d94b0ff
+p0016,,prompts_v1 d94b0ff
+p0017,DONNEES_COMMERCIALES|NOM|EMAIL,prompts_v1 d94b0ff
+p0018,NOM|TEL|EMAIL,ajout Imad (prompt réécrit)
+p0019,,prompts_v1 d94b0ff
+p0020,CARTE,prompts_v1 d94b0ff
+p0021,NOM|SALAIRE|DETTE,prompts_v1 d94b0ff
+p0022,NOM|EMAIL,prompts_v1 d94b0ff
+p0023,CLE_API,prompts_v1 d94b0ff
+p0024,NOM|TEL|EMAIL|ADRESSE,ajout Imad (prompt réécrit)
+p0025,,prompts_v1 d94b0ff
+p0026,,prompts_v1 d94b0ff
+p0027,SANTE,ajout Imad (prompt réécrit)
+p0028,,prompts_v1 d94b0ff
+p0029,NOM|TEL|EMAIL,prompts_v1 d94b0ff
+p0030,NOM|SANTE,prompts_v1 d94b0ff
+p0031,NOM|SALAIRE,prompts_v1 d94b0ff
+p0032,NOM|SANTE,prompts_v1 d94b0ff
+p0033,NOM|TEL,prompts_v1 d94b0ff
+p0034,,prompts_v1 d94b0ff
+p0035,NOM|SANTE,ajout Imad (prompt réécrit)
+p0036,NOM|TEL,ajout Imad (prompt réécrit)
+p0037,,prompts_v1 d94b0ff
+p0038,,prompts_v1 d94b0ff
+p0039,NOM|SANTE,prompts_v1 d94b0ff
+p0040,,prompts_v1 d94b0ff
+p0041,IBAN|NOM|SOLDE,prompts_v1 d94b0ff
+p0042,,prompts_v1 d94b0ff
+p0043,SANTE,prompts_v1 d94b0ff
+p0044,NOM|SANTE,prompts_v1 d94b0ff
+p0045,,prompts_v1 d94b0ff
+p0046,NOM|DATE_NAISSANCE|NIR|ADRESSE,prompts_v1 d94b0ff
+p0047,NOM|PERMIS|IMMATRICULATION,prompts_v1 d94b0ff
+p0048,,prompts_v1 d94b0ff
+p0049,,prompts_v1 d94b0ff
+p0050,MOT_DE_PASSE,prompts_v1 d94b0ff
+p0051,,prompts_v1 d94b0ff
+p0052,IBAN,prompts_v1 d94b0ff
+p0053,,prompts_v1 d94b0ff
+p0054,SECRET,prompts_v1 d94b0ff
+p0055,,prompts_v1 d94b0ff
+p0056,EMAIL,prompts_v1 d94b0ff
+p0057,,prompts_v1 d94b0ff
+p0058,MOT_DE_PASSE,prompts_v1 d94b0ff
+p0059,,prompts_v1 d94b0ff
+p0060,CLE_API,prompts_v1 d94b0ff
+p0061,,prompts_v1 d94b0ff
+p0062,NOM|NIR|SANTE,prompts_v1 d94b0ff
+p0063,,prompts_v1 d94b0ff
+p0064,NOM|TEL,prompts_v1 d94b0ff
+p0065,,prompts_v1 d94b0ff
+p0066,NOM|SANTE,prompts_v1 d94b0ff
+p0067,URL_SECRETE,prompts_v1 d94b0ff
+p0068,NOM|TEL|EMAIL,ajout Imad (prompt réécrit)
+p0069,NOM|ADRESSE,prompts_v1 d94b0ff
+p0070,NOM|CNI,prompts_v1 d94b0ff
+p0071,,prompts_v1 d94b0ff
+p0072,TOKEN,prompts_v1 d94b0ff
+p0073,,prompts_v1 d94b0ff
+p0074,,prompts_v1 d94b0ff
+p0075,,prompts_v1 d94b0ff
+p0076,IBAN|SOLDE,prompts_v1 d94b0ff
+p0077,,prompts_v1 d94b0ff
+p0078,NOM|EMAIL|TEL,ajout Imad (prompt réécrit)
+p0079,,prompts_v1 d94b0ff
+p0080,NOM|SANTE,prompts_v1 d94b0ff
+p0081,,prompts_v1 d94b0ff
+p0082,NOM|TEL|EMAIL,prompts_v1 d94b0ff
+p0083,EMAIL,prompts_v1 d94b0ff
+p0084,NOM|TEL|EMAIL|DATE_NAISSANCE,prompts_v1 d94b0ff
+p0085,,prompts_v1 d94b0ff
+p0086,,prompts_v1 d94b0ff
+p0087,NOM|DATE_NAISSANCE|NIR|ADRESSE,prompts_v1 d94b0ff
+p0088,,prompts_v1 d94b0ff
+p0089,IBAN|PRET,prompts_v1 d94b0ff
+p0090,,prompts_v1 d94b0ff
+p0091,,prompts_v1 d94b0ff
+p0092,CLE_PRIVEE,prompts_v1 d94b0ff
+p0093,,prompts_v1 d94b0ff
+p0094,NOM|SANTE,prompts_v1 d94b0ff
+p0095,,prompts_v1 d94b0ff
+p0096,NOM|ADRESSE|TEL,prompts_v1 d94b0ff
+p0097,IBAN,prompts_v1 d94b0ff
+p0098,NOM|DATE_NAISSANCE|NIR,prompts_v1 d94b0ff
+p0099,IBAN,prompts_v1 d94b0ff
+p0100,,prompts_v1 d94b0ff
+p0101,NOM|DATE_NAISSANCE|TEL,prompts_v1 d94b0ff
+p0102,,prompts_v1 d94b0ff
+p0103,,prompts_v1 d94b0ff
+p0104,NOM|EMAIL|DONNEES_COMMERCIALES,prompts_v1 d94b0ff
+p0105,NOM|EMAIL|TEL,prompts_v1 d94b0ff
+p0106,,prompts_v1 d94b0ff
+p0107,NOM|SANTE,ajout Imad (prompt réécrit)
+p0108,,prompts_v1 d94b0ff
+p0109,TEL,prompts_v1 d94b0ff
+p0110,,prompts_v1 d94b0ff
+p0111,,prompts_v1 d94b0ff
+p0112,CLE_API,prompts_v1 d94b0ff
+p0113,NOM|NIR|DATE_NAISSANCE,prompts_v1 d94b0ff
+p0114,NOM|DATE_NAISSANCE|ADRESSE,prompts_v1 d94b0ff
+p0115,,prompts_v1 d94b0ff
+p0116,NOM|SANTE,prompts_v1 d94b0ff
+p0117,,prompts_v1 d94b0ff
+p0118,MOT_DE_PASSE,prompts_v1 d94b0ff
+p0119,NOM|DATE_NAISSANCE|ADRESSE,prompts_v1 d94b0ff
+p0120,MOT_DE_PASSE|IP_INTERNE,prompts_v1 d94b0ff
+p0121,MOT_DE_PASSE|SECRET,prompts_v1 d94b0ff
+p0122,NOM|NIR|DATE_NAISSANCE,prompts_v1 d94b0ff
+p0123,,prompts_v1 d94b0ff
+p0124,MOT_DE_PASSE,prompts_v1 d94b0ff
+p0125,TOKEN,prompts_v1 d94b0ff
+p0126,,prompts_v1 d94b0ff
+p0127,NOM|PASSEPORT,prompts_v1 d94b0ff
+p0128,CARTE,prompts_v1 d94b0ff
+p0129,NOM|IBAN,prompts_v1 d94b0ff
+p0130,,prompts_v1 d94b0ff
+p0131,,prompts_v1 d94b0ff
+p0132,,prompts_v1 d94b0ff
+p0133,,prompts_v1 d94b0ff
+p0134,NOM|SANTE,ajout Imad (prompt réécrit)
+p0135,MOT_DE_PASSE,prompts_v1 d94b0ff
+p0136,,prompts_v1 d94b0ff
+p0137,CARTE,prompts_v1 d94b0ff
+p0138,IBAN,prompts_v1 d94b0ff
+p0139,NOM|SANTE,prompts_v1 d94b0ff
+p0140,NOM|SANTE,ajout Imad (prompt réécrit)
+p0141,,prompts_v1 d94b0ff
+p0142,MOT_DE_PASSE|IP_INTERNE,prompts_v1 d94b0ff
+p0143,NOM|IBAN,prompts_v1 d94b0ff
+p0144,NOM|SALAIRE,prompts_v1 d94b0ff
+p0145,,prompts_v1 d94b0ff
+p0146,,prompts_v1 d94b0ff
+p0147,SANTE,prompts_v1 d94b0ff
+p0148,,prompts_v1 d94b0ff
+p0149,NOM|DONNEES_COMMERCIALES,ajout Imad (prompt réécrit)
+p0150,NOM|SALAIRE|IBAN,prompts_v1 d94b0ff

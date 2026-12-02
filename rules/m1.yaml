@@ -16,19 +16,27 @@
 #   score       confiance de départ quand la règle déclenche (0 à 1)
 #   action      action par défaut : bloquer | masquer | alerter
 #                 bloquer  -> la requête ne part pas vers l'IA
-#                 masquer  -> la donnée est remplacée par des * avant envoi
+#                 masquer  -> la donnée est remplacée par [ID DE LA RÈGLE] avant envoi
+#                             (ex. [IBAN], [EMAIL] : proxy/cybersentinel.py)
 #                 alerter  -> la requête part, une alerte est créée
-#   motifs      une ou plusieurs expressions régulières (syntaxe Python)
+#   motifs      une ou plusieurs expressions régulières (syntaxe Python) ;
+#               un motif peut avoir son propre « groupe » et sa « validation »
 #   groupe      (optionnel) nom du groupe de la regex qui contient la donnée
 #   validation  contrôle appliqué après la regex pour éviter les faux positifs
+#   exceptions  valeurs publiques de documentation (cartes de test, IBAN
+#               d'exemple…) : ignorées, comme le prévoit le guide d'annotation
+#   exceptions_motif  idem, sous forme de regex (ex. domaine example.com)
 #   masquage    nombre de caractères gardés au début / à la fin
-#   exemples    3 textes qui DOIVENT déclencher, 3 qui NE DOIVENT PAS
+#   exemples    textes qui DOIVENT déclencher / qui NE DOIVENT PAS
 #
-# Toutes les valeurs des exemples sont INVENTÉES (numéros de test publics
-# ou générés avec une clé de contrôle valide). Aucune vraie donnée.
+# Séparateurs acceptés dans les numéros : espace, tiret, point
+# (FR76-3000-…, 4970.7156.…, 06-12-34-56-78, 2-88-07-33-…).
+#
+# Toutes les valeurs des exemples sont INVENTÉES (générées avec une clé
+# de contrôle valide, ou préfixées FAKE pour les clés). Aucune vraie donnée.
 # =====================================================================
 
-version: 1
+version: 2
 module: M1
 
 priorites:
@@ -48,23 +56,36 @@ regles:
     action: bloquer
     motifs:
       - nom: iban
-        regex: '\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b'
+        # groupes de 4 séparés (ou non) par un espace, un tiret ou un point
+        regex: '\b[A-Z]{2}\d{2}(?:[ .-]?[A-Z0-9]{4}){2,7}(?:[ .-]?[A-Z0-9]{1,3})?\b'
         ignorer_casse: true
     validation: iban_mod97      # longueur 15-34 + clé ISO 13616 (modulo 97 = 1)
+    exceptions:
+      - FR7630006000011234567890189    # IBAN d'exemple des documentations bancaires
+      - DE89370400440532013000         # IBAN d'exemple (Wikipédia, docs ISO)
+      - GB82WEST12345698765432         # IBAN d'exemple britannique
     masquage: { debut: 4, fin: 3 }
     exemples:
       declenche:
-        - "Peux-tu rédiger un mail au client pour lui donner notre IBAN FR76 3000 6000 0112 3456 7890 189 ?"
-        - "Virement à faire sur FR1420041010050500013M02606 avant vendredi."
-        - "Le fournisseur allemand a l'IBAN DE89 3704 0044 0532 0130 00, traduis la facture."
+        - "Peux-tu rédiger un mail au client pour lui donner notre IBAN FR78 1009 6180 0409 4909 3295 718 ?"
+        - "Virement à faire sur FR0330004008204146903345389 avant vendredi."
+        - "Le fournisseur allemand a l'IBAN DE61 5001 0517 5421 2318 06, traduis la facture."
+        - "Mets à jour le RIB du salarié : FR78-1009-6180-0409-4909-3295-718"             # tirets
+        - "IBAN : FR03.3000.4008.2041.4690.3345.389 (copié depuis le PDF)"                   # points
+        - "coordonnées bancaires du client belge : be31 0010 4946 1456"                       # minuscules
+        - "Paiement fournisseur italien IT24X0542811101473209712509, merci de vérifier."     # IBAN italien compact
       ne_declenche_pas:
-        - "Mon IBAN est FR76 3000 6000 0112 3456 7890 188, c'est bon ?"    # clé de contrôle fausse
+        - "Mon IBAN est FR78 1009 6180 0409 4909 3295 719, c'est bon ?"    # clé de contrôle fausse
         - "Explique-moi comment est construit un IBAN français (FR + 2 chiffres + 23 caractères)."
         - "La référence de commande est FR12 ABCD 2024."                    # trop court
+        - "Dans la doc de ma banque, l'IBAN d'exemple est FR76 3000 6000 0112 3456 7890 189."   # exemple public
+        - "Numéro de dossier : FR-2024-0001-3456-7788"                      # référence, pas un IBAN
     note: >
       La clé modulo 97 élimine presque tous les faux positifs (références,
       numéros de commande). Un IBAN n'est pas secret au sens strict, mais
       associé à un nom il permet des fraudes au virement : on bloque.
+      Limite : un IBAN découpé autrement qu'en blocs de 4 (ex. RIB recopié
+      « 30004 00820 … ») n'est pas reconnu.
 
   # -------------------------------------------------------------------
   - id: carte_bancaire
@@ -75,23 +96,39 @@ regles:
     action: bloquer
     motifs:
       - nom: carte
-        regex: '(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])'
+        regex: '(?<![\d.-])(?:\d[ .-]?){12,18}\d(?![\d-])'
     validation: carte_bancaire  # Luhn + préfixe/longueur Visa, Mastercard, Amex
+    exceptions:                 # cartes de test publiques (Stripe, Visa, Adyen…)
+      - "4242424242424242"
+      - "4111111111111111"
+      - "4012888888881881"
+      - "4000056655665556"
+      - "5555555555554444"
+      - "5105105105105100"
+      - "5200828282828210"
+      - "2223003122003222"
+      - "378282246310005"
+      - "371449635398431"
     masquage: { debut: 0, fin: 4 }
     exemples:
       declenche:
-        - "Le client a payé avec la carte 4111 1111 1111 1111, exp 12/27, il demande un remboursement."
-        - "Rédige une réclamation : ma carte 5555-5555-5555-4444 a été débitée deux fois."
-        - "Carte Amex de l'entreprise : 3782 822463 10005"
+        - "Le client a payé avec la carte 4970 7156 9595 5709, exp 12/27, il demande un remboursement."
+        - "Rédige une réclamation : ma carte 5132-2882-8848-0172 a été débitée deux fois."
+        - "Carte Amex de l'entreprise : 3714 225662 07988"
+        - "Paiement refusé pour la carte 4532.2995.6092.6856, pourquoi ?"   # points
+        - "carte pro mastercard 2223903383494830 à mettre dans la note de frais"   # série 2, collée
       ne_declenche_pas:
-        - "Ma carte 4111 1111 1111 1112 est refusée, pourquoi ?"            # Luhn faux
+        - "Ma carte 4970 7156 9595 5708 est refusée, pourquoi ?"            # Luhn faux
         - "Numéro de colis : 1234 5678 9012 3456"                            # préfixe non bancaire + Luhn faux
         - "Les cartes Visa commencent par 4 et ont 16 chiffres."
+        - "Mes tests Stripe échouent avec la carte de test 4242 4242 4242 4242, c'est normal ?"   # carte de test publique
+        - "Commande n° 9985 3188 7688 3254 bien reçue."                      # 16 chiffres, pas une carte
     note: >
       Préfixes retenus : Visa (4, 13/16/19 chiffres), Mastercard (51-55 et
       2221-2720, 16 chiffres), Amex (34/37, 15 chiffres). Les cartes CB
       françaises sont co-badgées Visa ou Mastercard, donc couvertes.
-      Les numéros de test officiels (4111…) déclenchent : c'est voulu pour la démo.
+      Les cartes de test publiques (4242…, 4111…) sont ignorées : pour la
+      démo, utiliser les numéros générés des exemples ci-dessus.
 
   # -------------------------------------------------------------------
   - id: nir
@@ -103,7 +140,7 @@ regles:
     motifs:
       - nom: nir
         # sexe | année | mois | département (2A/2B pour la Corse) | commune | ordre | clé
-        regex: '\b[12][ .]?\d{2}[ .]?(?:0[1-9]|1[0-2]|[2-9]\d)[ .]?(?:\d{2}|2[AB])[ .]?\d{3}[ .]?\d{3}[ .]?\d{2}\b'
+        regex: '\b[12][ .-]?\d{2}[ .-]?(?:0[1-9]|1[0-2]|[2-9]\d)[ .-]?(?:\d{2}|2[AB])[ .-]?\d{3}[ .-]?\d{3}[ .-]?\d{2}\b'
         ignorer_casse: true
     validation: nir_cle         # clé = 97 - (13 premiers chiffres mod 97), 2A->19, 2B->18
     masquage: { debut: 1, fin: 0 }
@@ -112,10 +149,13 @@ regles:
         - "Remplis l'attestation pour le salarié, n° de sécu 1 85 05 78 006 084 91."
         - "Mutuelle : NIR 185057800608491, peux-tu vérifier le formulaire ?"
         - "Patiente née en Corse : 2 92 11 2A 123 456 27, rédige le courrier à la CPAM."
+        - "Numéro de sécu de la nouvelle recrue : 2-88-07-33-918-892-36"      # tirets
+        - "sécu : 1.79.12.64.916.935.78 (pour la DPAE)"                       # points
       ne_declenche_pas:
         - "Son numéro de sécu c'est 1 85 05 78 006 084 12 je crois."       # clé fausse
         - "Le numéro de sécu fait 15 chiffres : sexe, année, mois, département…"
         - "Facture n° 1 85 13 78 006 084 91"                                # mois 13 impossible
+        - "Contrat d'assurance n° 2-88-07-33-918-892-99"                     # même forme, clé fausse
     note: >
       Donnée de santé au sens de la CNIL (le NIR donne accès au dossier
       médical) : priorité maximale. Mois 20 et 30-99 acceptés car l'INSEE
@@ -140,27 +180,55 @@ regles:
       - nom: slack_token
         regex: '\bxox[abposr]-[A-Za-z0-9-]{10,}\b'
       - nom: stripe_secret
-        regex: '\b[sr]k_live_[A-Za-z0-9]{24,}\b'
+        regex: '\b[sr]k_live_[A-Za-z0-9_]{24,}'
+      - nom: sendgrid
+        regex: '\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'
+      - nom: webhook
+        # URL secrète : quiconque la connaît peut poster dans le canal
+        regex: 'https://(?:hooks\.slack\.com/services|discord(?:app)?\.com/api/webhooks)/[A-Za-z0-9_/-]{20,}'
       - nom: jwt
         regex: '\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b'
+      - nom: bearer
+        regex: '\bBearer\s+(?P<valeur>[A-Za-z0-9._~+/-]{16,}=*)'
+        groupe: valeur
+      - nom: secret_assigne
+        # client_secret = "…", API_KEY: …, access_token=… (secret dans du code ou une config)
+        regex: '(?<![A-Za-z])(?:client_secret|secret_key|secret|api_?key|access_?key|private_key|auth_token|access_token|token)["'']?\s*[:=]\s*["'']?(?P<valeur>[A-Za-z0-9._~+/=-]{16,})'
+        ignorer_casse: true
+        groupe: valeur
+      - nom: cle_licence
+        # clé de licence logicielle XXXXX-XXXXX-XXXXX-XXXXX-XXXXX
+        regex: '\b(?=[A-Z-]*\d)(?:[A-Z0-9]{5}-){4}[A-Z0-9]{5}\b'
       - nom: cle_privee
         regex: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----'
         validation: aucune      # l'en-tête suffit, pas de contrôle d'entropie
-    validation: entropie        # entropie de Shannon >= 3.0 bits/caractère (rejette sk-xxxxxxxx…)
+    validation: entropie        # entropie >= 3.0 bits/caractère et pas un « YOUR_API_KEY » / « xxxx »
+    exceptions:
+      - AKIAIOSFODNN7EXAMPLE                                                   # clé d'exemple de la doc AWS
+      - eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ   # JWT d'exemple de jwt.io
     masquage: { debut: 6, fin: 0 }
     exemples:
       declenche:
         - "Pourquoi mon script plante ? client = OpenAI(api_key='sk-proj-9fKq2LmZx7RtYb4WcN8vPd1HsJ6uEoAa')"
-        - "Voici ma config boto3 : aws_access_key_id = AKIAIOSFODNN7EXAMPLE"
-        - "Corrige ce .gitlab-ci : GITHUB_TOKEN=ghp_R7m2Kx9QwLp4Zt8Vn3Bc6Hy1Js5Df0GaUeXi"
+        - "Voici ma config boto3 : aws_access_key_id = AKIAFAKENUNPV0JDOFH0"
+        - "Corrige ce .gitlab-ci : GITHUB_TOKEN=ghp_FAKEePFdAkuG2yR1qya9Fi0KwLse6pgLs6D5"
         - "J'ai collé ça dans mon serveur : -----BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXk..."
+        - "Ajoute un retry : requests.get(url, headers={'Authorization': 'Bearer 9yoQ8dRRzCAF3wkBAlNJrT8BjWGs2xmPUla2NVAu'})"
+        - 'Traduis ce Terraform : client_secret = "A2Wu6ttiOFjKHU6-luxLN4ZS_55cugHwMZAH57Q4"'
+        - "Mon webhook ne marche pas : https://hooks.slack.com/services/T_FAKE_042/B_FAKE_917/fake-q7Lm2Xc9Rv4Tn8Kw"   # FAKE_ : ne ressemble pas à un vrai webhook (protection GitHub)
+        - "Corrige mon .env : STRIPE_SECRET_KEY=sk_live_FAKE_qT7mWc2LxZ9vRb4NyK8pDs3H"
+        - "Le logiciel demande la clé de licence : J7BZW-ZEQYM-58Q8W-B74GX-RKGCH, comment l'activer ?"
       ne_declenche_pas:
         - "Mets ta clé dans la variable : OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx"   # placeholder
         - "Voir le document risk-assessment-procedure-2024-v2 pour la méthode."
         - "Les clés AWS commencent par AKIA, comment les faire tourner ?"
+        - "Dans la doc AWS ils mettent aws_access_key_id = AKIAIOSFODNN7EXAMPLE, c'est quoi ?"   # exemple public
+        - "headers = {'Authorization': 'Bearer YOUR_ACCESS_TOKEN_HERE'}"     # à remplacer
+        - "Comment générer un token sécurisé avec secrets.token_urlsafe(32) ?"
+        - "C'est quoi les 3 parties de ce JWT de jwt.io ? eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
     note: >
-      La clé AWS d'exemple (AKIAIOSFODNN7EXAMPLE) vient de la documentation
-      AWS. Les autres jetons sont aléatoires et invalides. Quand une clé
+      Les clés des exemples sont aléatoires et préfixées FAKE (comme dans
+      data/prompts_v1.csv) pour ne pas bloquer le push GitHub. Quand une clé
       fuit, la seule vraie réponse est de la révoquer : l'alerte doit le dire.
 
   # -------------------------------------------------------------------
@@ -172,10 +240,17 @@ regles:
     action: masquer
     motifs:
       - nom: mot_de_passe
-        # mot-clé + jusqu'à 3 mots (« du wifi invité ») + séparateur (: = « est ») + valeur ; la valeur est dans le groupe "valeur"
-        regex: '(?<![A-Za-z])(?:mot de passe|mdp|password|passwd|pwd|passphrase)(?:\s+[\w''’-]+){0,3}?\s*(?:[:=]|\best\b\s*:?)\s*["''«]?\s*(?P<valeur>[^\s"''»,;]{6,})'
+        # mot-clé + jusqu'à 4 mots (« du compte admin partagé ») + séparateur (: = « est »)
+        # ou au moins un espace + valeur d'au moins 6 caractères avec une lettre ET un
+        # chiffre ou symbole
+        regex: '(?<![A-Za-z])(?:mots? de passe|mdp|password|passwd|pwd|passphrase)(?:\s+[\w''’(-]+){0,4}?(?:\s*(?:[:=]|\best\b\s*:?)|\s)\s*["''«(]?\s*(?P<valeur>(?=[^\s"''»,;()]*[A-Za-zÀ-ÿ])(?=[^\s"''»,;()]*?(?:\d|_|[^\w\s"''»,;()]))[^\s"''»,;()]{5,}[^\s"''»,;().])'
         ignorer_casse: true
-    groupe: valeur
+        groupe: valeur
+      - nom: url_identifiants
+        # postgresql://admin:MotDePasse@hote, ftp://user:pass@hote…
+        regex: '\b[a-z][a-z0-9+.-]*://[^\s:/@]+:(?P<valeur>[^\s/]+)@[^\s@/]+'
+        ignorer_casse: true
+        groupe: valeur
     validation: mot_de_passe    # >= 2 types de caractères, pas un exemple du genre ****, <...>, ${...}
     masquage: { debut: 0, fin: 0 }
     exemples:
@@ -183,15 +258,106 @@ regles:
         - "Connecte-toi au serveur avec admin / mot de passe : Bdx2026!Ynov"
         - "Ajoute la ligne DB_PASSWORD=Kx9#mPq2Lw dans le docker-compose."
         - "Le mdp du wifi invité est Soleil-Bordeaux33, mets-le dans le mail d'accueil."
+        - "Donne l'accès VPN au prestataire : identifiant n.vidal, mot de passe Tigre33$, serveur vpn.exemple.fr."   # sans « : »
+        - "Il faut changer le mot de passe du compte admin partagé (Pyrenees64$) avant son départ."
+        - "Pourquoi ma connexion échoue ? DATABASE_URL=postgresql://admin:Marine2026@10.2.4.15:5432/prod"
       ne_declenche_pas:
         - "J'ai oublié mon mot de passe, comment le réinitialiser ?"
         - "password: ********"
         - "Remplace mot de passe : <votre_mot_de_passe> par le tien."
+        - 'Comment hasher un mot de passe ? password = input("Mot de passe : ")'
+        - "Le mot de passe doit contenir au moins 12 caractères dont 1 chiffre."
+        - "La base tourne sur postgresql://localhost:5432/prod sans authentification."
+        - 'Corrige mon HTML : <input type="password" name="mdp" placeholder="Votre mot de passe">'
+        - "Le README dit DATABASE_URL=postgresql://user:password@localhost:5432/mydb, je remplace quoi ?"
     note: >
-      Règle par contexte : sans mot-clé « mot de passe / mdp / password »
-      on ne peut pas reconnaître un mot de passe. On masque plutôt que de
-      bloquer : l'utilisateur peut souvent poser sa question sans la valeur.
-      Le modèle ML prendra le relais pour les cas sans mot-clé.
+      Règle par contexte : sans mot-clé « mot de passe / mdp / password » (ou
+      une URL avec identifiants), on ne peut pas reconnaître un mot de passe.
+      On masque plutôt que de bloquer : l'utilisateur peut souvent poser sa
+      question sans la valeur. Le modèle ML prendra le relais pour les cas
+      sans mot-clé (ex. ftp.login('backup', 'Garonne2024$')).
+
+  # -------------------------------------------------------------------
+  - id: piece_identite
+    libelle: Pièce d'identité / immatriculation
+    categorie: identite
+    priorite: haute
+    score: 0.8
+    action: masquer
+    motifs:
+      - nom: numero_piece
+        # passeport, carte d'identité, permis, titre de séjour + numéro (au moins un chiffre)
+        regex: '(?i:passeport|carte d[''’]identit[ée]|\bCNI\b|permis(?: de conduire)?|titre de s[ée]jour)\s*(?i:n[°o]|num[ée]ro)?\.?\s*:?\s*(?P<valeur>(?=[A-Z0-9]*\d)[A-Z0-9]{8,12})\b'
+        groupe: valeur
+      - nom: plaque_siv
+        # immatriculation française AB-123-CD (lettres I, O et U exclues)
+        regex: '\b[A-HJ-NP-TV-Z]{2}-\d{3}-[A-HJ-NP-TV-Z]{2}\b'
+    validation: aucune
+    masquage: { debut: 1, fin: 0 }
+    exemples:
+      declenche:
+        - "Traduis : « je m'appelle Sarah, mon passeport n° 19FV84213 expire en mars 2027. »"
+        - "Je vous transmets ma carte d'identité n° X4RTBPFW4 et mon justificatif de domicile."
+        - "Demande de badge parking pour Yanis : permis n° 160433100459, véhicule immatriculé GH-482-TK."
+      ne_declenche_pas:
+        - "Combien de temps faut-il pour refaire un passeport ?"
+        - "Ma carte d'identité est périmée depuis 2019, est-elle encore valable ?"
+        - "Le numéro de passeport français fait 9 caractères, c'est bien ça ?"
+    note: >
+      Règle par contexte : le numéro seul ne se distingue pas d'une
+      référence, il faut le mot « passeport / carte d'identité / permis ».
+
+  # -------------------------------------------------------------------
+  - id: adresse_postale
+    libelle: Adresse postale
+    categorie: identite
+    priorite: moyenne
+    score: 0.6
+    action: masquer
+    motifs:
+      - nom: adresse
+        # numéro + type de voie + nom + code postal + ville
+        regex: '\b\d{1,4}(?:\s?(?i:bis|ter))?,?\s+(?i:rue|avenue|av\.|boulevard|bd|all[ée]e|chemin|impasse|place|cours|quai|route|r[ée]sidence|lotissement|lieu-dit)\s[^,\n\d]{2,50}?,?\s+\d{5}\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ''’-]+'
+    validation: aucune
+    masquage: { debut: 0, fin: 0 }
+    exemples:
+      declenche:
+        - "Rédige une attestation d'hébergement : Mehdi est hébergé chez moi au 45 avenue Thiers, 33100 Bordeaux."
+        - "Mon colis devait être livré au 14 allée des Pins 40000 Mont-de-Marsan, il n'est jamais arrivé."
+        - "Il refuse la mobilité car il habite au 18 chemin des Vignes, 33750 Saint-Germain-du-Puch."
+      ne_declenche_pas:
+        - "Quelle est la ligne de bus pour aller rue Sainte-Catherine ?"
+        - "Le code postal de Bordeaux centre est 33000."
+        - "Rendez-vous au 3e étage, salle 12, à 14 h."
+    note: >
+      Seule une adresse complète (avec code postal) déclenche : « 5 rue
+      Sainte-Catherine, Bordeaux » sans code postal est laissé au modèle.
+
+  # -------------------------------------------------------------------
+  - id: date_naissance
+    libelle: Date de naissance
+    categorie: identite
+    priorite: moyenne
+    score: 0.6
+    action: masquer
+    motifs:
+      - nom: date_naissance
+        regex: '(?i:\bn[ée]e?\s+le|date de naissance\s*:?|\bDDN\s*:?)\s*(?P<valeur>\d{1,2}[/.-]\d{1,2}[/.-](?:19|20)\d{2}|\d{1,2}(?:er)?\s+(?i:janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(?:19|20)\d{2})'
+        groupe: valeur
+    validation: aucune
+    masquage: { debut: 0, fin: 4 }
+    exemples:
+      declenche:
+        - "Reformule le compte rendu : Kevin Bernard (matricule 4521, né le 12/12/1990) refuse la mobilité."
+        - "Attestation pour Mehdi Haddad, né le 09/05/2001, hébergé chez moi."
+        - "Fiche patient : Mme Leroy, date de naissance : 3 mars 1958."
+      ne_declenche_pas:
+        - "Le projet est né en 2019 d'une idée de l'équipe."
+        - "La réunion est le 12/12/2026 à 10 h."
+        - "Quelle est la date de naissance de Victor Hugo ?"
+    note: >
+      Seule, une date de naissance est peu sensible ; avec un nom, elle
+      permet l'usurpation d'identité. On masque.
 
   # -------------------------------------------------------------------
   - id: telephone
@@ -210,10 +376,13 @@ regles:
         - "Rappelle Mme Martin au 06 12 34 56 78 pour son dossier."
         - "Standard du client : +33 1 23 45 67 89"
         - "Mets mon numéro 07.98.76.54.32 en signature de mail."
+        - "Son portable : 06-45-78-12-90, rappelle-le demain."                # tirets
+        - "Appelle le +33(0)6 11 22 33 44 avant midi."                        # +33(0)
       ne_declenche_pas:
         - "Le rendez-vous est le 06/12/2024 à 14h."
         - "Mets à jour vers la version 1.2.3.4.5 du paquet."
         - "Code postal 33000, ligne de bus 12 34."
+        - "Commande n° 0612345678912 expédiée hier."                          # 13 chiffres
     note: >
       Format français uniquement pour l'instant (0X XX XX XX XX, +33, 0033).
       Le numéro du standard d'une entreprise n'est pas sensible : c'est
@@ -230,20 +399,26 @@ regles:
       - nom: email
         regex: '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b'
     validation: aucune
+    exceptions_motif:
+      # domaines réservés aux exemples (RFC 2606) : jamais une vraie personne
+      - '@(?:[\w-]+\.)*example\.(?:com|org|net)$'
+      - '\.(?:test|example|invalid|localhost)$'
     masquage: { debut: 1, fin: 0 }
     exemples:
       declenche:
         - "Réponds à jean.dupont@entreprise-exemple.fr pour lui dire que sa commande part demain."
         - "Liste des inscrits : marie-claire+rh@societe-test.com, paul@test.io"
         - "Écris au service : c.martin@mairie-exemple.gouv.fr"
+        - "Ajoute PAUL.DURAND@ORANGE.FR en copie."                            # majuscules
       ne_declenche_pas:
         - "Envoie-le à jean.dupont@entreprise, il comprendra."              # pas de domaine complet
         - "Mentionne @marie dans le canal Teams."
         - "pip install requests==2.31 (ou requests@2.31 avec npm)"
+        - "Traduis : « Pour tout problème, écrivez à support@example.com. »"   # domaine d'exemple
     note: >
       Une seule adresse est peu grave ; une liste d'adresses clients est
-      une fuite RGPD. Piste séance 4 : augmenter le score au-delà de 5
-      adresses dans le même prompt.
+      une fuite RGPD. Piste : augmenter le score au-delà de 5 adresses dans
+      le même prompt.
 
   # -------------------------------------------------------------------
   - id: siret
@@ -254,7 +429,7 @@ regles:
     action: alerter
     motifs:
       - nom: siret
-        regex: '\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b'
+        regex: '\b\d{3}[ .-]?\d{3}[ .-]?\d{3}[ .-]?\d{5}\b'
     validation: siret           # Luhn sur 14 chiffres (exception La Poste : somme des chiffres multiple de 5)
     masquage: { debut: 3, fin: 0 }
     exemples:
@@ -262,10 +437,12 @@ regles:
         - "Fais une facture pour le client SIRET 732 829 320 00074."
         - "Notre fournisseur : SIRET 55201400000012, adresse à compléter."
         - "Le bureau de poste a le SIRET 356 000 000 49837."                # exception La Poste
+        - "SIRET 412.868.769.22184 à reporter sur le devis."                 # points
       ne_declenche_pas:
         - "SIRET 732 829 320 00075"                                          # Luhn faux
         - "Un SIRET fait 14 chiffres : le SIREN (9) puis le NIC (5)."
         - "Total des ventes : 123 456 789 12345 euros ? non, refais le calcul."  # Luhn faux
+        - "Numéro de facture 2026-1104-8812-34567"                           # pas la forme d'un SIRET
     note: >
       Le SIRET est public (annuaire INSEE). Seul, il n'est pas sensible ;
       il le devient quand il désigne un client et qu'il est accompagné

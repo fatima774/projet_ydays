@@ -79,11 +79,11 @@ flowchart LR
 
 ## Schéma 2 : trajet d'un prompt (module M1)
 
-Exemple : un salarié colle « Peux-tu vérifier ce virement vers FR76 3000 6000 0112 3456 7890 189 ? » dans ChatGPT. La décision se prend **avant** que la requête quitte l'entreprise.
+Exemple : un salarié colle « Peux-tu vérifier ce virement vers FR78 1009 6180 0409 4909 3295 718 ? » dans ChatGPT. La décision se prend **avant** que la requête quitte l'entreprise.
 
 ```mermaid
 flowchart LR
-    E1["1 · Navigateur<br/>le salarié envoie le prompt<br/><small>FR76 3000 6000 0112 3456 7890 189</small>"]
+    E1["1 · Navigateur<br/>le salarié envoie le prompt<br/><small>FR78 1009 6180 0409 4909 3295 718</small>"]
 
     subgraph PASS["Passerelle CyberSentinel · le prompt existe en clair, en mémoire seulement"]
         E2["2 · Déchiffrement<br/><small>mitmproxy</small>"]
@@ -143,7 +143,7 @@ Les 9 étapes :
 5. **Détection.** `detect(texte)` lance les règles M1, puis Presidio (noms), puis le modèle. Résultat : une liste de détections (type, position, score, action, extrait masqué).
 6. **Décision.** L'action la plus forte gagne : `bloquer` > `masquer` > `alerter`. Ici : IBAN → `bloquer`.
 7. **Effet sur la requête.** *Bloquer* : le proxy répond lui-même 403, la requête ne part pas. *Masquer* : la donnée est remplacée par `****` puis la requête part. *Alerter* ou rien trouvé : la requête part telle quelle.
-8. **Événement → SIEM.** L'addon crée un événement par donnée trouvée (jamais la donnée en clair) et l'envoie à `POST /events`. Aujourd'hui, il l'écrit encore dans `logs/evenements.jsonl`.
+8. **Événement → SIEM.** L'addon crée un événement par donnée trouvée (jamais la donnée en clair) et l'envoie à `POST /events`. Si l'API ne répond pas, l'événement reste dans logs/evenements.jsonl et le proxy continue.
 9. **Tableau de bord.** La page des alertes lit `GET /alerts` et affiche la date, le site, le type de donnée, l'action et l'extrait `FR76 **** **** **** **** **** 189`.
 
 ## Trajet d'un paquet (module M2)
