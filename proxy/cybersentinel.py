@@ -7,13 +7,21 @@ Pour chaque requête envoyée à une IA :
      (formulaire, JSON, protobuf, base64) ;
   3. appelle detect(texte) ;
   4. écrit un événement JSON par donnée trouvée dans logs/evenements.jsonl
-     (format de docs/format-evenement.md) et affiche une alerte.
+     (format de docs/format-evenement.md) et affiche une alerte ;
+  5. applique l'action : « bloquer » -> réponse 403 (avec cs_bloquer=true),
+     « masquer » -> la donnée est remplacée par [IBAN], [EMAIL]… dans la
+     requête avant qu'elle parte. Sans cs_bloquer, les données « bloquer »
+     sont masquées aussi (mieux que de les laisser partir en clair).
+     « alerter » -> la requête part telle quelle.
 
 Lancer depuis la racine du dépôt :
     mitmweb --set http2=false -s proxy/cybersentinel.py
 
 Pour bloquer vraiment les requêtes dont l'action est « bloquer » :
     mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true
+
+Voir la requête d'origine, sans masquage (ex. pour comparer pendant la démo) :
+    mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_masquer=false
 
 Ajouter ou corriger un site : modifier rules/sites_ia.yaml, pas ce fichier.
 Où passe le prompt sur chaque site : docs/captures-sites-ia.md
@@ -213,6 +221,77 @@ def extraire_prompts(flow: http.HTTPFlow, site: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------------
+# Masquage avant envoi (carte S3·05, #79) : la donnée est remplacée par
+# une étiquette lisible ([IBAN], [EMAIL]…) dans la requête qui part vers
+# l'IA, pour que l'IA puisse quand même répondre.
+# ---------------------------------------------------------------------
+
+def etiquette(f: dict) -> str:
+    """Texte mis à la place de la donnée : [IBAN], [CARTE_BANCAIRE], [EMAIL]…"""
+    return f"[{f['regle'].upper()}]"
+
+
+def a_masquer(f: dict, bloquer_actif: bool) -> bool:
+    """« masquer » : toujours. « bloquer » : seulement si le blocage est désactivé
+    (sinon la requête part en 403, inutile de la réécrire). « alerter » : jamais."""
+    if f.get("source", "regle") != "regle":
+        return False  # le modèle ne donne pas la position exacte de la donnée
+    return f.get("action") == "masquer" or (f.get("action") == "bloquer" and not bloquer_actif)
+
+
+def remplacer_tout(texte: str, remplacements: dict[str, str]) -> str:
+    # les plus longues d'abord : un numéro contenu dans un autre ne casse pas le remplacement
+    for valeur in sorted(remplacements, key=len, reverse=True):
+        texte = texte.replace(valeur, remplacements[valeur])
+    return texte
+
+
+def _remplacer_json(valeur, remplacements: dict[str, str]):
+    if isinstance(valeur, str):
+        return remplacer_tout(valeur, remplacements)
+    if isinstance(valeur, list):
+        return [_remplacer_json(v, remplacements) for v in valeur]
+    if isinstance(valeur, dict):
+        return {k: _remplacer_json(v, remplacements) for k, v in valeur.items()}
+    return valeur
+
+
+def reecrire_requete(flow: http.HTTPFlow, site: dict, remplacements: dict[str, str]) -> bool:
+    """Remplace chaque donnée par son étiquette dans le corps de la requête, selon le
+    format du site. mitmproxy recalcule Content-Length quand on change le corps.
+    Renvoie False si le format ne permet pas de réécrire sans casser la requête."""
+    if not remplacements:
+        return False
+    methode = site["extraction"]
+    if methode == "champ_form" and flow.request.urlencoded_form:
+        # tous les champs, pas seulement « prompt » : si le texte est recopié ailleurs, il est masqué aussi
+        formulaire = flow.request.urlencoded_form
+        flow.request.urlencoded_form = [
+            (cle, remplacer_tout(valeur, remplacements)) for cle, valeur in formulaire.items(multi=True)
+        ]
+        return True
+    if methode == "champ_json":
+        try:
+            corps = json.loads(flow.request.get_text(strict=False) or "")
+        except json.JSONDecodeError:
+            corps = None
+        if corps is not None:
+            flow.request.text = json.dumps(_remplacer_json(corps, remplacements), ensure_ascii=False)
+            return True
+    if methode in ("champ_form", "champ_json", "corps_entier"):
+        # secours (ex. ChatGPT connecté, format pas encore capturé) : remplacement dans le texte brut
+        texte = flow.request.get_text(strict=False)
+        if texte is None:
+            return False
+        nouveau = remplacer_tout(texte, remplacements)
+        if nouveau != texte:
+            flow.request.text = nouveau
+        return all(v not in nouveau for v in remplacements)
+    # protobuf / base64 (Claude, Gemini) : changer la longueur du texte casserait le message
+    return False
+
+
+# ---------------------------------------------------------------------
 # Événement (docs/format-evenement.md)
 # ---------------------------------------------------------------------
 
@@ -284,6 +363,10 @@ def envoyer_api(evenements: list[dict]) -> None:
 def load(loader) -> None:
     loader.add_option("cs_bloquer", bool, False, "Bloquer les requêtes dont l'action est « bloquer »")
     loader.add_option("cs_api", str, "http://localhost:3000", "Adresse de l'API CyberSentinel (vide = pas d'envoi)")
+    loader.add_option(
+        "cs_masquer", bool, True,
+        "Remplacer les données « masquer » (et « bloquer » si cs_bloquer=false) par [IBAN], [EMAIL]… avant l'envoi",
+    )
     ctx.log.info(
         f"[CyberSentinel] {len(SITES)} site(s) surveillé(s) d'après {FICHIER_SITES.name} : "
         + ", ".join(s["id"] for s in SITES)
@@ -299,9 +382,13 @@ def request(flow: http.HTTPFlow) -> None:
 
     t0 = time.perf_counter()
     trouves = []  # (prompt masqué, détection)
+    remplacements = {}  # donnée en clair -> étiquette ([IBAN]…) à mettre dans la requête
     for prompt in extraire_prompts(flow, config_site):
         if prompt and prompt.strip():
             resultats = detect(prompt)
+            for f in resultats:
+                if a_masquer(f, ctx.options.cs_bloquer):
+                    remplacements[prompt[f["debut"]:f["fin"]]] = etiquette(f)
             # RGPD : on masque toutes les données du prompt avant d'en garder un extrait
             # (le masquage garde la longueur, donc debut/fin restent valables)
             masque = mask_text(prompt, [f for f in resultats if f.get("source", "regle") == "regle"])
@@ -327,3 +414,16 @@ def request(flow: http.HTTPFlow) -> None:
             "CyberSentinel : requête bloquée, elle contient une donnée sensible.",
             {"Content-Type": "text/plain; charset=utf-8"},
         )
+        return
+
+    if remplacements and ctx.options.cs_masquer:
+        if reecrire_requete(flow, config_site, remplacements):
+            ctx.log.warn(
+                f"[CyberSentinel] {site} : requête réécrite, {len(remplacements)} donnée(s) remplacée(s) par "
+                + ", ".join(sorted(set(remplacements.values())))
+            )
+        else:
+            ctx.log.error(
+                f"[CyberSentinel] {site} : masquage impossible pour le format « {config_site['extraction']} », "
+                "la requête part en clair (utiliser --set cs_bloquer=true pour la bloquer)"
+            )

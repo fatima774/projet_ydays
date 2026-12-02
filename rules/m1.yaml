@@ -16,7 +16,8 @@
 #   score       confiance de départ quand la règle déclenche (0 à 1)
 #   action      action par défaut : bloquer | masquer | alerter
 #                 bloquer  -> la requête ne part pas vers l'IA
-#                 masquer  -> la donnée est remplacée par des * avant envoi
+#                 masquer  -> la donnée est remplacée par [ID DE LA RÈGLE] avant envoi
+#                             (ex. [IBAN], [EMAIL] : proxy/cybersentinel.py)
 #                 alerter  -> la requête part, une alerte est créée
 #   motifs      une ou plusieurs expressions régulières (syntaxe Python) ;
 #               un motif peut avoir son propre « groupe » et sa « validation »
