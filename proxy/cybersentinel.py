@@ -335,29 +335,107 @@ def ecrire(evenements: list[dict]) -> None:
 SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
-def envoyer_api(evenements: list[dict]) -> None:
-    """Envoie les événements à POST /events. Si l'API ne répond pas, on ne bloque
-    rien : les événements sont déjà dans logs/evenements.jsonl (écrits par ecrire())."""
+FICHIER_ENVOYES = RACINE / "logs" / "envoyes.txt"   # id des événements que l'API a enregistrés
+FICHIER_REFUSES = RACINE / "logs" / "refuses.txt"   # id que l'API refuse (400) : on ne les renvoie plus
+VERROU_ENVOI = threading.Lock()  # un seul envoi à la fois : jamais deux fois le même événement
+_deja_traites: set[str] | None = None
+
+
+def _lire_ids(fichier: Path) -> set[str]:
+    try:
+        return {ligne.strip() for ligne in open(fichier, encoding="utf-8") if ligne.strip()}
+    except FileNotFoundError:
+        return set()
+
+
+def _noter(fichier: Path, ids: list[str]) -> None:
+    fichier.parent.mkdir(exist_ok=True)
+    with open(fichier, "a", encoding="utf-8") as flux:
+        flux.writelines(i + "\n" for i in ids)
+    _deja_traites.update(ids)
+
+
+def en_attente() -> list[dict]:
+    """Événements de logs/evenements.jsonl que l'API n'a pas encore (ni envoyés, ni refusés)."""
+    global _deja_traites
+    if _deja_traites is None:
+        _deja_traites = _lire_ids(FICHIER_ENVOYES) | _lire_ids(FICHIER_REFUSES)
+    attente, vus = [], set()
+    try:
+        with open(FICHIER_EVENEMENTS, encoding="utf-8") as flux:
+            for ligne in flux:
+                try:
+                    e = json.loads(ligne)
+                except json.JSONDecodeError:
+                    continue  # ligne abîmée (proxy coupé pendant l'écriture)
+                id_ = e.get("id") if isinstance(e, dict) else None
+                if id_ and id_ not in _deja_traites and id_ not in vus:
+                    vus.add(id_)
+                    attente.append(e)
+    except FileNotFoundError:
+        pass
+    return attente
+
+
+def _poster(adresse: str, paquet: list[dict]) -> int:
+    """POST /events. Renvoie le code HTTP ; lève OSError si l'API est injoignable."""
+    requete = urllib.request.Request(
+        adresse + "/events",
+        data=json.dumps(paquet, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with SANS_PROXY.open(requete, timeout=2) as reponse:
+            return reponse.status
+    except urllib.error.HTTPError as erreur:  # l'API a répondu, mais refuse (400, 409, 500…)
+        details = erreur.read().decode("utf-8", "ignore")[:300]
+        if erreur.code != 409:
+            ctx.log.warn(f"[CyberSentinel] API a refusé ({erreur.code}) : {details}")
+        return erreur.code
+
+
+def synchroniser() -> None:
+    """Envoie à l'API (POST /events) tous les événements du fichier qu'elle n'a pas encore :
+    ceux de la requête qui vient d'arriver ET ceux restés quand l'API était éteinte (#124).
+    Sans doublon : chaque id enregistré par l'API est noté dans logs/envoyes.txt."""
     adresse = ctx.options.cs_api.rstrip("/")
     if not adresse:
         return  # --set cs_api= : envoi désactivé, fichier seul
-    for i in range(0, len(evenements), 50):  # l'API accepte 50 événements max par envoi
-        paquet = evenements[i:i + 50]
-        requete = urllib.request.Request(
-            adresse + "/events",
-            data=json.dumps(paquet, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with SANS_PROXY.open(requete, timeout=2) as reponse:
-                ctx.log.info(f"[CyberSentinel] API : {len(paquet)} événement(s) envoyé(s) ({reponse.status})")
-        except urllib.error.HTTPError as erreur:
-            details = erreur.read().decode("utf-8", "ignore")[:300]
-            ctx.log.warn(f"[CyberSentinel] API a refusé ({erreur.code}) : {details}")
-        except (urllib.error.URLError, TimeoutError, OSError) as erreur:
-            ctx.log.warn(f"[CyberSentinel] API injoignable ({erreur}) : gardé dans logs/evenements.jsonl")
-            return  # inutile d'essayer les paquets suivants
+    with VERROU_ENVOI:
+        attente = en_attente()
+        avant = len(_deja_traites)
+        for i in range(0, len(attente), 50):  # l'API accepte 50 événements max par envoi
+            paquet = attente[i:i + 50]
+            try:
+                code = _poster(adresse, paquet)
+                if code == 409:
+                    # au moins un id est déjà en base (envoyé avant que envoyes.txt existe) :
+                    # tout le paquet est refusé, on renvoie un par un
+                    for e in paquet:
+                        code_e = _poster(adresse, [e])
+                        if code_e in (200, 201, 409):  # 409 = déjà en base : rien à refaire
+                            _noter(FICHIER_ENVOYES, [e["id"]])
+                        elif 400 <= code_e < 500:
+                            _noter(FICHIER_REFUSES, [e["id"]])
+                elif 200 <= code < 300:
+                    _noter(FICHIER_ENVOYES, [e["id"] for e in paquet])
+                elif 400 <= code < 500 and len(paquet) == 1:
+                    _noter(FICHIER_REFUSES, [paquet[0]["id"]])
+                elif 400 <= code < 500:
+                    # un événement invalide fait refuser tout le paquet : on isole le fautif
+                    for e in paquet:
+                        code_e = _poster(adresse, [e])
+                        _noter(FICHIER_ENVOYES if code_e in (200, 201, 409) else FICHIER_REFUSES, [e["id"]])
+                # 5xx : erreur de l'API, on réessaiera à la prochaine requête
+            except (urllib.error.URLError, TimeoutError, OSError) as erreur:  # API éteinte, mauvaise adresse…
+                ctx.log.warn(
+                    f"[CyberSentinel] API injoignable ({erreur}) : {len(attente) - i} événement(s) "
+                    "en attente dans logs/evenements.jsonl, renvoyés dès que l'API répond"
+                )
+                return  # inutile d'essayer les paquets suivants
+        if len(_deja_traites) > avant:
+            ctx.log.info(f"[CyberSentinel] API : {len(_deja_traites) - avant} événement(s) traité(s) par l'API")
 
 
 # ---------------------------------------------------------------------
@@ -375,6 +453,11 @@ def load(loader) -> None:
         f"[CyberSentinel] {len(SITES)} site(s) surveillé(s) d'après {FICHIER_SITES.name} : "
         + ", ".join(s["id"] for s in SITES)
     )
+
+
+def running() -> None:
+    # au démarrage : renvoyer ce qui est resté dans le fichier la dernière fois (API éteinte)
+    threading.Thread(target=synchroniser, daemon=True).start()
 
 
 def request(flow: http.HTTPFlow) -> None:
@@ -435,7 +518,7 @@ def request(flow: http.HTTPFlow) -> None:
         evenements.append(e)
     ecrire(evenements)
     # envoi dans un fil à part : le proxy n'attend jamais l'API
-    threading.Thread(target=envoyer_api, args=(evenements,), daemon=True).start()
+    threading.Thread(target=synchroniser, daemon=True).start()
 
     action = max((e["action"] for e in evenements), key=lambda a: ORDRE_ACTION.get(a, 0))
     ctx.log.warn(f"[CyberSentinel] {site} : {len(evenements)} donnée(s) sensible(s), action appliquée « {action} »")

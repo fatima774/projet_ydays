@@ -25,7 +25,7 @@ Les événements sont envoyés à l'API (`POST /events`, par défaut `http://loc
 mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true --set cs_api=http://<IP du PC>:3000
 ```
 
-Si l'API ne répond pas, le proxy continue et garde les événements dans `logs/evenements.jsonl`. `--set cs_api=` désactive l'envoi.
+Si l'API ne répond pas, le proxy continue et garde les événements dans `logs/evenements.jsonl`. Ils sont renvoyés automatiquement dès que l'API répond (à la requête suivante ou au redémarrage du proxy), sans doublon : l'id de chaque événement enregistré par l'API est noté dans `logs/envoyes.txt` (ceux qu'elle refuse comme invalides, dans `logs/refuses.txt`). Supprimer `envoyes.txt` n'est pas grave : l'API répond 409 pour ceux qu'elle a déjà, et ils ne sont pas dupliqués. `--set cs_api=` désactive l'envoi. Tests : `python proxy/test_renvoi.py`.
 
 ## Documents liés
 
@@ -37,4 +37,4 @@ Si l'API ne répond pas, le proxy continue et garde les événements dans `logs/
 
 **Ajouter ou corriger un site :** modifier `rules/sites_ia.yaml` (pas le code). Au démarrage, l'addon affiche la liste des sites surveillés ; un site sans `chemins` n'est pas surveillé.
 
-**À venir :** contrôler les pip install / npm install (module 2), renvoyer à l'API les événements restés dans logs/evenements.jsonl.
+**À venir :** contrôler les pip install / npm install (module 2).
