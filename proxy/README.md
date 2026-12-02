@@ -2,7 +2,7 @@
 
 Le proxy (mitmproxy) intercepte le trafic des PC de test vers les sites d'IA et, plus tard, vers les registres de paquets (PyPI, npm).
 
-- `cybersentinel.py` : addon du module M1. Il reconnaît les 5 IA (ChatGPT, Gemini, Claude, Le Chat, Copilot), extrait le prompt selon le format de chaque site, appelle `detect()` et écrit un événement par donnée sensible dans `logs/evenements.jsonl` (format de `docs/format-evenement.md`). Les données sont masquées avant tout affichage ou écriture.
+- `cybersentinel.py` : addon du module M1. Il lit la liste des sites dans `rules/sites_ia.yaml` (domaines, chemins, méthode d'extraction), extrait le prompt selon le format de chaque site, appelle `detect()` et écrit un événement par donnée sensible dans `logs/evenements.jsonl` (format de `docs/format-evenement.md`). Les données sont masquées avant tout affichage ou écriture.
 
 ## Lancer
 
@@ -26,4 +26,6 @@ mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true
 
 **Responsables :** Arno (proxy, captures), Nolan (branchement de la détection).
 
-**À venir :** lire la liste des sites dans `rules/sites_ia.yaml`, envoyer chaque événement à l'API (`POST /events`), contrôler les `pip install` / `npm install` (module 2).
+**Ajouter ou corriger un site :** modifier `rules/sites_ia.yaml` (pas le code). Au démarrage, l'addon affiche la liste des sites surveillés ; un site sans `chemins` n'est pas surveillé.
+
+**À venir :** envoyer chaque événement à l'API (`POST /events`), contrôler les `pip install` / `npm install` (module 2).

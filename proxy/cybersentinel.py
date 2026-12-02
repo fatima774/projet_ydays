@@ -2,8 +2,9 @@
 CyberSentinel · addon mitmproxy du module M1 (carte #28).
 
 Pour chaque requête envoyée à une IA :
-  1. reconnaît le site (ChatGPT, Gemini, Mistral, Claude, Copilot) ;
-  2. extrait le prompt avec la bonne méthode (formulaire, JSON, protobuf, base64) ;
+  1. reconnaît le site d'après rules/sites_ia.yaml (domaines + chemins) ;
+  2. extrait le prompt avec la méthode du champ « extraction » de ce fichier
+     (formulaire, JSON, protobuf, base64) ;
   3. appelle detect(texte) ;
   4. écrit un événement JSON par donnée trouvée dans logs/evenements.jsonl
      (format de docs/format-evenement.md) et affiche une alerte.
@@ -14,6 +15,7 @@ Lancer depuis la racine du dépôt :
 Pour bloquer vraiment les requêtes dont l'action est « bloquer » :
     mitmweb --set http2=false -s proxy/cybersentinel.py --set cs_bloquer=true
 
+Ajouter ou corriger un site : modifier rules/sites_ia.yaml, pas ce fichier.
 Où passe le prompt sur chaque site : docs/captures-sites-ia.md
 """
 from __future__ import annotations
@@ -59,7 +61,8 @@ ORDRE_ACTION = {"bloquer": 3, "masquer": 2, "alerter": 1}
 
 
 # ---------------------------------------------------------------------
-# Extraction du prompt, site par site (voir docs/captures-sites-ia.md)
+# Extraction du prompt (méthodes appelées selon le champ « extraction »
+# de rules/sites_ia.yaml ; captures : docs/captures-sites-ia.md)
 # ---------------------------------------------------------------------
 
 def textes_lisibles(brut: bytes) -> list[str]:
@@ -68,39 +71,63 @@ def textes_lisibles(brut: bytes) -> list[str]:
     return [m.decode("utf-8", "ignore").strip() for m in morceaux if m.strip()]
 
 
-def prompt_chatgpt(flow: http.HTTPFlow) -> list[str]:
-    # Sans compte : formulaire, champ « prompt »
-    if flow.request.urlencoded_form and "prompt" in flow.request.urlencoded_form:
-        return [flow.request.urlencoded_form["prompt"]]
-    # Connecté (pas encore capturé) : on se rabat sur tout le corps
-    return [flow.request.get_text(strict=False) or ""]
+def _chaines(valeur) -> list[str]:
+    """Toutes les chaînes d'une valeur JSON. Un objet avec un champ « text » (bloc de
+    message des API : {"type": "text", "text": "..."}) ne donne que ce texte."""
+    if isinstance(valeur, str):
+        return [valeur]
+    if isinstance(valeur, list):
+        return [t for v in valeur for t in _chaines(v)]
+    if isinstance(valeur, dict):
+        if isinstance(valeur.get("text"), str):
+            return [valeur["text"]]
+        return [t for v in valeur.values() for t in _chaines(v)]
+    return []
 
 
-def prompt_mistral(flow: http.HTTPFlow) -> list[str]:
-    # JSON : messageInput[].text
+def valeurs_json(donnees, chemin: str) -> list:
+    """Suit un chemin du YAML dans un JSON : « content », « messageInput[].text »,
+    « contents[].parts[].text ». « a | b » = on essaie les deux chemins."""
+    resultats = []
+    for alternative in chemin.split("|"):
+        courants = [donnees]
+        for morceau in alternative.strip().split("."):
+            liste = morceau.endswith("[]")
+            cle = morceau[:-2] if liste else morceau
+            suivants = []
+            for c in courants:
+                v = c.get(cle) if isinstance(c, dict) and cle else c
+                if v is None:
+                    continue
+                if liste:
+                    suivants += v if isinstance(v, list) else []
+                else:
+                    suivants.append(v)
+            courants = suivants
+        resultats += courants
+    return resultats
+
+
+def extraire_champ_form(flow: http.HTTPFlow, site: dict) -> list[str]:
+    formulaire = flow.request.urlencoded_form
+    champ = site.get("champ_prompt", "prompt")
+    return formulaire.get_all(champ) if formulaire else []
+
+
+def extraire_champ_json(flow: http.HTTPFlow, site: dict) -> list[str]:
     try:
         corps = json.loads(flow.request.get_text(strict=False) or "{}")
     except json.JSONDecodeError:
         return []
-    return [m.get("text", "") for m in corps.get("messageInput", []) if m.get("type") == "text"]
+    return [t for v in valeurs_json(corps, site.get("champ_prompt", "")) for t in _chaines(v)]
 
 
-def prompt_copilot(flow: http.HTTPFlow) -> list[str]:
-    # JSON : champ « content » (envoyé avant même la demande de connexion)
-    try:
-        corps = json.loads(flow.request.get_text(strict=False) or "{}")
-    except json.JSONDecodeError:
-        return []
-    return [corps["content"]] if isinstance(corps.get("content"), str) else []
-
-
-def prompt_claude(flow: http.HTTPFlow) -> list[str]:
-    # protobuf brut : le prompt est une chaîne lisible dans le binaire
+def extraire_textes_lisibles(flow: http.HTTPFlow, site: dict) -> list[str]:
     return textes_lisibles(flow.request.raw_content or b"")
 
 
-def prompt_gemini(flow: http.HTTPFlow) -> list[str]:
-    # formulaire WebChannel : reqN___data__ = protobuf encodé en base64
+def extraire_base64_textes(flow: http.HTTPFlow, site: dict) -> list[str]:
+    # formulaire WebChannel (Gemini) : reqN___data__ = protobuf encodé en base64
     textes = []
     for cle, valeur in flow.request.urlencoded_form.items(multi=True):
         if cle.startswith("req") and cle.endswith("___data__"):
@@ -112,15 +139,50 @@ def prompt_gemini(flow: http.HTTPFlow) -> list[str]:
     return textes
 
 
-# domaine, début du chemin, fonction d'extraction
-SITES = [
-    ("chatgpt.com", "/unauth-mweb/conversation", prompt_chatgpt),
-    ("chatgpt.com", "/backend-api/", prompt_chatgpt),
-    ("chat.mistral.ai", "/api/chat", prompt_mistral),
-    ("claude.ai", "/claudeai-rpc/", prompt_claude),
-    ("geminiweb-pa.clients6.google.com", "/v1/processSession", prompt_gemini),
-    ("turbo.microsoft.com", "/pe/api/artifacts/", prompt_copilot),
-]
+def extraire_corps_entier(flow: http.HTTPFlow, site: dict) -> list[str]:
+    # secours pour un format pas encore capturé
+    return [flow.request.get_text(strict=False) or ""]
+
+
+EXTRACTIONS = {
+    "champ_form": extraire_champ_form,
+    "champ_json": extraire_champ_json,
+    "textes_lisibles": extraire_textes_lisibles,
+    "base64_textes": extraire_base64_textes,
+    "corps_entier": extraire_corps_entier,
+}
+
+
+# ---------------------------------------------------------------------
+# Sites surveillés : lus dans rules/sites_ia.yaml
+# ---------------------------------------------------------------------
+
+FICHIER_SITES = RACINE / "rules" / "sites_ia.yaml"
+
+
+def charger_sites(fichier: Path = FICHIER_SITES) -> list[dict]:
+    """Sites du YAML qui ont au moins un chemin. Erreur claire si une méthode est inconnue."""
+    import yaml
+
+    with open(fichier, encoding="utf-8") as flux:
+        config = yaml.safe_load(flux)
+    sites = []
+    for site in config.get("sites", []):
+        if not site.get("chemins"):
+            continue  # chemin pas encore trouvé : site pas surveillé
+        for cle in ("extraction", "extraction_secours"):
+            methode = site.get(cle)
+            if methode is not None and methode not in EXTRACTIONS:
+                raise ValueError(
+                    f"{fichier.name} : site « {site.get('id')} », {cle} inconnue « {methode} » "
+                    f"(possibles : {', '.join(EXTRACTIONS)})"
+                )
+        site.setdefault("extraction", "corps_entier")
+        sites.append(site)
+    return sites
+
+
+SITES = charger_sites()
 
 
 def domaine_ok(hote: str, domaine: str) -> bool:
@@ -129,11 +191,22 @@ def domaine_ok(hote: str, domaine: str) -> bool:
 
 
 def trouver_site(flow: http.HTTPFlow):
+    """Renvoie (domaine reconnu, site du YAML), ou (None, None)."""
     hote, chemin = flow.request.pretty_host, flow.request.path
-    for domaine, debut_chemin, extraire in SITES:
-        if domaine_ok(hote, domaine) and chemin.startswith(debut_chemin):
-            return domaine, extraire
+    for site in SITES:
+        for domaine in site["domaines"]:
+            if domaine_ok(hote, domaine) and any(chemin.startswith(c) for c in site["chemins"]):
+                return domaine, site
     return None, None
+
+
+def extraire_prompts(flow: http.HTTPFlow, site: dict) -> list[str]:
+    """Applique la méthode « extraction » du site ; si elle ne trouve rien et que le site
+    a une « extraction_secours », applique celle-ci (ex. ChatGPT connecté, pas encore capturé)."""
+    textes = EXTRACTIONS[site["extraction"]](flow, site)
+    if not any(t and t.strip() for t in textes) and site.get("extraction_secours"):
+        textes = EXTRACTIONS[site["extraction_secours"]](flow, site)
+    return textes
 
 
 # ---------------------------------------------------------------------
@@ -183,18 +256,22 @@ def ecrire(evenements: list[dict]) -> None:
 
 def load(loader) -> None:
     loader.add_option("cs_bloquer", bool, False, "Bloquer les requêtes dont l'action est « bloquer »")
+    ctx.log.info(
+        f"[CyberSentinel] {len(SITES)} site(s) surveillé(s) d'après {FICHIER_SITES.name} : "
+        + ", ".join(s["id"] for s in SITES)
+    )
 
 
 def request(flow: http.HTTPFlow) -> None:
     if flow.request.method != "POST":
         return
-    site, extraire = trouver_site(flow)
+    site, config_site = trouver_site(flow)
     if site is None:
         return
 
     t0 = time.perf_counter()
     trouves = []  # (prompt masqué, détection)
-    for prompt in extraire(flow):
+    for prompt in extraire_prompts(flow, config_site):
         if prompt and prompt.strip():
             resultats = detect(prompt)
             # RGPD : on masque toutes les données du prompt avant d'en garder un extrait
