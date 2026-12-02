@@ -1,4 +1,4 @@
-﻿﻿<#
+﻿<#
 .SYNOPSIS
     CyberSentinel · installe l'agent (le proxy) sur un poste Windows (carte Livraison · 02, #114).
 
