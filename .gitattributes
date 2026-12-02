@@ -1,0 +1,2 @@
+# Scripts PowerShell : fins de ligne Windows (le BOM UTF-8 est vérifié par scripts/verifier_ps1.py)
+*.ps1 text eol=crlf
